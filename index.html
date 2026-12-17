@@ -350,6 +350,26 @@ h2{margin:16px 0 8px;font-size:12px}
 .btn,.ckb,.chip,.tile,.strip .card,.rowc,.mlink{transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
 .btn:active,.ckb:active,.chip:active,.strip .card:active,.mlink:active{transform:scale(.96)}
 @media (hover:none){.ckb:hover{border-color:var(--line2)}}
+
+/* qualität: ruhigere karten, KPI-Leiste, Bereichskarten */
+.fc,.acol,.ac-card,.mini{border:1px solid var(--line);border-left:3px solid var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.dtitle{margin:2px 0 14px}.dtitle h1{margin:2px 0 0}
+.kstrip{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--glass2),var(--glass))}
+.ks{display:flex;align-items:center;gap:12px;padding:16px 22px;border-left:1px solid var(--line);min-width:0}.ks:first-child{border-left:0}
+.ks svg{width:26px;height:26px;color:var(--kc,var(--cyan));flex:none}.ks b{font-size:30px;line-height:1;color:var(--kc,var(--ink))}.ks span{color:var(--sub);font-size:14px;line-height:1.2}
+.dgrid{display:grid;grid-template-columns:minmax(360px,4fr) minmax(0,8fr);gap:0;align-items:start}
+.dplan{padding-right:24px;border-right:1px solid var(--line)}.dright{padding-left:24px}
+.pcount{color:var(--sub);font-size:14px}.pbar{height:4px;border-radius:4px;background:rgba(166,180,197,.16);margin:8px 0 14px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--cyan);border-radius:4px;transition:width .4s}
+.dareas{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}
+.acol{padding:14px}.acol .ach{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.ach .go{padding:0 10px}
+.astat{display:flex;align-items:center;gap:16px;margin-bottom:10px}.astat .ring{flex:none;width:64px!important;max-width:none}
+.astat .al{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--sub)}.astat .al div{display:flex;align-items:center;gap:9px}.astat .al svg{width:17px;height:17px;flex:none}.astat .al b{color:var(--ink);font-weight:600}
+.acol .list{gap:6px}
+.wchart{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.wh{display:flex;justify-content:space-between;align-items:baseline}.wh span{color:var(--sub);font-size:14px}.wh b{font-size:22px;color:var(--ink)}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:76px;margin-top:8px;align-items:end}
+.wb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}.wb i{display:block;width:70%;max-width:34px;background:rgba(166,180,197,.28);border-radius:4px 4px 2px 2px;min-height:4px}.wb.now i{background:var(--cyan)}.wb span{font-size:12px;color:var(--sub)}.wb.now span{color:var(--ink)}
+@media(min-width:1500px){.dgrid{grid-template-columns:minmax(400px,4fr) minmax(0,8fr)}}
+.acol{padding:12px 14px}.acol .ach{margin-bottom:8px;padding-bottom:8px}.astat{margin-bottom:8px}.astat .ring{width:56px!important}.amore{padding:6px 0 0}
 </style>
 </head>
 <body>
@@ -606,8 +626,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return
 if(pushOK()&&PUSH.on)navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){PUSH.on=false;lsSet(PKEY,PUSH)}else if(S.mode==='cloud')pushSave()}).catch(()=>{});
 
 /* ---------- components ---------- */
-function ring(pct,size,ac,label,fs){const sw=size>80?6:5,r=(size-sw)/2-2,c=2*Math.PI*r;
- return `<div class="ring" role="img" aria-label="${esc(label)}: ${pct} Prozent" style="--ac:${ac};width:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle class="tr" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${sw}"/><circle class="ar" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ac}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/></svg><b aria-hidden="true">${pct}%</b></div>`}
+function ring(pct,size,ac,label,fs,txt){const sw=size>80?6:5,r=(size-sw)/2-2,c=2*Math.PI*r;
+ return `<div class="ring" role="img" aria-label="${esc(label)}: ${pct} Prozent" style="--ac:${ac};width:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle class="tr" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${sw}"/><circle class="ar" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ac}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/></svg><b aria-hidden="true"${txt&&String(txt).length>3?' style="font-size:17cqi"':''}>${txt||pct+'%'}</b></div>`}
 const prio=p=>(p==='P1'||p==='P2')?`<span class="prio" style="--pc:${PRIOS[p].c}"><i></i>${PRIOS[p].l}</span>`:'';
 const ckb=(t)=>`<button class="ckb ${t.status==='done'?'on':''}" data-act="toggle" data-id="${t.id}" role="checkbox" aria-checked="${t.status==='done'}" aria-label="${esc(t.title)} erledigt">${ic('check')}</button>`;
 function taskRow(t,opt={}){const a=AM[t.area],p=t.project&&S.projects[t.project];
@@ -616,7 +636,7 @@ function taskRow(t,opt={}){const a=AM[t.area],p=t.project&&S.projects[t.project]
  const si=subInfo(t);if(si)meta.push(`<span class="num">${si.d}/${si.n}</span>`);if(p&&!opt.noProj)meta.push(esc(p.title));if(opt.showArea)meta.unshift(esc(a.short));
  return `<div class="rowc ${t.status==='done'?'done':''}" style="--ac:${a.c}">${ckb(t)}<button class="tt" data-act="edit" data-id="${t.id}"><span>${esc(t.title)}</span>${meta.length?`<small>${meta.join(' · ')}</small>`:''}</button>${repB(t)}${opt.noPrio?'':prio(t.prio)}</div>`}
 function focusCard(t,i,n){const a=AM[t.area],p=t.project&&S.projects[t.project];let ctx='';
- if(p){const s=projStats(t.project);ctx=`<div class="ctx"><div class="bar" role="img" aria-label="Projekt ${esc(p.title)}: ${s.pct} Prozent"><i style="width:${s.pct}%"></i></div><span class="num">${s.pct}&nbsp;%</span></div>`}
+ if(p&&projStats(t.project).pct>0){const s=projStats(t.project);ctx=`<div class="ctx"><div class="bar" role="img" aria-label="Projekt ${esc(p.title)}: ${s.pct} Prozent"><i style="width:${s.pct}%"></i></div><span class="num">${s.pct}&nbsp;%</span></div>`}
  else if(t.due){const o=t.due<today()&&t.status!=='done';ctx=`<div class="ctx ${o?'over':''}" style="${o?'color:var(--p1)':''}">${ic('cal')}<span>${esc(dueTxt(t.due))}</span></div>`}
  else if(t.notes){ctx=`<div class="ctx">${ic('list')}<span>${esc(t.notes.split('\n')[0].slice(0,60))}</span></div>`}
  {const si=subInfo(t);if(si||t.rep)ctx+=`<div class="ctx" style="margin-top:2px">${si?`<span class="num">${si.d}/${si.n}</span> Unteraufgaben`:''}${t.rep?`${si?' · ':''}${esc(REPL(t.rep))}`:''}</div>`}
@@ -627,11 +647,11 @@ function focusCard(t,i,n){const a=AM[t.area],p=t.project&&S.projects[t.project];
  <div style="display:flex;flex-direction:row-reverse;align-items:center;gap:0">${ckb(t)}<button class="tapper more" data-act="fmenu" data-id="${t.id}" aria-label="Optionen für ${esc(t.title)}">${ic('dots')}</button></div></div>`}
 function areaCard(a){const s=areaStats(a.id);
  return `<a class="card ac-card" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit" aria-label="${esc(a.name)}: ${s.open} offen, ${s.wk} diese Woche erledigt">
- <div class="r1"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div>${ring(s.pct,54,a.c,a.name+' erledigt')}</div>
+ <div class="r1"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div>${ring(s.pct,54,a.c,a.name+' erledigt',0,s.done+'/'+s.total)}</div>
  <span class="alabel">${esc(a.name)}</span><div class="big"><span class="num">${s.open}</span> offen</div>
  <div class="meta">${ic('checkc')}<span><span class="num">${s.wk}</span> erledigt / Woche</span></div><hr>
  <div class="meta">${ic('cal')}<span>Nächste: ${s.next?esc(s.next===today()?'Heute':(diffD(today(),s.next)>200?shortY(s.next):short(s.next))):'–'}</span></div></a>`}
-function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit">${ring(s.pct,44,a.c,a.name+' erledigt')}<div class="grow"><span class="alabel">${esc(a.name)}</span><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche · nächste ${s.next?esc(short(s.next)):'–'}</small></div>${ic('right')}</a>`}
+function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit">${ring(s.pct,44,a.c,a.name+' erledigt',0,s.done+'/'+s.total)}<div class="grow"><span class="alabel">${esc(a.name)}</span><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche · nächste ${s.next?esc(short(s.next)):'–'}</small></div>${ic('right')}</a>`}
 
 /* ---------- views ---------- */
 function statusPill(){if(S.mode==='cloud'){if(S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;if(S.offline||outbox.length)return`<span class="pill warn" title="Änderungen werden gesendet, sobald du Netz hast"><i></i>${S.offline?'Offline':'Sendet …'}</span>`;if(!S.firstPull)return`<span class="pill"><i></i>Verbinde …</span>`;return`<span class="pill ok" title="Abgleich zwischen iPhone und MacBook"><i></i>Synchron</span>`}return`<span class="pill warn" title="Nur auf diesem Gerät gespeichert"><i></i>Nur dieses Gerät</span>`}
@@ -669,22 +689,29 @@ function dueLine(){const td=today(),o=T().filter(t=>t.status!=='done'&&!hid(t)&&
  if(!a&&!b&&!c)return '';return `<div class="dueline">${a?`<span class="over">⚠ ${a} überfällig</span>`:''}${b?`<span>${b} heute fällig</span>`:''}${c?`<span>${c} in 7 Tagen</span>`:''}</div>`}
 const WIDE=()=>matchMedia('(min-width:1100px)').matches;
 matchMedia('(min-width:1100px)').addEventListener&&matchMedia('(min-width:1100px)').addEventListener('change',()=>render(true));
-function areaCol(a){const s=areaStats(a.id),op=T().filter(t=>t.area===a.id&&t.status!=='done'&&!hid(t)).sort((x,y)=>PRANK[x.prio]-PRANK[y.prio]||(x.due||'9999').localeCompare(y.due||'9999')||x.created-y.created),N=5;
- return `<section class="card acol" style="--ac:${a.c}" aria-label="${esc(a.name)}"><div class="ach"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div><div class="grow"><a href="#a-${a.id}" class="an">${esc(a.name)}</a><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche</small></div>${ring(s.pct,40,a.c,a.name+' erledigt')}<button class="btn sm" data-act="new" data-area="${a.id}" aria-label="Neue Aufgabe in ${esc(a.name)}">${ic('plus')}</button></div>
- <div class="list">${op.slice(0,N).map(t=>taskRow(t)).join('')||'<p class="muted" style="margin:6px 2px">Nichts offen.</p>'}</div>${op.length>N?`<a class="amore" href="#a-${a.id}">+ ${op.length-N} weitere · alle ansehen</a>`:''}</section>`}
-function kpiTile(label,val,sub,col){return `<div class="card plain kpi" style="--ac:${col||'#27DCE7'}"><div class="eyebrow">${label}</div><b style="${col?'color:'+col:''}">${val}</b><div class="delta muted">${sub}</div></div>`}
+function areaCol(a){const s=areaStats(a.id),pi=new Set(planIds(plan())),op=T().filter(t=>t.area===a.id&&t.status!=='done'&&!hid(t)&&!pi.has(t.id)).sort((x,y)=>PRANK[x.prio]-PRANK[y.prio]||(x.due||'9999').localeCompare(y.due||'9999')||x.created-y.created),N=2;
+ const nx=s.next?(s.next===today()?'Heute':(diffD(today(),s.next)>200?shortY(s.next):short(s.next))):'–';
+ return `<section class="card acol" style="--ac:${a.c}" aria-label="${esc(a.name)}"><div class="ach"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div><div class="grow"><a href="#a-${a.id}" class="an">${esc(a.name)}</a><small><span class="num">${s.open}</span> offen · <span class="num">${s.done}</span> erledigt</small></div><button class="btn sm" data-act="new" data-area="${a.id}" aria-label="Neue Aufgabe in ${esc(a.name)}">${ic('plus')}</button><a class="btn sm go" href="#a-${a.id}" aria-label="${esc(a.name)} öffnen">${ic('right')}</a></div>
+ <div class="astat">${ring(s.pct,64,a.c,a.name+' erledigt',0,s.done+'/'+s.total)}<div class="al"><div>${ic('cal')}<span>Diese Woche: <b class="num">${s.wk}</b></span></div><div>${ic('flag')}<span>Nächste: <b class="num">${nx}</b></span></div></div></div>
+ ${op.length?`<div class="list">${op.slice(0,N).map(t=>taskRow(t)).join('')}</div>${op.length>N?`<a class="amore" href="#a-${a.id}">+ ${op.length-N} weitere</a>`:''}`:''}</section>`}
+function weekChart(){const td=today(),ws=wkStart(td),v=[0,0,0,0,0,0,0];T().forEach(t=>{if(t.status==='done'&&t.done){const d=diffD(ws,dayOf(t.done));if(d>=0&&d<7)v[d]++}});
+ const n=v.reduce((a,b)=>a+b,0),mx=Math.max(1,...v),ti=diffD(ws,td);
+ return `<div class="wchart"><div class="wh"><h2 style="margin:0">Diese Woche</h2><span><b class="num">${n}</b> erledigt</span></div><div class="wbars">${v.map((x,i)=>`<div class="wb ${i===ti?'now':''}"><i style="height:${Math.max(4,x/mx*100)}%"></i><span>${WS[i].slice(0,1)+WS[i].slice(1).toLowerCase()}</span></div>`).join('')}</div></div>`}
 function dash(F,X,ids,pct){const d=new Date(),td=today(),op=T().filter(t=>t.status!=='done'&&!hid(t)),over=op.filter(t=>t.due&&t.due<td).length,dt=op.filter(t=>t.due===td).length,p1=op.filter(t=>t.prio==='P1').length,ws=wkStart(td),wk=T().filter(t=>t.status==='done'&&t.done&&dayOf(t.done)>=ws).length;
  const soon=op.filter(t=>t.due&&diffD(td,t.due)<=7&&t.due>td&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
- let h=topbar()+banners()+`<div class="dhead"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1></div><div class="dkpis">${kpiTile('Offen gesamt',op.length,'alle Bereiche')}${kpiTile('Heute fällig',dt+over,over?`davon ${over} überfällig`:'im Plan',over?'#FF4E59':(dt?'#FFB52E':''))}${kpiTile('Sofort',p1,'rot markiert','#FF4E59')}${kpiTile('Diese Woche',wk,'erledigt','#34F27A')}</div></div>`;
- let L=`<div class="sec-h" style="margin-top:0"><h2 style="margin:0">Tagesplan</h2>${ring(pct,44,'#34F27A','Tagesfortschritt')}</div><div class="focus" role="list">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Aufgabe im Plan.</p>'}</div>`;
+ const dn=ids.filter(id=>S.tasks[id]&&S.tasks[id].status==='done').length,tot=ids.filter(id=>S.tasks[id]).length;
+ const ks=(icn,n,l,c)=>`<div class="ks" style="${c?'--kc:'+c:''}">${ic(icn)}<b class="num">${n}</b><span>${l}</span></div>`;
+ let h=topbar()+banners()+`<div class="dtitle"><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1></div><div class="kstrip">${ks('list',op.length,'offen')}${ks('cal',dt+over,over?`heute fällig · ${over} überfällig`:'heute fällig',over?'#FF4E59':'')}${ks('flag',p1,'sofort','#FF4E59')}${ks('checkc',wk,'erledigt diese Woche','#34F27A')}</div>`;
+ let L=`<div class="sec-h" style="margin-top:0"><h2 style="margin:0">Tagesplan</h2><span class="pcount"><b class="num">${dn}/${tot}</b> erledigt</span></div><div class="pbar"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="focus" role="list">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Aufgabe im Plan.</p>'}</div>`;
  if(X.length)L+=`<h2>Nachgeholt</h2><div class="list">${X.map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
  if(F.length&&F.every(t=>t.status==='done'))L+=allDone();
- if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
- return h+`<div class="dgrid"><div class="dplan">${L}</div><div class="dareas">${AREAS.map(areaCol).join('')}</div></div>`}
+ if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,3).map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
+ L+=weekChart();
+ return h+`<div class="dgrid"><div class="dplan">${L}</div><div class="dright"><h2 style="margin-top:0">Bereiche</h2><div class="dareas">${AREAS.map(areaCol).join('')}</div></div></div>`}
 function vHeute(){
  const d=new Date(),p=plan(),ids=planIds(p),ts=ids.map(id=>({...S.tasks[id],id}));
  const done=ts.filter(t=>t.status==='done').length,pct=ts.length?Math.round(done/ts.length*100):0;
- let h=topbar()+banners()+`<div class="hero"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1>${dueLine()}</div>${ring(pct,72,'#34F27A','Tagesfortschritt')}</div>${areaStrip()}`;
+ let h=topbar()+banners()+`<div class="hero"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1>${dueLine()}</div>${ring(pct,72,'#34F27A','Tagesfortschritt',0,done+'/'+ts.length)}</div>${areaStrip()}`;
  if(!allReady())return h+loadingView();
  if(!T().length)return h+onboarding();
  if(!p)return h+loadingView();
@@ -718,7 +745,7 @@ function spark(area){const ws=wkStart(today()),v=[];for(let i=7;i>=0;i--){const 
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Erledigt pro Woche, letzte 8 Wochen: ${v.join(', ')}"><polyline points="${pts}" fill="none" stroke="${AM[area].c}" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px ${AM[area].c})"/></svg><div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>vor 8 Wochen</span><span>diese Woche</span></div>`}
 function vArea(aid){const a=AM[aid];if(!a)return vHeute();const s=areaStats(aid),f=S.ui.areaFilter;
  let h=`<div class="top"><a class="back" href="#uebersicht">${ic('left')}Übersicht</a>${statusPill()}</div>`+banners();
- h+=`<div class="card ahead" style="--ac:${a.c}"><div class="ibox">${ic(a.icon)}</div><div style="flex:1"><span class="alabel">Bereich</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(a.name)}</h1><div class="muted"><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche erledigt</div></div>${ring(s.pct,56,a.c,a.name+' erledigt')}</div>`;
+ h+=`<div class="card ahead" style="--ac:${a.c}"><div class="ibox">${ic(a.icon)}</div><div style="flex:1"><span class="alabel">Bereich</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(a.name)}</h1><div class="muted"><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche erledigt</div></div>${ring(s.pct,56,a.c,a.name+' erledigt',0,s.done+'/'+s.total)}</div>`;
  if(!allReady())return h+loadingView();
  h+=`<div class="card plain" style="padding:12px 14px;margin-top:12px">${spark(aid)}</div>`;
  const ps=P().filter(p=>p.area===aid).sort((x,y)=>(x.deadline||'9').localeCompare(y.deadline||'9'));
