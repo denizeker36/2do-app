@@ -405,7 +405,7 @@ h2{margin:16px 0 8px;font-size:12px}
 .mn .nd{fill:#FFD66B}
 .mn .pulse{fill:none;stroke:var(--c);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mpulse 1.8s ease-out infinite}
 .mn.root .rc{fill:url(#mrg);opacity:.18}.mn.root .rr{fill:none;stroke:#9ff3c8;stroke-width:2.2}.mn.root .rt{fill:#EAF2FA;font:700 22px Inter,system-ui,sans-serif;pointer-events:none}
-.mn.root.sel .rr{stroke-width:3.6}
+.mn.root.sel .rr{stroke-width:3.6}.mn.root .rb{fill:none;stroke:#EAF2FA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 6px rgba(159,243,200,.6))}.mn.dtgt>g>:first-child,.mn.dtgt .rr{stroke:#fff!important;stroke-width:4!important}.mn.dtgt{filter:drop-shadow(0 0 12px rgba(255,255,255,.8))}
 .bob{animation:mbob 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mn.drag .bob{animation:none}
 .mn.fresh .bob{animation:mpop .55s cubic-bezier(.2,1.5,.4,1)}
@@ -1180,7 +1180,7 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  for(const k of ids){const par=N[k].par&&P[N[k].par]?N[k].par:'root',col=mcolor(N,k),on=!hi||(hi.has(k)&&hi.has(par));
   e+=`<path class="edge${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" d="${mcurve(P[par],P[k])}" stroke="${col}"/>`}
  const rx=88;
- n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><g class="bob" style="animation-duration:7s"><circle r="48" class="rc"/><circle r="48" class="rr"/><text y="6" text-anchor="middle" class="rt">Ich</text></g></g>`;
+ n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><g class="bob" style="animation-duration:7s"><circle r="48" class="rc"/><circle r="48" class="rr"/><svg class="rb" x="-30" y="-30" width="60" height="60" viewBox="0 0 24 24">${IC.brain}</svg></g></g>`;
  ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?42:34,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k;
   n+=`<g class="mn${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/><text y="${d===0?6:5}" text-anchor="middle" class="nt${d===0?' big':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
  M.svg.querySelector('#mcam').innerHTML=`<g class="edges">${e}</g><g class="nodes">${n}</g>`;
@@ -1189,7 +1189,7 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
 function mbar(N){const M=MM,b=M.el.querySelector('#mbar');if(!b)return;const id=M.sel;
  if(!id){b.className='mbar';b.innerHTML='';return}
  b.className='mbar on';
- if(id==='root'){b.innerHTML=`<b>Ich</b><div class="mb"><button data-mb="add">${ic('plus')} Eintrag</button></div>`;return}
+ if(id==='root'){b.innerHTML=`<b>Gehirn</b><div class="mb"><button data-mb="add">${ic('plus')} Eintrag</button></div>`;return}
  const n=N[id];if(!n){b.className='mbar';b.innerHTML='';return}
  b.innerHTML=`<b>${esc(n.t)}</b><div class="mb"><button data-mb="add">${ic('plus')} Unterpunkt</button><button data-mb="edit">${ic('list')} Bearbeiten</button><button data-mb="del" class="dn">${ic('x')} Löschen</button></div>`}
 function mnodeEls(id){return MM.svg.querySelectorAll(`.mn[data-id="${id}"]`)}
@@ -1213,7 +1213,9 @@ function mmove(e){const M=MM;if(!M.ptrs.has(e.pointerId))return;M.ptrs.set(e.poi
   if(dr.moved){const w=mpoint(e),mx=w[0]-dr.w0[0],my=w[1]-dr.w0[1],P=M.P;
    dr.ids.forEach(k=>{P[k]=[dr.orig[k][0]+mx,dr.orig[k][1]+my];mnodeEls(k).forEach(x=>x.setAttribute('transform',`translate(${P[k][0]},${P[k][1]})`))});
    const N=M.N;M.svg.querySelectorAll('.edge').forEach(p=>{const k=p.dataset.e,par=N[k].par&&P[N[k].par]?N[k].par:'root';p.setAttribute('d',mcurve(P[par],P[k]))});
-   let best=null,bd=30/M.cam.k;const c=P[dr.id];
+   let hn=null;{const c0=P[dr.id],hr=46/M.cam.k;let hd=hr;for(const k of ['root',...Object.keys(N)]){if(dr.ids.includes(k))continue;const q=P[k]||(k==='root'?[0,0]:null);if(!q)continue;const d=Math.hypot(q[0]-c0[0],q[1]-c0[1]);if(d<hd){hd=d;hn=k}}}
+   if(hn!==dr.dropN){dr.dropN=hn;M.svg.querySelectorAll('.mn.dtgt').forEach(x=>x.classList.remove('dtgt'));if(hn)mnodeEls(hn).forEach(x=>x.classList.add('dtgt'))}
+   let best=null,bd=hn?0:30/M.cam.k;const c=P[dr.id];
    for(const k of Object.keys(N)){if(dr.ids.includes(k))continue;const par=N[k].par&&P[N[k].par]?N[k].par:'root';if(dr.ids.includes(par))continue;const d=mseg(c,P[par],P[k]);if(d<bd){bd=d;best=k}}
    if(best!==dr.drop){dr.drop=best;M.svg.querySelectorAll('.edge.drop').forEach(x=>x.classList.remove('drop'));if(best){const el=M.svg.querySelector(`.edge[data-e="${best}"]`);el&&el.classList.add('drop')}}}
   return}
@@ -1224,6 +1226,9 @@ function mup(e){const M=MM;M.ptrs.delete(e.pointerId);M.last=Date.now();if(M.pin
  if(dr){if(!dr.moved||dr.root){M.sel=(M.sel===dr.id?null:dr.id);mdraw();return}
   const N=M.N,P=M.P,drop=dr.drop,id=dr.id;
   dr.ids.forEach(k=>{const n=S.meta[k];if(n)put('meta',k,{...n,x:Math.round(P[k][0]),y:Math.round(P[k][1])})});
+  if(dr.dropN){const T=dr.dropN,cur=S.meta[id],op=cur.par&&N[cur.par]?cur.par:'root';
+   dr.ids.forEach(k=>{if(k===id)return;const n=S.meta[k];if(n){const o=dr.orig[k];const nn={...n,x:Math.round(o[0]),y:Math.round(o[1])};if(n.par===id)nn.par=op;put('meta',k,nn)}});
+   put('meta',id,{...cur,par:T});M.flash[id]=Date.now()+1100;toast(T==='root'?'Herausgelöst, am Gehirn angehängt':'Herausgelöst und angehängt');mdraw();return}
   if(drop){const par=N[drop].par&&N[N[drop].par]?N[drop].par:'root',cur=S.meta[id];put('meta',id,{...cur,par});put('meta',drop,{...S.meta[drop],par:id});M.flash[id]=M.flash[drop]=Date.now()+1100;toast('Eingefügt zwischen zwei Punkten')}
   mdraw();return}
  if(pn&&!pn.moved){M.sel=null;mdraw()}}
