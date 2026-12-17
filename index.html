@@ -710,8 +710,8 @@ function defaultsFromRoute(){const r=route();if(r.startsWith('a-'))return{area:r
 
 /* ---------- sheets ---------- */
 let sheetRet=null;
-function openSheet(html,onMount){sheetRet=document.activeElement;$('sheetHost').innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">${html}</div></div>`;
- $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});onMount&&onMount();const f=$('sheetHost').querySelector('[autofocus]')||$('sheetHost').querySelector('button,input');f&&f.focus()}
+function openSheet(html,onMount,opt={}){sheetRet=document.activeElement;$('sheetHost').innerHTML=`<div class="scrim" id="scrim"><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetT">${html}</div></div>`;
+ $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});onMount&&onMount();if(opt.focus===false){$('sheetHost').querySelector('.sheet').focus({preventScroll:true});return}const f=$('sheetHost').querySelector('[autofocus]')||$('sheetHost').querySelector('button,input');f&&f.focus()}
 function closeSheet(){$('sheetHost').innerHTML='';if(sheetRet&&document.contains(sheetRet))sheetRet.focus();if(pendingRender)render(true)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeSheet();
  const tag=document.activeElement?.tagName;if(!$('scrim')&&e.key==='n'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();openTask(null,defaultsFromRoute())}
@@ -723,14 +723,14 @@ function tap(el,fn){let sx=0,sy=0,ok=false,last=0;
  el.addEventListener('pointercancel',()=>{ok=false});
  el.addEventListener('click',e=>{if(Date.now()-last<700)return;fn()})}
 function openTask(id,def={}){
- const t=id?{...S.tasks[id],id}:{title:'',area:def.area||'it',prio:'P2',quick:false,due:null,project:def.project||null,notes:''};
+ const t=id?{...S.tasks[id],id}:{title:'',area:def.area||'it',prio:'P3',quick:false,due:null,project:def.project||null,notes:''};
  const st={...t};
  const draw=()=>{
   const projs=P().filter(p=>p.area===st.area),td=today(),tm=addD(td,1);
   const dmode=!st.due?'none':st.due===td?'today':st.due===tm?'tomorrow':'date';
   return `<h3 id="sheetT">${id?'Aufgabe bearbeiten':'Neue Aufgabe'}</h3>
   <form id="tform" novalidate>
-  <div class="fld"><label for="f-title">Aufgabe</label><input class="tin" id="f-title" value="${esc(st.title)}" placeholder="Was ist zu tun?" autocomplete="off" autofocus aria-describedby="f-err"><div class="err" id="f-err"></div></div>
+  <div class="fld"><label for="f-title">Aufgabe</label><input class="tin" id="f-title" value="${esc(st.title)}" placeholder="Was ist zu tun?" autocomplete="off" ${id?'':'autofocus'} aria-describedby="f-err"><div class="err" id="f-err"></div></div>
   <div class="fld"><span class="lbl" id="l-area">Bereich</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-area">${AREAS.map(a=>`<button type="button" class="chip" role="radio" style="--ac:${a.c}" aria-checked="${st.area===a.id}" data-set="area" data-v="${a.id}">${ic(a.icon)}${esc(a.name)}</button>`).join('')}</div></div>
   <div class="fld"><span class="lbl" id="l-prio">Priorität</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-prio">${Object.entries(PRIOS).map(([k,p])=>`<button type="button" class="chip" role="radio" style="--ac:${p.c};--pc:${p.c}" aria-checked="${st.prio===k}" data-set="prio" data-v="${k}"><span class="dot"></span>${p.l} <span class="muted" style="font-size:12px">${p.n}</span></button>`).join('')}</div></div>
   <div class="fld sw"><div><span class="lbl" id="l-quick" style="margin:0">Kurz</span><span class="muted" style="font-size:14px">Unter 15 Minuten, landet im Kleinkram</span></div><button type="button" class="tog" role="switch" aria-labelledby="l-quick" aria-checked="${!!st.quick}" data-set="quick"></button></div>
@@ -755,7 +755,7 @@ function openTask(id,def={}){
    else if(k==='due'){sync();st.due=v==='none'?null:v==='today'?today():v==='tomorrow'?addD(today(),1):(st.due&&st.due!==today()&&st.due!==addD(today(),1)?st.due:addD(today(),7));redraw()}
    else if(k==='cancel')closeSheet();else if(k==='delete'){const was=S.tasks[id];del('tasks',id);closeSheet();toast('Aufgabe gelöscht','Rückgängig',()=>put('tasks',id,was))}}));
  };
- openSheet(draw(),bind);
+ openSheet(draw(),bind,{focus:!id});
 }
 function openProj(id,area){const p=id?{...S.projects[id]}:{title:'',area,goal:'',deadline:null,notes:''};
  openSheet(`<h3 id="sheetT">${id?'Projekt bearbeiten':'Neues Projekt'}</h3><form id="pform" novalidate>
