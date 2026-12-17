@@ -421,6 +421,14 @@ h2{margin:16px 0 8px;font-size:12px}
 .mbar.on{display:flex}.mbar b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .mb{display:flex;gap:8px;flex-wrap:wrap}.mb button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);font-size:14px;color:var(--ink);background:rgba(166,180,197,.08)}.mb svg{width:16px;height:16px}.mb .dn{color:#FF7A82}
 @media (prefers-reduced-motion:reduce){.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
+body.mfs .scrim{z-index:400}
+body.mfs .mind{position:fixed;inset:0;z-index:300;height:100dvh;border-radius:0}
+body.mfs .mind.idle,body.mfs .mind.idle *{cursor:none!important}
+body.mfs .mind.idle .mz,body.mfs .mind.idle .mx,body.mfs .mind.idle .mbar{opacity:0;pointer-events:none}
+body.mfs .mz,body.mfs .mbar,.mx{transition:opacity .4s}
+.mx{display:none;position:absolute;left:14px;top:calc(14px + var(--safe-t));width:44px;height:44px;border-radius:50%;background:rgba(11,20,33,.85);border:1px solid var(--line2);color:var(--ink);place-items:center;z-index:2}.mx svg{width:22px;height:22px}
+body.mfs .mx{display:grid}
+body.mfs .mz button[data-mz=fs]{display:none}
 body.adhs main{padding-bottom:calc(70px + var(--safe-b))}
 
 /* Fenster: nur nach unten ziehbar, nie seitlich */
@@ -479,7 +487,7 @@ const IC={
  alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  brain:'<path d="M9.5 4.5A3 3 0 0 0 6.6 7 3.2 3.2 0 0 0 4.5 10a3 3 0 0 0 1.2 2.4A3.2 3.2 0 0 0 7 17.3a3 3 0 0 0 3 2.2c.7 0 1.4-.2 2-.6V5.2c-.6-.5-1.5-.7-2.5-.7z"/><path d="M14.5 4.5A3 3 0 0 1 17.4 7a3.2 3.2 0 0 1 2.1 3 3 3 0 0 1-1.2 2.4A3.2 3.2 0 0 1 17 17.3a3 3 0 0 1-3 2.2c-.7 0-1.4-.2-2-.6V5.2c.6-.5 1.5-.7 2.5-.7z"/><path d="M8.5 9.5H10M14 13.5h1.5M8.5 14H10"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
+ gear:'<circle fill="currentColor" cx="5" cy="12" r="1.6"/><circle fill="currentColor" cx="12" cy="12" r="1.6"/><circle fill="currentColor" cx="19" cy="12" r="1.6"/>'};
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -1242,17 +1250,25 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
  if(!M.el){M.el=document.createElement('div');M.el.className='mind';
-  M.el.innerHTML=`<svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8"/><stop offset="1" stop-color="#5CD6E0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button></div><div id="mbar" class="mbar"></div>`;
+  M.el.innerHTML=`<svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8"/><stop offset="1" stop-color="#5CD6E0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
   M.el.addEventListener('click',e=>{const z=e.target.closest('[data-mz]'),b=e.target.closest('[data-mb]');mactive();
-   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
+   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
  host.appendChild(M.el);M.last=Date.now();mdraw();if(!M.loop){M.loop=1;requestAnimationFrame(mloop)}}
-function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){M.loop=0;return}
+function mfs(on){const M=MM;if(!M.el)return;document.body.classList.toggle('mfs',on);M.el.classList.remove('idle');clearTimeout(M.fsT);
+ if(on){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}M.fsT=setTimeout(()=>M.el.classList.add('idle'),2500)}
+ else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
+ setTimeout(()=>{mcam();mfit(true)},60)}
+function mfsMove(){const M=MM;if(!document.body.classList.contains('mfs')||!M.el)return;M.el.classList.remove('idle');clearTimeout(M.fsT);M.fsT=setTimeout(()=>M.el&&M.el.classList.add('idle'),2500)}
+['mousemove','pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,mfsMove,{passive:true}));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('mfs'))mfs(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mfs')&&!document.querySelector('#scrim'))mfs(false)});
+function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){M.loop=0;document.body.classList.remove('mfs');return}
  const now=Date.now();
  if(!M.ss&&now-M.last>45000&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.tt=0}
  if(M.ss){if(now-M.tt>9000){M.tt=now;const N=M.N,tops=Object.keys(N).filter(k=>!N[k].par||N[k].par==='root');
