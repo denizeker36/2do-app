@@ -343,6 +343,13 @@ h2{margin:16px 0 8px;font-size:12px}
 @media(min-width:1100px){.dareas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1500px){main{max-width:1640px}}
 .repb{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#FF4E59;color:#fff;flex:none;box-shadow:0 0 8px rgba(255,78,89,.5)}.repb svg{width:12px;height:12px;stroke-width:2.6}
+.fc.swiping{transition:none}
+.sheet-open,.sheet-open body{overflow:hidden;overscroll-behavior:none}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+*{-webkit-tap-highlight-color:transparent}
+.btn,.ckb,.chip,.tile,.strip .card,.rowc,.mlink{transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
+.btn:active,.ckb:active,.chip:active,.strip .card:active,.mlink:active{transform:scale(.96)}
+@media (hover:none){.ckb:hover{border-color:var(--line2)}}
 </style>
 </head>
 <body>
@@ -514,7 +521,7 @@ function tier(t){const td=today();if(t.due&&t.due<=td)return 0;if(t.due&&diffD(t
 function cmp(a,b){return tier(a)-tier(b)||(a.due||'9999').localeCompare(b.due||'9999')||(a.sort??a.created)-(b.sort??b.created)||a.created-b.created}
 function ranked(ex){return T().filter(t=>t.status!=='done'&&t.prio!=='idea'&&!ex.has(t.id)&&!hid(t)).sort(cmp)}
 const PLAN_N=5;
-const hid=t=>!!(t.rep&&t.due&&t.due>today());
+const hid=t=>!!(t.rep&&t.due&&diffD(today(),t.due)>3);
 const repB=t=>t.rep?`<span class="repb" title="Wiederholt sich: ${esc(REPL(t.rep))}" aria-label="Wiederholt sich">${ic('refresh')}</span>`:'';
 const REPL=r=>!r?'':r.t==='d'?'täglich':r.t==='w'?'wöchentlich '+(r.days||[]).map(d=>WS[(d+6)%7]).join('/'):'monatlich am '+r.day+'.';
 function nextOn(r,ref,incl){let d=incl?ref:addD(ref,1);
@@ -842,8 +849,13 @@ function defaultsFromRoute(){const r=route();if(r.startsWith('a-'))return{area:r
 /* ---------- sheets ---------- */
 let sheetRet=null;
 function openSheet(html,onMount,opt={}){sheetRet=document.activeElement;$('sheetHost').innerHTML=`<div class="scrim" id="scrim"><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetT">${html}</div></div>`;
- $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});onMount&&onMount();if(opt.focus===false){$('sheetHost').querySelector('.sheet').focus({preventScroll:true});return}const f=$('sheetHost').querySelector('[autofocus]')||$('sheetHost').querySelector('button,input');f&&f.focus()}
-function closeSheet(){$('sheetHost').innerHTML='';if(sheetRet&&document.contains(sheetRet))sheetRet.focus();if(pendingRender)render(true)}
+ document.documentElement.classList.add('sheet-open');const sh=$('sheetHost').querySelector('.sheet');
+ $('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+ {let y0=null,dy=0;sh.addEventListener('touchstart',e=>{y0=(sh.scrollTop<=0&&!e.target.closest('input,textarea,select'))?e.touches[0].clientY:null;dy=0},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;if(sh.scrollTop>0){y0=null;sh.style.transform='';return}dy=e.touches[0].clientY-y0;if(dy>8){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}else{sh.style.transform=''}},{passive:true});
+  sh.addEventListener('touchend',()=>{if(y0==null)return;sh.style.transition='transform .18s';if(dy>110){sh.style.transform='translateY(100%)';setTimeout(closeSheet,160)}else sh.style.transform='';y0=null})}
+ onMount&&onMount();if(opt.focus===false){$('sheetHost').querySelector('.sheet').focus({preventScroll:true});return}const f=$('sheetHost').querySelector('[autofocus]')||$('sheetHost').querySelector('button,input');f&&f.focus()}
+function closeSheet(){document.documentElement.classList.remove('sheet-open');$('sheetHost').innerHTML='';if(sheetRet&&document.contains(sheetRet))sheetRet.focus();if(pendingRender)render(true)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeSheet();
  const tag=document.activeElement?.tagName;if(!$('scrim')&&e.key==='n'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();openTask(null,defaultsFromRoute())}
  if($('scrim')&&e.key==='Tab'){const f=[...$('scrim').querySelectorAll('button,input,select,textarea,[tabindex]')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
@@ -996,11 +1008,15 @@ document.addEventListener('input',e=>{const el=e.target;
  else if(el.id==='pnotes'){const pid=el.dataset.pid;$('savedNote').textContent='Speichert …';clearTimeout(nT);nT=setTimeout(()=>{const p=S.projects[pid];if(p&&p.notes!==el.value){put('projects',pid,{...p,notes:el.value})}const s=$('savedNote');if(s)s.textContent='Gespeichert ✓'},700)}});
 document.addEventListener('change',e=>{const el=e.target;if(el.classList.contains('gin')){const w=$('goalForm').dataset.w,s=settings(),g=[...((s.goals||{})[w]||[])],i=g.findIndex(x=>x.id===el.dataset.g);if(i<0)return;g[i]={...g[i],t:el.value.trim()||g[i].t};put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:g}})}});
 /* swipe to swap + drag to reorder (focus cards) */
-let sw=null;
+let sw=null,noClick=0;
+document.addEventListener('click',e=>{if(Date.now()-noClick<350){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.fc');if(!c||e.target.closest('button')&&e.pointerType==='mouse')return;sw={c,x:e.clientX,y:e.clientY,id:c.dataset.fid,moved:false}});
-document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){sw.moved=true;sw.c.style.transform=`translateX(${dx}px)`;sw.c.style.opacity=String(Math.max(.35,1-Math.abs(dx)/260))}});
-document.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,{c,id,moved}=sw;sw=null;c.style.transform='';c.style.opacity='';if(moved&&Math.abs(dx)>90){swap(id)}});
-document.addEventListener('pointercancel',()=>{if(sw){sw.c.style.transform='';sw.c.style.opacity='';sw=null}});
+document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){sw.moved=true;sw.c.classList.add('swiping');sw.c.style.transform=`translateX(${dx}px)`;sw.c.style.opacity=String(Math.max(.35,1-Math.abs(dx)/260))}});
+document.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,{c,id,moved}=sw;sw=null;
+ if(moved&&Math.abs(dx)>90){c.classList.remove('swiping');c.style.transform=`translateX(${dx>0?'110%':'-110%'})`;c.style.opacity='0';setTimeout(()=>swap(id),170)}
+ else{c.classList.remove('swiping');c.style.transform='';c.style.opacity=''}
+ if(moved)noClick=Date.now()});
+document.addEventListener('pointercancel',()=>{if(sw){sw.c.classList.remove('swiping');sw.c.style.transform='';sw.c.style.opacity='';sw=null}});
 let hs=null;
 document.addEventListener('pointerdown',e=>{const hp=e.target.closest('#homePanel');if(!hp||e.target.closest('.fc,input,textarea,select')){hs=null;return}hs={x:e.clientX,y:e.clientY}});
 document.addEventListener('pointerup',e=>{if(!hs)return;const dx=e.clientX-hs.x,dy=e.clientY-hs.y;hs=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!isWide())homeStep(dx<0?1:-1)});
@@ -1010,6 +1026,8 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.fc');if(!
 document.addEventListener('dragover',e=>{const c=e.target.closest?.('.fc');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.fc.over').forEach(x=>x.classList.remove('over'));if(c.dataset.fid!==dragId)c.classList.add('over')});
 document.addEventListener('drop',e=>{const c=e.target.closest?.('.fc');if(!c||!dragId)return;e.preventDefault();const p=plan();if(p){const a=[...p.focus],i=a.indexOf(dragId),j=a.indexOf(c.dataset.fid);if(i>=0&&j>=0&&i!==j){a.splice(i,1);a.splice(j,0,dragId);savePlan({...p,focus:a})}}});
 document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.fc.drag,.fc.over').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeSheet()});
+if(window.visualViewport){const fit=()=>{const sc=$('scrim');if(!sc)return;const v=visualViewport;sc.style.height=v.height+'px';sc.style.transform=`translateY(${v.offsetTop}px)`};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 /* day change while open */
 setInterval(()=>{if(S.meta.plan&&S.meta.plan.date!==today()&&!plan())render()},60000);
 
