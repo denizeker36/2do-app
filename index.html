@@ -404,12 +404,12 @@ h2{margin:16px 0 8px;font-size:12px}
 .mn .nt{fill:#EAF2FA;font:600 14px Inter,system-ui,sans-serif;pointer-events:none}.mn .nt.big{font-weight:700;font-size:16px}
 .mn .nd{fill:#FFD66B}
 .mn .pulse{fill:none;stroke:var(--c);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mpulse 1.8s ease-out infinite}
-.mn.root .rc{fill:url(#mrg);opacity:.18}.mn.root .rr{fill:none;stroke:#9ff3c8;stroke-width:2.2}.mn.root .rt{fill:#EAF2FA;font:700 22px Inter,system-ui,sans-serif;pointer-events:none}
+.mn.root .rh{fill:url(#mrg);opacity:.45;transform-box:fill-box;transform-origin:center;animation:mhalo 4.8s ease-in-out infinite}.mn.root .rbrain{transform-box:fill-box;transform-origin:center;animation:mbreath 4.8s ease-in-out infinite}.mn.root .rfill{fill:#0A2430;fill-opacity:.92;stroke:none}.mn.root .rline{fill:none;stroke:#8FF5D8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(120,255,220,.85))}.mn.root.sel .rline{stroke:#fff}.mn.root .rr{fill:none;stroke:#9ff3c8;stroke-width:2.2}.mn.root .rt{fill:#EAF2FA;font:700 22px Inter,system-ui,sans-serif;pointer-events:none}
 .mn.root.sel .rr{stroke-width:3.6}.mn.root .rb{fill:none;stroke:#EAF2FA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 6px rgba(159,243,200,.6))}.mn.dtgt>g>:first-child,.mn.dtgt .rr{stroke:#fff!important;stroke-width:4!important}.mn.dtgt{filter:drop-shadow(0 0 12px rgba(255,255,255,.8))}
 .bob{animation:mbob 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mn.drag .bob{animation:none}
 .mn.fresh .bob{animation:mpop .55s cubic-bezier(.2,1.5,.4,1)}
-.mind.ss .bob{animation-duration:4s!important}.mind.ss .edge{opacity:.8;stroke-dasharray:7 9;animation:mflow 2.4s linear infinite}
+.mind.ss .edge{opacity:.75}
 @keyframes mbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes mflow{to{stroke-dashoffset:-32}}
 @keyframes mpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35,1.9);opacity:0}}
@@ -420,7 +420,23 @@ h2{margin:16px 0 8px;font-size:12px}
 .mbar{position:absolute;left:12px;right:12px;bottom:12px;display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(11,20,33,.92);border:1px solid var(--line2);backdrop-filter:blur(10px);flex-wrap:wrap}
 .mbar.on{display:flex}.mbar b{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .mb{display:flex;gap:8px;flex-wrap:wrap}.mb button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);font-size:14px;color:var(--ink);background:rgba(166,180,197,.08)}.mb svg{width:16px;height:16px}.mb .dn{color:#FF7A82}
-@media (prefers-reduced-motion:reduce){.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
+
+@keyframes mbreath{0%,100%{transform:scale(.985)}50%{transform:scale(1.015)}}
+@keyframes mhalo{0%,100%{opacity:.35}50%{opacity:.6}}
+.blobs{opacity:.13;filter:blur(24px);transition:opacity .3s}.mind.dragging .blobs{opacity:.06}
+.mind.dragging .syn-g{display:none}.syn-g{pointer-events:none}.syn{filter:drop-shadow(0 0 4px currentColor)}
+.mn.d0 .nb{fill:color-mix(in srgb,var(--c) 42%,#0B1421);stroke:color-mix(in srgb,var(--c) 70%,#fff);stroke-width:1.8;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent))}
+.mn.d0:hover .nb,.mn.d0.sel .nb{fill:color-mix(in srgb,var(--c) 55%,#0B1421)}
+.mn.d1 .nb{fill:color-mix(in srgb,var(--c) 20%,#0B1421);stroke-width:1.5}
+.mn.d2 .nb{fill:color-mix(in srgb,var(--c) 11%,#0B1421);stroke-width:1.2;stroke-opacity:.8}
+.mn .nt.big{font-size:18px}.mn .nt.sm{font-size:12.5px;font-weight:500}
+.mn.sel .nb{stroke:#fff}
+.mind{background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.45),transparent),radial-gradient(1.2px 1.2px at 88% 70%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 30% 82%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 55% 35%,rgba(255,255,255,.3),transparent),radial-gradient(rgba(166,180,197,.1) 1px,transparent 1px),radial-gradient(ellipse at 50% 45%,rgba(60,200,190,.1),transparent 62%),radial-gradient(ellipse at 15% 85%,rgba(226,123,214,.08),transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(92,214,224,.08),transparent 55%)!important;background-size:auto,auto,auto,auto,auto,30px 30px,auto,auto,auto!important}
+.mz button{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mind.ss .mz,.mind.ss .mbar,.mind.ss .mx{opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .5s ease-in-out,transform .5s ease-in-out}
+.mind.ss .bob{animation-duration:16s!important}
+@media(min-width:900px){.mz{right:auto;left:50%;top:auto;bottom:16px;transform:translateX(-50%);flex-direction:row;padding:7px;gap:6px;border-radius:20px;background:rgba(11,20,33,.72);border:1px solid var(--line2);backdrop-filter:blur(14px)}.mz button{border:0;background:transparent}.mz button:hover{background:rgba(166,180,197,.12)}.mbar{bottom:80px;left:50%;right:auto;transform:translateX(-50%);min-width:420px}.mind.ss .mz{transform:translate(-50%,4px)}}
+@media (prefers-reduced-motion:reduce){.syn-g,.rbrain,.rh,.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
 body.mfs .scrim{z-index:400}
 body.mfs .mind{position:fixed;inset:0;z-index:300;height:100dvh;border-radius:0}
 body.mfs .mind.idle,body.mfs .mind.idle *{cursor:none!important}
@@ -1136,7 +1152,7 @@ const MCOL={it:'#5EE59A',reinigung:'#5CD6E0',musik:'#E27BD6'};
 const MPAL=['#8FA8FF','#FFC46B','#7BE0B5','#F59AC9','#9DD6FF','#FFD66B'];
 const MM={el:null,svg:null,cam:{x:0,y:0,k:1},sel:null,drag:null,pan:null,ptrs:new Map(),last:Date.now(),ss:false,fit:true,flash:{},fresh:null,loop:0,N:{},P:{},pinch:null,tgt:null,tt:0};
 const mctx=document.createElement('canvas').getContext('2d');
-const mw=(t,d)=>{mctx.font=(d===0?'700 16px':'600 14px')+' Inter, system-ui, sans-serif';return Math.max(d===0?96:70,Math.ceil(mctx.measureText(t).width)+(d===0?44:32))};
+const mw=(t,d)=>{mctx.font=(d===0?'700 18px':d===1?'600 14px':'500 12.5px')+' Inter, system-ui, sans-serif';return Math.max(d===0?118:d===1?72:60,Math.ceil(mctx.measureText(t).width)+(d===0?50:d===1?30:24))};
 const mtxt=t=>t.length>24?t.slice(0,23)+'…':t;
 function mnodes(){const o={};for(const [k,v] of Object.entries(S.meta||{})){if(k.startsWith('mn_')&&v&&typeof v==='object'&&!v._del)o[k]=v}return o}
 const mkids=(N,id)=>Object.keys(N).filter(k=>(N[k].par||'root')===id||(N[k].par&&!N[N[k].par]&&N[k].par!=='root'&&id==='root'));
@@ -1149,13 +1165,13 @@ function mlayout(N){const P={root:[0,0]};const q=['root'];
   const base=P[id]||[0,0],a0=id==='root'?-Math.PI/2:Math.atan2(base[1],base[0]);
   ks.forEach((k,i)=>{const n=N[k];let pos;
    if(typeof n.x==='number'&&typeof n.y==='number')pos=[n.x,n.y];
-   else{let a,dist;if(id==='root'){a=-Math.PI/2+i*2*Math.PI/Math.max(1,m);dist=175}else{const sp=Math.min(2.6,0.7*m);a=a0+(m>1?(i-(m-1)/2)*sp/(m-1):0);dist=130}
+   else{let a,dist;if(id==='root'){a=-Math.PI/2+i*2*Math.PI/Math.max(1,m);dist=175}else{const sp=Math.min(2.6,0.7*m);a=a0+(m>1?(i-(m-1)/2)*sp/(m-1):0);dist=170}
     pos=[base[0]+dist*Math.cos(a),base[1]+dist*Math.sin(a)]}
    P[k]=pos;q.push(k)})}
  return P}
 function mfree(N,P,par){const base=P[par]||[0,0],a0=par==='root'?-Math.PI/2:Math.atan2(base[1],base[0]);let best=null,bd=-1;
  const others=Object.keys(P).map(k=>P[k]);
- for(const dist of [120,160,210])for(const off of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4,Math.PI]){const a=a0+off,x=base[0]+dist*Math.cos(a),y=base[1]+dist*Math.sin(a);
+ for(const dist of [160,200,250])for(const off of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4,Math.PI]){const a=a0+off,x=base[0]+dist*Math.cos(a),y=base[1]+dist*Math.sin(a);
   let md=1e9;for(const o of others){const d=Math.hypot(o[0]-x,o[1]-y);if(d<md)md=d}
   const sc=md-dist*.12;if(sc>bd){bd=sc;best=[Math.round(x),Math.round(y)]}}
  return best}
@@ -1166,8 +1182,9 @@ function mseed(){if(S.meta.mind_cfg||!allReady()||S.mode==='login'||S.mode==='lo
  const L=mlayout(N);for(const k of Object.keys(N)){N[k].x=Math.round(L[k][0]);N[k].y=Math.round(L[k][1])}
  put('meta','mind_cfg',{seeded:true});for(const k of Object.keys(N))put('meta',k,N[k])}
 function mbounds(P){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k in P){const [x,y]=P[k];x0=Math.min(x0,x-80);y0=Math.min(y0,y-40);x1=Math.max(x1,x+80);y1=Math.max(y1,y+40)}return{x0,y0,x1,y1}}
-function mfit(anim){const M=MM;if(!M.svg)return;const w=M.svg.clientWidth||600,h=M.svg.clientHeight||500,b=mbounds(M.P);
- const k=Math.max(.45,Math.min(1.25,Math.min(w/(b.x1-b.x0+10),(h-90)/(b.y1-b.y0+10)))),c={x:-(b.x0+b.x1)/2*k,y:-(b.y0+b.y1)/2*k+8,k};
+function mfitCam(){const M=MM,w=M.svg.clientWidth||600,h=M.svg.clientHeight||500,b=mbounds(M.P);
+ const k=Math.max(.45,Math.min(1.25,Math.min(w/(b.x1-b.x0+10),(h-90)/(b.y1-b.y0+10)))),c={x:-(b.x0+b.x1)/2*k,y:-(b.y0+b.y1)/2*k+8,k};return c}
+function mfit(anim){const M=MM;if(!M.svg)return;const c=mfitCam();
  if(anim){M.tgt=c;M.tt=Date.now()}else{M.cam=c;mcam()}}
 function mcam(){const M=MM;if(!M.svg)return;const g=M.svg.querySelector('#mcam');if(g)g.setAttribute('transform',`translate(${(M.svg.clientWidth||0)/2+M.cam.x},${(M.svg.clientHeight||0)/2+M.cam.y}) scale(${M.cam.k})`)}
 const mcurve=(a,b)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=l*.09;return `M${a[0]},${a[1]}Q${mx-dy/l*o},${my+dx/l*o} ${b[0]},${b[1]}`};
@@ -1180,10 +1197,15 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  for(const k of ids){const par=N[k].par&&P[N[k].par]?N[k].par:'root',col=mcolor(N,k),on=!hi||(hi.has(k)&&hi.has(par));
   e+=`<path class="edge${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" d="${mcurve(P[par],P[k])}" stroke="${col}"/>`}
  const rx=88;
- n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><g class="bob" style="animation-duration:7s"><circle r="48" class="rc"/><circle r="48" class="rr"/><svg class="rb" x="-30" y="-30" width="60" height="60" viewBox="0 0 24 24">${IC.brain}</svg></g></g>`;
- ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?42:34,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k;
-  n+=`<g class="mn${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/><text y="${d===0?6:5}" text-anchor="middle" class="nt${d===0?' big':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
- M.svg.querySelector('#mcam').innerHTML=`<g class="edges">${e}</g><g class="nodes">${n}</g>`;
+ const HEM='<path d="M-2,-31C-13,-39-33,-33-38,-17C-48,-12-49,6-40,12C-42,26-28,37-16,33C-10,38-4,35-2,31Z"/>',FOLD='<path d="M-9,-21C-19,-21-23,-12-15,-8M-31,-7C-23,-5-21,3-29,8M-11,6C-19,8-17,18-9,18M-26,-24C-22,-27-17,-27-14,-24"/>';
+ n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><circle r="92" class="rh"/><circle r="64" fill="transparent"/><g transform="scale(1.3)"><g class="rbrain"><g class="rfill">${HEM}<g transform="scale(-1,1)">${HEM}</g></g><g class="rline">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g></g></g></g>`;
+ let blobs='';const tops=ids.filter(k=>N[k].par==='root'||!N[k].par||!P[N[k].par]);
+ tops.forEach(t=>{const col=mcolor(N,t);blobs+=`<g fill="${col}">`+[t,...mdesc(N,t).filter(x=>P[x]&&x!==t)].map(k=>`<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${k===t?96:68}"/>`).join('')+'</g>'});
+ let syn='';tops.forEach((k,i)=>{const col=mcolor(N,k),dd=mcurve([0,0],P[k]),dur=2.6+(i%3)*.5,bg=(i*1.7).toFixed(1);
+  syn+=`<circle class="syn" r="3.4" fill="${col}"><animateMotion dur="${(dur*2.2).toFixed(1)}s" begin="${bg}s" repeatCount="indefinite" path="${dd}" keyPoints="0;1;1" keyTimes="0;.45;1" calcMode="linear"/><animate attributeName="opacity" dur="${(dur*2.2).toFixed(1)}s" begin="${bg}s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.04;.42;.47;1"/></circle>`});
+ ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?50:d===1?36:30,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k;
+  n+=`<g class="mn d${Math.min(d,2)}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/><text y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
+ M.svg.querySelector('#mcam').innerHTML=`<g class="blobs">${blobs}</g><g class="edges">${e}</g><g class="syn-g">${syn}</g><g class="nodes">${n}</g>`;
  mcam();mbar(N);
  if(M.fit&&ids.length){M.fit=false;mfit(false)}}
 function mbar(N){const M=MM,b=M.el.querySelector('#mbar');if(!b)return;const id=M.sel;
@@ -1213,7 +1235,7 @@ function mmove(e){const M=MM;if(!M.ptrs.has(e.pointerId))return;M.ptrs.set(e.poi
   if(dr.moved){const w=mpoint(e),mx=w[0]-dr.w0[0],my=w[1]-dr.w0[1],P=M.P;
    dr.ids.forEach(k=>{P[k]=[dr.orig[k][0]+mx,dr.orig[k][1]+my];mnodeEls(k).forEach(x=>x.setAttribute('transform',`translate(${P[k][0]},${P[k][1]})`))});
    const N=M.N;M.svg.querySelectorAll('.edge').forEach(p=>{const k=p.dataset.e,par=N[k].par&&P[N[k].par]?N[k].par:'root';p.setAttribute('d',mcurve(P[par],P[k]))});
-   let hn=null;{const c0=P[dr.id],hr=46/M.cam.k;let hd=hr;for(const k of ['root',...Object.keys(N)]){if(dr.ids.includes(k))continue;const q=P[k]||(k==='root'?[0,0]:null);if(!q)continue;const d=Math.hypot(q[0]-c0[0],q[1]-c0[1]);if(d<hd){hd=d;hn=k}}}
+   let hn=null;{const c0=P[dr.id];let hd=62;for(const k of ['root',...Object.keys(N)]){if(dr.ids.includes(k))continue;const q=P[k]||(k==='root'?[0,0]:null);if(!q)continue;const d=Math.hypot(q[0]-c0[0],q[1]-c0[1]);if(d<(k==='root'?62:46)&&d<hd){hd=d;hn=k}}}
    if(hn!==dr.dropN){dr.dropN=hn;M.svg.querySelectorAll('.mn.dtgt').forEach(x=>x.classList.remove('dtgt'));if(hn)mnodeEls(hn).forEach(x=>x.classList.add('dtgt'))}
    let best=null,bd=hn?0:30/M.cam.k;const c=P[dr.id];
    for(const k of Object.keys(N)){if(dr.ids.includes(k))continue;const par=N[k].par&&P[N[k].par]?N[k].par:'root';if(dr.ids.includes(par))continue;const d=mseg(c,P[par],P[k]);if(d<bd){bd=d;best=k}}
@@ -1253,12 +1275,12 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
  if(!M.el){M.el=document.createElement('div');M.el.className='mind';
-  M.el.innerHTML=`<svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8"/><stop offset="1" stop-color="#5CD6E0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
+  M.el.innerHTML=`<svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
   M.el.addEventListener('click',e=>{const z=e.target.closest('[data-mz]'),b=e.target.closest('[data-mb]');mactive();
-   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
+   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='ss')M.last=Date.now()-31000;else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
@@ -1273,12 +1295,12 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mfs')&&!document.querySelector('#scrim'))mfs(false)});
 function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){M.loop=0;document.body.classList.remove('mfs');return}
  const now=Date.now();
- if(!M.ss&&now-M.last>45000&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.tt=0}
- if(M.ss){if(now-M.tt>9000){M.tt=now;const N=M.N,tops=Object.keys(N).filter(k=>!N[k].par||N[k].par==='root');
-   if(M.ssi%2===0&&tops.length){const k=tops[Math.floor(Math.random()*tops.length)],p=M.P[k]||[0,0],kk=1.25;M.tgt={x:-p[0]*kk,y:-p[1]*kk,k:kk,ss:1}}
-   else{mfit(true);if(M.tgt)M.tgt.ss=1}
+ if(!M.ss&&now-M.last>30000&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.tt=0;M.ssi=0}
+ if(M.ss){if(now-M.tt>26000||!M.tt){M.tt=now;const N=M.N,tops=Object.keys(N).filter(k=>!N[k].par||N[k].par==='root'),f=mfitCam();
+   if(M.ssi%2===0&&tops.length){const k=tops[Math.floor(Math.random()*tops.length)],p=M.P[k]||[0,0],kk=f.k*1.06;M.tgt={x:f.x*1.06-p[0]*kk*.2,y:f.y*1.06-p[1]*kk*.2,k:kk,ss:1}}
+   else M.tgt={...f,ss:1};
    M.ssi=(M.ssi||0)+1}}
- if(M.tgt){const c=M.cam,t=M.tgt,f=M.ss?.025:.14;c.x+=(t.x-c.x)*f;c.y+=(t.y-c.y)*f;c.k+=(t.k-c.k)*f;if(Math.abs(t.x-c.x)<.4&&Math.abs(t.y-c.y)<.4&&Math.abs(t.k-c.k)<.002&&!M.ss)M.tgt=null;mcam()}
+ if(M.tgt){const c=M.cam,t=M.tgt,f=M.ss?.006:.14;c.x+=(t.x-c.x)*f;c.y+=(t.y-c.y)*f;c.k+=(t.k-c.k)*f;if(Math.abs(t.x-c.x)<.4&&Math.abs(t.y-c.y)<.4&&Math.abs(t.k-c.k)<.002&&!M.ss)M.tgt=null;mcam()}
  else if(M.ss){M.cam.x+=Math.sin(now/5200)*.12;M.cam.y+=Math.cos(now/6100)*.1;mcam()}
  requestAnimationFrame(mloop)}
 const vMind=()=>topbar()+banners()+`<div class="mindhost" id="mindHost"></div>`;
