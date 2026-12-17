@@ -491,6 +491,11 @@ h2{margin:16px 0 8px;font-size:12px}
 @keyframes mrot{to{transform:rotate(360deg)}}
 .mbg .vg{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(2,5,10,.6) 100%)}
 @media (prefers-reduced-motion:reduce){.mbg i{animation:none!important}}
+
+.mbg .mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#030710}
+.mbg{background:#030710}
+.mbg .vg{background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(1,3,8,.45) 100%)}
+.blobs{opacity:.4}
 @media (prefers-reduced-motion:reduce){.comet,.waves,.rip,.bl{display:none}}
 @media (prefers-reduced-motion:reduce){.syn-g,.rbrain,.rh,.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
 body.mfs .scrim{z-index:400}
@@ -1350,7 +1355,7 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
  if(!M.el){M.el=document.createElement('div');M.el.className='mind';
-  M.el.innerHTML=`<div class="mbg" aria-hidden="true"><i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><i class="st s1"></i><i class="st s2"></i><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
+  M.el.innerHTML=`<div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
@@ -1359,7 +1364,7 @@ function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
- host.appendChild(M.el);M.last=Date.now();mdraw();if(!M.loop){M.loop=1;requestAnimationFrame(mloop)}}
+ host.appendChild(M.el);{const v=M.el.querySelector('video.mv');if(v){v.muted=true;if(matchMedia('(prefers-reduced-motion:reduce)').matches)v.pause();else{const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}}}M.last=Date.now();mdraw();if(!M.loop){M.loop=1;requestAnimationFrame(mloop)}}
 function mfs(on){const M=MM;if(!M.el)return;document.body.classList.toggle('mfs',on);M.el.classList.remove('idle');clearTimeout(M.fsT);
  if(on){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}M.fsT=setTimeout(()=>M.el.classList.add('idle'),2500)}
  else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
