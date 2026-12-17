@@ -326,6 +326,22 @@ h2{margin:16px 0 8px;font-size:12px}
 .mcard{margin-top:14px;padding:16px 16px 18px!important;overflow-wrap:anywhere}.mcard h2{margin:0 0 10px}.mcard p.muted{margin:0 0 12px!important;line-height:1.45}.mcard .menu{margin-top:4px}.mcard .prow{margin-top:10px}
 .topr{display:flex;align-items:center;gap:10px}.rfb{position:relative;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;background:rgba(39,220,231,.08);box-shadow:0 0 12px rgba(39,220,231,.25)}.rfb svg{width:20px;height:20px;stroke-width:2.2}.rfn{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--cyan);color:#06121b;font:700 11px/17px 'JetBrains Mono',monospace;text-align:center}
 .tle{align-items:center;grid-template-columns:62px minmax(0,1fr) auto}.tle .undo{flex:none;font-size:13px;padding:6px 10px;min-height:34px;gap:6px}.tle .undo svg{width:15px;height:15px}
+
+/* desktop dashboard */
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:4px 0 18px;flex-wrap:wrap}
+.dhead h1{margin:2px 0 0}
+.dkpis{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;flex:1;max-width:760px}
+.dkpis .kpi{padding:12px 14px;min-height:0}.dkpis .kpi b{font-size:28px;line-height:1.1}.dkpis .kpi .delta{font-size:12px}
+.dgrid{display:grid;grid-template-columns:minmax(360px,5fr) minmax(0,8fr);gap:22px;align-items:start}
+.dplan .focus{gap:8px}
+.dareas{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;align-items:start}
+.acol{padding:14px 14px 12px}
+.ach{display:flex;align-items:center;gap:12px;margin-bottom:8px}.ach .grow{flex:1;min-width:0}.ach .an{display:block;font-weight:700;font-size:16px;color:var(--ac);text-decoration:none;letter-spacing:.02em}.ach small{color:var(--sub);font-size:12.5px}
+.ach .ibox{width:38px;height:38px}.ach .ring{flex:none;width:40px!important;max-width:none}
+.acol .rowc{padding:7px 10px;gap:10px}.acol .tt{min-width:0}.acol .tt>span,.acol .tt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acol .tt>span{font-size:14.5px}.acol .tt small{font-size:12px}.ach small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.dgrid{grid-template-columns:minmax(340px,4fr) minmax(0,8fr)}.dplan .fc{padding:10px 12px}
+.amore{display:block;text-align:center;color:var(--cyan);font-size:13px;padding:8px 0 2px;text-decoration:none}
+@media(min-width:1100px){.dareas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1500px){main{max-width:1640px}}
 </style>
 </head>
 <body>
@@ -641,6 +657,20 @@ function homeStep(d){const i=HTABS.indexOf(homeTab()),j=i+d;if(j<0||j>=HTABS.len
 const slideCls=()=>{const d=S.ui.slide;S.ui.slide=0;return d>0?'slide-l':d<0?'slide-r':''};
 function dueLine(){const td=today(),o=T().filter(t=>t.status!=='done'&&t.due);const a=o.filter(t=>t.due<td).length,b=o.filter(t=>t.due===td).length,c=o.filter(t=>t.due>td&&diffD(td,t.due)<=7).length;
  if(!a&&!b&&!c)return '';return `<div class="dueline">${a?`<span class="over">⚠ ${a} überfällig</span>`:''}${b?`<span>${b} heute fällig</span>`:''}${c?`<span>${c} in 7 Tagen</span>`:''}</div>`}
+const WIDE=()=>matchMedia('(min-width:1100px)').matches;
+matchMedia('(min-width:1100px)').addEventListener&&matchMedia('(min-width:1100px)').addEventListener('change',()=>render(true));
+function areaCol(a){const s=areaStats(a.id),op=T().filter(t=>t.area===a.id&&t.status!=='done').sort((x,y)=>PRANK[x.prio]-PRANK[y.prio]||(x.due||'9999').localeCompare(y.due||'9999')||x.created-y.created),N=5;
+ return `<section class="card acol" style="--ac:${a.c}" aria-label="${esc(a.name)}"><div class="ach"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div><div class="grow"><a href="#a-${a.id}" class="an">${esc(a.name)}</a><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche</small></div>${ring(s.pct,40,a.c,a.name+' erledigt')}<button class="btn sm" data-act="new" data-area="${a.id}" aria-label="Neue Aufgabe in ${esc(a.name)}">${ic('plus')}</button></div>
+ <div class="list">${op.slice(0,N).map(t=>taskRow(t)).join('')||'<p class="muted" style="margin:6px 2px">Nichts offen.</p>'}</div>${op.length>N?`<a class="amore" href="#a-${a.id}">+ ${op.length-N} weitere · alle ansehen</a>`:''}</section>`}
+function kpiTile(label,val,sub,col){return `<div class="card plain kpi" style="--ac:${col||'#27DCE7'}"><div class="eyebrow">${label}</div><b style="${col?'color:'+col:''}">${val}</b><div class="delta muted">${sub}</div></div>`}
+function dash(F,X,ids,pct){const d=new Date(),td=today(),op=T().filter(t=>t.status!=='done'),over=op.filter(t=>t.due&&t.due<td).length,dt=op.filter(t=>t.due===td).length,p1=op.filter(t=>t.prio==='P1').length,ws=wkStart(td),wk=T().filter(t=>t.status==='done'&&t.done&&dayOf(t.done)>=ws).length;
+ const soon=op.filter(t=>t.due&&diffD(td,t.due)<=7&&t.due>td&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
+ let h=topbar()+banners()+`<div class="dhead"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1></div><div class="dkpis">${kpiTile('Offen gesamt',op.length,'alle Bereiche')}${kpiTile('Heute fällig',dt+over,over?`davon ${over} überfällig`:'im Plan',over?'#FF4E59':(dt?'#FFB52E':''))}${kpiTile('Wichtig · P1',p1,'offene Muss-Aufgaben','#FF4E59')}${kpiTile('Diese Woche',wk,'erledigt','#34F27A')}</div></div>`;
+ let L=`<div class="sec-h" style="margin-top:0"><h2 style="margin:0">Tagesplan</h2>${ring(pct,44,'#34F27A','Tagesfortschritt')}</div><div class="focus" role="list">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Aufgabe im Plan.</p>'}</div>`;
+ if(X.length)L+=`<h2>Nachgeholt</h2><div class="list">${X.map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
+ if(F.length&&F.every(t=>t.status==='done'))L+=allDone();
+ if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
+ return h+`<div class="dgrid"><div class="dplan">${L}</div><div class="dareas">${AREAS.map(areaCol).join('')}</div></div>`}
 function vHeute(){
  const d=new Date(),p=plan(),ids=planIds(p),ts=ids.map(id=>({...S.tasks[id],id}));
  const done=ts.filter(t=>t.status==='done').length,pct=ts.length?Math.round(done/ts.length*100):0;
@@ -648,6 +678,7 @@ function vHeute(){
  if(!allReady())return h+loadingView();
  if(!T().length)return h+onboarding();
  if(!p)return h+loadingView();
+ if(WIDE()){const F0=[...p.focus,...p.quick].filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X0=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));return dash(F0,X0,ids,pct)}
  const tab=homeTab();
  if(tab!=='plan'&&AM[tab])return h+`<div id="homePanel" class="${slideCls()}">${areaList(tab)}</div>`;
  const F=[...p.focus,...p.quick].filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));
