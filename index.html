@@ -425,17 +425,34 @@ h2{margin:16px 0 8px;font-size:12px}
 @keyframes mhalo{0%,100%{opacity:.35}50%{opacity:.6}}
 .blobs{opacity:.13;filter:blur(24px);transition:opacity .3s}.mind.dragging .blobs{opacity:.06}
 .mind.dragging .syn-g{display:none}.syn-g{pointer-events:none}.syn{filter:drop-shadow(0 0 4px currentColor)}
-.mn.d0 .nb{fill:color-mix(in srgb,var(--c) 42%,#0B1421);stroke:color-mix(in srgb,var(--c) 70%,#fff);stroke-width:1.8;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent))}
+.mn.d0 .nb{fill:color-mix(in srgb,var(--c) 42%,#0B1421);stroke:color-mix(in srgb,var(--c) 70%,#fff);stroke-width:1.8}
 .mn.d0:hover .nb,.mn.d0.sel .nb{fill:color-mix(in srgb,var(--c) 55%,#0B1421)}
 .mn.d1 .nb{fill:color-mix(in srgb,var(--c) 20%,#0B1421);stroke-width:1.5}
 .mn.d2 .nb{fill:color-mix(in srgb,var(--c) 11%,#0B1421);stroke-width:1.2;stroke-opacity:.8}
-.mn .nt.big{font-size:18px}.mn .nt.sm{font-size:12.5px;font-weight:500}
+.mn .nt.big{font-size:18px;paint-order:stroke;stroke:rgba(4,12,20,.32);stroke-width:2.4px;stroke-linejoin:round}.mn .nt.sm{font-size:12.5px;font-weight:500}
 .mn.sel .nb{stroke:#fff}
 .mind{background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.45),transparent),radial-gradient(1.2px 1.2px at 88% 70%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 30% 82%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 55% 35%,rgba(255,255,255,.3),transparent),radial-gradient(rgba(166,180,197,.1) 1px,transparent 1px),radial-gradient(ellipse at 50% 45%,rgba(60,200,190,.1),transparent 62%),radial-gradient(ellipse at 15% 85%,rgba(226,123,214,.08),transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(92,214,224,.08),transparent 55%)!important;background-size:auto,auto,auto,auto,auto,30px 30px,auto,auto,auto!important}
 .mz button{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .mind.ss .mz,.mind.ss .mbar,.mind.ss .mx{opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .5s ease-in-out,transform .5s ease-in-out}
 .mind.ss .bob{animation-duration:16s!important}
 @media(min-width:900px){.mz{right:auto;left:50%;top:auto;bottom:16px;transform:translateX(-50%);flex-direction:row;padding:7px;gap:6px;border-radius:20px;background:rgba(11,20,33,.72);border:1px solid var(--line2);backdrop-filter:blur(14px)}.mz button{border:0;background:transparent}.mz button:hover{background:rgba(166,180,197,.12)}.mbar{bottom:80px;left:50%;right:auto;transform:translateX(-50%);min-width:420px}.mind.ss .mz{transform:translate(-50%,4px)}}
+
+.ep{fill:none;stroke-linecap:round;pointer-events:none}
+.edge{stroke-width:2.6;opacity:.95;pointer-events:none}.edge.hl{opacity:1;stroke-width:3.8;stroke-dasharray:none;animation:none}.edge.dim{opacity:.18}
+.eglow{stroke-width:11;opacity:.16}.eglow.dim{opacity:.04}
+.comet{stroke-width:3.4;stroke-dasharray:7 93;stroke-dashoffset:8;opacity:.95}.comet.cw{stroke-width:9;opacity:.3}
+.mind.dragging .comet,.mind.dragging .waves{display:none}
+.mn .nb{stroke-width:1.6;transition:filter .2s}.mn:hover .nb{filter:brightness(1.15)}.mn.sel .nb{stroke:#fff!important;stroke-width:2.6}
+.mn.d0 .nb{stroke-width:2}.mn.d2 .nb{stroke-width:1.2}
+.mn .ng{pointer-events:none}
+.bl{transform-box:fill-box;transform-origin:center;animation:mblob 14s ease-in-out infinite}
+@keyframes mblob{0%,100%{transform:scale(1) translate(0,0)}50%{transform:scale(1.07) translate(6px,-5px)}}
+.blobs{opacity:1;filter:none}.mind.dragging .blobs{opacity:.5}
+.mn.root .rglowl{fill:none;stroke:url(#bgr);stroke-width:7;opacity:.22;stroke-linecap:round;stroke-linejoin:round}
+.mn.root .rline{stroke:url(#bgr);stroke-width:2.1;filter:none}.mn.root.sel .rline{stroke:#fff}
+.mn.root .rfill{fill:#0A2030;fill-opacity:.92}
+.mn.root .rh{animation:mhalo 4.8s ease-in-out infinite;opacity:.6}.neu{fill:#fff}.rip{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.comet,.waves,.rip,.bl{display:none}}
 @media (prefers-reduced-motion:reduce){.syn-g,.rbrain,.rh,.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
 body.mfs .scrim{z-index:400}
 body.mfs .mind{position:fixed;inset:0;z-index:300;height:100dvh;border-radius:0}
@@ -1187,25 +1204,44 @@ function mfitCam(){const M=MM,w=M.svg.clientWidth||600,h=M.svg.clientHeight||500
 function mfit(anim){const M=MM;if(!M.svg)return;const c=mfitCam();
  if(anim){M.tgt=c;M.tt=Date.now()}else{M.cam=c;mcam()}}
 function mcam(){const M=MM;if(!M.svg)return;const g=M.svg.querySelector('#mcam');if(g)g.setAttribute('transform',`translate(${(M.svg.clientWidth||0)/2+M.cam.x},${(M.svg.clientHeight||0)/2+M.cam.y}) scale(${M.cam.k})`)}
-const mcurve=(a,b)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=l*.09;return `M${a[0]},${a[1]}Q${mx-dy/l*o},${my+dx/l*o} ${b[0]},${b[1]}`};
+const mhx=c=>{c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16))};
+const mixc=(a,b,t)=>{const A=mhx(a),B=mhx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const mcurve=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return Math.abs(dx)>=Math.abs(dy)*.7?`M${a[0]},${a[1]}C${a[0]+dx*.55},${a[1]} ${b[0]-dx*.55},${b[1]} ${b[0]},${b[1]}`:`M${a[0]},${a[1]}C${a[0]},${a[1]+dy*.55} ${b[0]},${b[1]-dy*.55} ${b[0]},${b[1]}`};
 function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  const N=mnodes(),P=mlayout(N),ids=Object.keys(N).filter(k=>P[k]);M.N=N;M.P=P;
  if(M.sel&&M.sel!=='root'&&!N[M.sel])M.sel=null;
  const sel=M.sel;let hi=null;
  if(sel&&sel!=='root'){hi=new Set(['root']);let c=sel,g=0;while(c&&c!=='root'&&N[c]&&g++<80){hi.add(c);c=N[c].par||'root'}mdesc(N,sel).forEach(k=>hi.add(k))}
- const now=Date.now();let e='',n='';
- for(const k of ids){const par=N[k].par&&P[N[k].par]?N[k].par:'root',col=mcolor(N,k),on=!hi||(hi.has(k)&&hi.has(par));
-  e+=`<path class="edge${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" d="${mcurve(P[par],P[k])}" stroke="${col}"/>`}
- const rx=88;
+ const now=Date.now(),BG='#0B1421',cols=new Set(['#8FF5D8']);ids.forEach(k=>cols.add(mcolor(N,k)));
+ let defs='<linearGradient id="nsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+ cols.forEach(c=>{const q=c.slice(1);
+  defs+=`<linearGradient id="n0${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,'#ffffff',.08)}"/><stop offset=".5" stop-color="${mixc(c,BG,.18)}"/><stop offset="1" stop-color="${mixc(c,BG,.55)}"/></linearGradient>`+
+  `<linearGradient id="n1${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,BG,.5)}"/><stop offset="1" stop-color="${mixc(c,BG,.78)}"/></linearGradient>`+
+  `<linearGradient id="n2${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,BG,.7)}"/><stop offset="1" stop-color="${mixc(c,BG,.88)}"/></linearGradient>`+
+  `<linearGradient id="s${q}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mixc(c,'#ffffff',.6)}"/><stop offset="1" stop-color="${c}"/></linearGradient>`+
+  `<radialGradient id="gl${q}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`+
+  `<radialGradient id="bl${q}"><stop offset="0" stop-color="${c}" stop-opacity=".34"/><stop offset=".6" stop-color="${c}" stop-opacity=".12"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`});
+ defs+='<linearGradient id="bgr" gradientUnits="userSpaceOnUse" x1="-40" y1="-40" x2="40" y2="40"><stop offset="0" stop-color="#8FF5D8"/><stop offset=".55" stop-color="#6FB8FF"/><stop offset="1" stop-color="#C98BFF"/></linearGradient>';
+ let e='',n='',cm=0;
+ for(const k of ids){const par=N[k].par&&P[N[k].par]?N[k].par:'root',col=mcolor(N,k),pc=par==='root'?'#8FF5D8':mcolor(N,par),on=!hi||(hi.has(k)&&hi.has(par)),dd=mcurve(P[par],P[k]),a=P[par],b=P[k];
+  defs+=`<linearGradient id="eg_${k}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${mixc(pc,'#ffffff',.25)}"/><stop offset="1" stop-color="${col}"/></linearGradient>`;
+  const ds=4.5+(cm%4)*1.1,bg=-((cm*1.37)%ds).toFixed(2);cm++;
+  e+=`<path class="ep eglow${hi&&!on?' dim':''}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})"/><path class="edge ep${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})"/>`+
+   (hi&&!on?'':`<path class="ep comet cw" data-k="${k}" d="${dd}" pathLength="100" stroke="${mixc(col,'#ffffff',.55)}"><animate attributeName="stroke-dashoffset" dur="${ds*2}s" begin="${bg}s" repeatCount="indefinite" values="8;-100;-100" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1"/></path><path class="ep comet" data-k="${k}" d="${dd}" pathLength="100" stroke="#fff"><animate attributeName="stroke-dashoffset" dur="${ds*2}s" begin="${bg}s" repeatCount="indefinite" values="4;-104;-104" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1"/></path>`)}
  const HEM='<path d="M-2,-31C-13,-39-33,-33-38,-17C-48,-12-49,6-40,12C-42,26-28,37-16,33C-10,38-4,35-2,31Z"/>',FOLD='<path d="M-9,-21C-19,-21-23,-12-15,-8M-31,-7C-23,-5-21,3-29,8M-11,6C-19,8-17,18-9,18M-26,-24C-22,-27-17,-27-14,-24"/>';
- n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><circle r="92" class="rh"/><circle r="64" fill="transparent"/><g transform="scale(1.3)"><g class="rbrain"><g class="rfill">${HEM}<g transform="scale(-1,1)">${HEM}</g></g><g class="rline">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g></g></g></g>`;
+ const NEU=[[-17,-18],[-27,0],[-14,12],[-30,-20],[-9,-6],[-22,22]].map((q,i)=>[q,[-q[0],q[1]]]).flat().map((q,i)=>`<circle class="neu" cx="${q[0]}" cy="${q[1]}" r="1.7"><animate attributeName="opacity" dur="${(2.6+(i%5)*.6).toFixed(1)}s" begin="-${(i*.47).toFixed(2)}s" repeatCount="indefinite" values=".15;1;.15" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/></circle>`).join('');
+ const RIP=[0,2.4].map(b=>`<circle class="rip" r="50" fill="none" stroke="#8FF5D8" stroke-width="1.6"><animate attributeName="r" dur="4.8s" begin="${b}s" repeatCount="indefinite" values="52;104" calcMode="spline" keySplines=".2 .6 .3 1" keyTimes="0;1"/><animate attributeName="opacity" dur="4.8s" begin="${b}s" repeatCount="indefinite" values=".4;0" keyTimes="0;1"/></circle>`).join('');
+ n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><circle r="100" class="rh" fill="url(#gl8FF5D8)"/>${RIP}<circle r="64" fill="transparent"/><g transform="scale(1.3)"><g class="rbrain"><g class="rfill">${HEM}<g transform="scale(-1,1)">${HEM}</g></g><g class="rglowl">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g><g class="rline">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g>${NEU}</g></g></g>`;
  let blobs='';const tops=ids.filter(k=>N[k].par==='root'||!N[k].par||!P[N[k].par]);
- tops.forEach(t=>{const col=mcolor(N,t);blobs+=`<g fill="${col}">`+[t,...mdesc(N,t).filter(x=>P[x]&&x!==t)].map(k=>`<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${k===t?96:68}"/>`).join('')+'</g>'});
- let syn='';tops.forEach((k,i)=>{const col=mcolor(N,k),dd=mcurve([0,0],P[k]),dur=2.6+(i%3)*.5,bg=(i*1.7).toFixed(1);
-  syn+=`<circle class="syn" r="3.4" fill="${col}"><animateMotion dur="${(dur*2.2).toFixed(1)}s" begin="${bg}s" repeatCount="indefinite" path="${dd}" keyPoints="0;1;1" keyTimes="0;.45;1" calcMode="linear"/><animate attributeName="opacity" dur="${(dur*2.2).toFixed(1)}s" begin="${bg}s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.04;.42;.47;1"/></circle>`});
- ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?50:d===1?36:30,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k;
-  n+=`<g class="mn d${Math.min(d,2)}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/><text y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
- M.svg.querySelector('#mcam').innerHTML=`<g class="blobs">${blobs}</g><g class="edges">${e}</g><g class="syn-g">${syn}</g><g class="nodes">${n}</g>`;
+ tops.forEach((t,ti)=>{const q=mcolor(N,t).slice(1);blobs+=`<g class="bl" style="animation-delay:-${ti*3.1}s">`+[t,...mdesc(N,t).filter(x=>P[x]&&x!==t)].map(k=>`<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${k===t?190:120}" fill="url(#bl${q})"/>`).join('')+'</g>'});
+ const syn='';
+ ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),q=col.slice(1),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?50:d===1?36:30,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k,dm=Math.min(d,2),R=h/2;
+  defs+=`<clipPath id="cp_${k}"><rect x="${-w/2}" y="${-R}" width="${w}" height="${h}" rx="${R}"/></clipPath>`;
+  let wv='';if(dm<2){const mk=(P0,amp,y0,fill,op,dur,dir)=>{let pth=`M${-w/2-P0},${y0}`;const cnt=Math.ceil((w+2*P0)/(P0/2))+2;pth+=`Q${-w/2-P0+P0/4},${y0-amp} ${-w/2-P0+P0/2},${y0}`;for(let j=1;j<cnt;j++)pth+=`T${-w/2-P0+P0/2*(j+1)},${y0}`;pth+=`L${w/2+P0*2},${R+4}L${-w/2-P0},${R+4}Z`;
+    return `<path d="${pth}" fill="${fill}" fill-opacity="${op}"><animateTransform attributeName="transform" type="translate" from="0 0" to="${dir*P0} 0" dur="${dur}s" repeatCount="indefinite"/></path>`};
+   wv=`<g class="waves">`+mk(w*.9,dm?2.2:3.4,R*.15,mixc(col,'#ffffff',.35),.22,8+(i%4),1)+mk(w*.62,dm?1.6:2.6,R*.32,mixc(col,'#ffffff',.5),.16,6+(i%3),-1)+`</g>`}
+  n+=`<g class="mn d${dm}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${dm===0?`<ellipse class="ng" rx="${w*.78}" ry="${h*1.5}" fill="url(#gl${q})"/>`:''}${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" style="fill:url(#n${dm}${q});stroke:url(#s${q})"/><g clip-path="url(#cp_${k})">${wv}<rect x="${-w/2}" y="${-R}" width="${w}" height="${h*.55}" fill="url(#nsh)" opacity="${dm===0?1:dm===1?.55:.35}"/></g><text y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
+ M.svg.querySelector('#mcam').innerHTML=`<defs>${defs}</defs><g class="blobs">${blobs}</g><g class="edges">${e}</g><g class="nodes">${n}</g>`;
  mcam();mbar(N);
  if(M.fit&&ids.length){M.fit=false;mfit(false)}}
 function mbar(N){const M=MM,b=M.el.querySelector('#mbar');if(!b)return;const id=M.sel;
@@ -1234,7 +1270,7 @@ function mmove(e){const M=MM;if(!M.ptrs.has(e.pointerId))return;M.ptrs.set(e.poi
   if(!dr.moved&&Math.hypot(dx,dy)>7){dr.moved=true;M.el.classList.add('dragging');mnodeEls(dr.id).forEach(x=>x.classList.add('drag'))}
   if(dr.moved){const w=mpoint(e),mx=w[0]-dr.w0[0],my=w[1]-dr.w0[1],P=M.P;
    dr.ids.forEach(k=>{P[k]=[dr.orig[k][0]+mx,dr.orig[k][1]+my];mnodeEls(k).forEach(x=>x.setAttribute('transform',`translate(${P[k][0]},${P[k][1]})`))});
-   const N=M.N;M.svg.querySelectorAll('.edge').forEach(p=>{const k=p.dataset.e,par=N[k].par&&P[N[k].par]?N[k].par:'root';p.setAttribute('d',mcurve(P[par],P[k]))});
+   const N=M.N;M.svg.querySelectorAll('.ep').forEach(p=>{const k=p.dataset.k,par=N[k].par&&P[N[k].par]?N[k].par:'root';p.setAttribute('d',mcurve(P[par],P[k]))});Object.keys(N).forEach(k=>{if(!P[k])return;const g=M.svg.querySelector('#eg_'+k),par=N[k].par&&P[N[k].par]?N[k].par:'root';if(g){g.setAttribute('x1',P[par][0]);g.setAttribute('y1',P[par][1]);g.setAttribute('x2',P[k][0]);g.setAttribute('y2',P[k][1])}});
    let hn=null;{const c0=P[dr.id];let hd=62;for(const k of ['root',...Object.keys(N)]){if(dr.ids.includes(k))continue;const q=P[k]||(k==='root'?[0,0]:null);if(!q)continue;const d=Math.hypot(q[0]-c0[0],q[1]-c0[1]);if(d<(k==='root'?62:46)&&d<hd){hd=d;hn=k}}}
    if(hn!==dr.dropN){dr.dropN=hn;M.svg.querySelectorAll('.mn.dtgt').forEach(x=>x.classList.remove('dtgt'));if(hn)mnodeEls(hn).forEach(x=>x.classList.add('dtgt'))}
    let best=null,bd=hn?0:30/M.cam.k;const c=P[dr.id];
