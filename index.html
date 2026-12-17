@@ -1226,9 +1226,7 @@ function mup(e){const M=MM;M.ptrs.delete(e.pointerId);M.last=Date.now();if(M.pin
  if(dr){if(!dr.moved||dr.root){M.sel=(M.sel===dr.id?null:dr.id);mdraw();return}
   const N=M.N,P=M.P,drop=dr.drop,id=dr.id;
   dr.ids.forEach(k=>{const n=S.meta[k];if(n)put('meta',k,{...n,x:Math.round(P[k][0]),y:Math.round(P[k][1])})});
-  if(dr.dropN){const T=dr.dropN,cur=S.meta[id],op=cur.par&&N[cur.par]?cur.par:'root';
-   dr.ids.forEach(k=>{if(k===id)return;const n=S.meta[k];if(n){const o=dr.orig[k];const nn={...n,x:Math.round(o[0]),y:Math.round(o[1])};if(n.par===id)nn.par=op;put('meta',k,nn)}});
-   put('meta',id,{...cur,par:T});M.flash[id]=Date.now()+1100;toast(T==='root'?'Herausgelöst, am Gehirn angehängt':'Herausgelöst und angehängt');mdraw();return}
+  if(dr.dropN){const T=dr.dropN,cur=S.meta[id];put('meta',id,{...cur,par:T});M.flash[id]=Date.now()+1100;toast(T==='root'?'Mit allen Unterpunkten am Gehirn angehängt':'Mit allen Unterpunkten angehängt');mdraw();return}
   if(drop){const par=N[drop].par&&N[N[drop].par]?N[drop].par:'root',cur=S.meta[id];put('meta',id,{...cur,par});put('meta',drop,{...S.meta[drop],par:id});M.flash[id]=M.flash[drop]=Date.now()+1100;toast('Eingefügt zwischen zwei Punkten')}
   mdraw();return}
  if(pn&&!pn.moved){M.sel=null;mdraw()}}
