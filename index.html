@@ -471,12 +471,12 @@ function initBackend(){
 function tier(t){const td=today();if(t.due&&t.due<=td)return 0;if(t.due&&diffD(td,t.due)<=3)return 1;return 2+PRANK[t.prio]}
 function cmp(a,b){return tier(a)-tier(b)||(a.due||'9999').localeCompare(b.due||'9999')||(a.sort??a.created)-(b.sort??b.created)||a.created-b.created}
 function ranked(ex){return T().filter(t=>t.status!=='done'&&t.prio!=='idea'&&!ex.has(t.id)).sort(cmp)}
+const PLAN_N=5;
 function buildPlan(ex=new Set()){
- const r=ranked(ex),focus=[],quick=[],per={},wf=settings().weekFocus;
- for(const x of r){if(x.quick){if(quick.length<2)quick.push(x.id);continue}
-  if(focus.length>=3)continue;if((per[x.area]||0)>=2&&x.area!==wf)continue;focus.push(x.id);per[x.area]=(per[x.area]||0)+1}
- if(focus.length<3)for(const x of r){if(focus.length>=3)break;if(!x.quick&&!focus.includes(x.id))focus.push(x.id)}
- return{focus,quick};
+ const r=ranked(ex),focus=[],per={},wf=settings().weekFocus;
+ for(const x of r){if(focus.length>=PLAN_N)break;if((per[x.area]||0)>=2&&x.area!==wf)continue;focus.push(x.id);per[x.area]=(per[x.area]||0)+1}
+ for(const x of r){if(focus.length>=PLAN_N)break;if(!focus.includes(x.id))focus.push(x.id)}
+ return{focus,quick:[]};
 }
 function plan(){const p=S.meta.plan;if(p&&p.date===today())return p;return null}
 function ensurePlan(){
@@ -564,9 +564,8 @@ function vHeute(){
  if(!p)return h+loadingView();
  const tab=homeTab();
  if(tab!=='plan'&&AM[tab])return h+`<div id="homePanel" class="${slideCls()}">${areaList(tab)}</div>`;
- const F=p.focus.filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),Q=p.quick.filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));
+ const F=[...p.focus,...p.quick].filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));
  let L=`<h2 class="sr">Fokus</h2><div class="focus" id="focusList">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Fokus-Aufgabe offen.</p>'}</div>`;
- L+=`<h2>Kleinkram</h2><div class="list">${Q.map(t=>taskRow(t,{noProj:true})).join('')||'<p class="muted" style="margin:0">Kein Kleinkram geplant. Markiere Aufgaben beim Anlegen als „Kurz“.</p>'}</div>`;
  if(X.length)L+=`<h2>Nachgeholt</h2><div class="list">${X.map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
  if(ts.length&&done===ts.length)L+=allDone();
  const soon=T().filter(t=>t.status!=='done'&&t.due&&diffD(today(),t.due)<=7&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
@@ -655,7 +654,7 @@ function vMehr(){const wf=settings().weekFocus||'';
  <h2>Tagesplan neu würfeln</h2><p class="muted" style="margin-top:-4px">Stellt den heutigen Plan frisch nach Deadline und Priorität zusammen.</p><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button>
  <h2>Speicherung</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>
  ${!T().length&&allReady()?`<h2>Start</h2><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button>`:''}${T().length||P().length?`<h2>Neu anfangen</h2><p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan. Danach ist 2DO leer.</p><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button>`:''}
- <h2>Erinnerung (Vorschau)</h2><div class="lock"><div class="clock">07:00</div><div class="ld">${WD[new Date().getDay()]}, ${new Date().getDate()}. ${MO[new Date().getMonth()]}</div><div class="push">${appIcon(38)}<div><b>Dein Tagesplan steht</b><p>3 Fokus-Aufgaben warten auf dich. Starte mit deinem wichtigsten Schritt.</p></div></div></div><p class="sample">So sieht die Morgen-Mitteilung aus. Echte Push-Mitteilungen kommen in einem nächsten Schritt.</p>
+ <h2>Erinnerung (Vorschau)</h2><div class="lock"><div class="clock">07:00</div><div class="ld">${WD[new Date().getDay()]}, ${new Date().getDate()}. ${MO[new Date().getMonth()]}</div><div class="push">${appIcon(38)}<div><b>Dein Tagesplan steht</b><p>Deine Aufgaben für heute stehen. Starte mit dem wichtigsten Schritt.</p></div></div></div><p class="sample">So sieht die Morgen-Mitteilung aus. Echte Push-Mitteilungen kommen in einem nächsten Schritt.</p>
  <h2>App-Icon</h2><div style="display:flex;gap:18px;align-items:flex-end">${appIcon(120)}${appIcon(60)}${appIcon(32)}</div>`;
  return h;
 }
@@ -689,10 +688,10 @@ function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);h.innerH
 function toggle(id){const t=S.tasks[id];if(!t)return;const was={...t};const done=t.status!=='done';put('tasks',id,{...t,status:done?'done':'open',done:done?Date.now():null});
  if(done)toast(`Erledigt: ${t.title}`,'Rückgängig',()=>put('tasks',id,was))}
 function savePlan(p){put('meta','plan',{...p})}
-function fillPlan(){const p=plan();if(!p){S.ui.planMade='';return}const f=[...p.focus],q=[...p.quick];let ch=false;const ex=()=>new Set([...f,...q,...(p.extra||[]),...(p.skip||[])]);
- for(const t of ranked(ex())){if(t.quick&&q.length<2){q.push(t.id);ch=true}else if(!t.quick&&f.length<3){f.push(t.id);ch=true}}
- if(ch)savePlan({...p,focus:f,quick:q})}
-function nextCandidate(p,wantQuick){const ex=new Set([...planIds(p),...(p.skip||[])]);const r=ranked(ex);return (r.find(t=>!!t.quick===!!wantQuick)||r[0]||null)}
+function fillPlan(){const p=plan();if(!p){S.ui.planMade='';return}const f=[...p.focus];let ch=false;const ex=()=>new Set([...f,...p.quick,...(p.extra||[]),...(p.skip||[])]);
+ for(const t of ranked(ex())){if(f.length>=PLAN_N)break;f.push(t.id);ch=true}
+ if(ch)savePlan({...p,focus:f})}
+function nextCandidate(p){const ex=new Set([...planIds(p),...(p.skip||[])]);return ranked(ex)[0]||null}
 function swap(id){const p=plan();if(!p)return;const t=S.tasks[id];const key=p.focus.includes(id)?'focus':p.quick.includes(id)?'quick':'extra';
  const c=nextCandidate(p,key==='quick');if(!c){toast('Keine weitere passende Aufgabe offen.');return}
  const arr=[...(p[key]||[])];arr[arr.indexOf(id)]=c.id;savePlan({...p,[key]:arr,skip:[...(p.skip||[]),id]});toast(`Getauscht gegen: ${c.title}`)}
@@ -733,7 +732,6 @@ function openTask(id,def={}){
   <div class="fld"><label for="f-title">Aufgabe</label><input class="tin" id="f-title" value="${esc(st.title)}" placeholder="Was ist zu tun?" autocomplete="off" ${id?'':'autofocus'} aria-describedby="f-err"><div class="err" id="f-err"></div></div>
   <div class="fld"><span class="lbl" id="l-area">Bereich</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-area">${AREAS.map(a=>`<button type="button" class="chip" role="radio" style="--ac:${a.c}" aria-checked="${st.area===a.id}" data-set="area" data-v="${a.id}">${ic(a.icon)}${esc(a.name)}</button>`).join('')}</div></div>
   <div class="fld"><span class="lbl" id="l-prio">Priorität</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-prio">${Object.entries(PRIOS).map(([k,p])=>`<button type="button" class="chip" role="radio" style="--ac:${p.c};--pc:${p.c}" aria-checked="${st.prio===k}" data-set="prio" data-v="${k}"><span class="dot"></span>${p.l} <span class="muted" style="font-size:12px">${p.n}</span></button>`).join('')}</div></div>
-  <div class="fld sw"><div><span class="lbl" id="l-quick" style="margin:0">Kurz</span><span class="muted" style="font-size:14px">Unter 15 Minuten, landet im Kleinkram</span></div><button type="button" class="tog" role="switch" aria-labelledby="l-quick" aria-checked="${!!st.quick}" data-set="quick"></button></div>
   <div class="fld"><span class="lbl" id="l-due">Deadline</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-due">${[['today','Heute'],['tomorrow','Morgen'],['date','Datum'],['none','Ohne Termin']].map(([k,l])=>`<button type="button" class="chip" role="radio" aria-checked="${dmode===k}" data-set="due" data-v="${k}">${l}</button>`).join('')}</div>${dmode==='date'||dmode==='today'||dmode==='tomorrow'?`<label class="sr" for="f-date">Datum</label><input type="date" class="din" id="f-date" value="${st.due||''}" style="margin-top:10px">`:''}</div>
   <div class="fld"><label for="f-proj">Projekt</label><select class="sel" id="f-proj"><option value="">Kein Projekt</option>${projs.map(p=>`<option value="${p.id}" ${st.project===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</select></div>
   <div class="fld"><label for="f-notes">Notiz</label><textarea class="notes" id="f-notes" style="min-height:90px" placeholder="Optional">${esc(st.notes||'')}</textarea></div>
