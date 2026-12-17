@@ -370,6 +370,15 @@ h2{margin:16px 0 8px;font-size:12px}
 .wb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}.wb i{display:block;width:70%;max-width:34px;background:rgba(166,180,197,.28);border-radius:4px 4px 2px 2px;min-height:4px}.wb.now i{background:var(--cyan)}.wb span{font-size:12px;color:var(--sub)}.wb.now span{color:var(--ink)}
 @media(min-width:1500px){.dgrid{grid-template-columns:minmax(400px,4fr) minmax(0,8fr)}}
 .acol{padding:12px 14px}.acol .ach{margin-bottom:8px;padding-bottom:8px}.astat{margin-bottom:8px}.astat .ring{width:56px!important}.amore{padding:6px 0 0}
+
+.subb{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);color:var(--sub);font-size:13px;background:rgba(166,180,197,.07)}
+.subb svg{width:14px;height:14px;transition:transform .2s}.subb.open svg{transform:rotate(180deg)}.subb.open{color:var(--ink);border-color:var(--ac,var(--cyan))}
+.rwrap{display:flex;flex-direction:column}
+.rwrap>.rowc{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.subl{margin:-2px 0 2px 22px;padding:6px 8px 6px 14px;border-left:2px solid var(--ac,var(--cyan));display:flex;flex-direction:column;gap:2px}
+.subl .sub{padding:5px 2px}.subl .ckb{width:24px;height:24px}.subl .ckb svg{width:14px;height:14px}.subl .sub span{font-size:14.5px}
+.fc .subl{margin:8px 0 0 0}
+.fc .ctx .subb{min-height:26px}
 </style>
 </head>
 <body>
@@ -550,6 +559,9 @@ function nextOn(r,ref,incl){let d=incl?ref:addD(ref,1);
   if(r.t==='w'&&(r.days||[]).includes(x.getDay()))return d;
   if(r.t==='m'){const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();if(x.getDate()===Math.min(r.day||1,last))return d}
   d=addD(d,1)}return d}
+const isExp=id=>!!(S.ui.exp&&S.ui.exp[id]);
+const subB=t=>{const si=subInfo(t);return si?`<button class="subb ${isExp(t.id)?'open':''}" data-act="subx" data-id="${t.id}" aria-expanded="${isExp(t.id)}" aria-label="Unteraufgaben ${si.d} von ${si.n}"><span class="num">${si.d}/${si.n}</span>${ic('down')}</button>`:''};
+const subList=t=>`<div class="subl">${(t.subs||[]).map((x,i)=>`<div class="sub ${x.done?'done':''}"><button type="button" class="ckb ${x.done?'on':''}" data-act="subtoggle" data-id="${t.id}" data-i="${i}" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(x.t)} erledigt">${ic('check')}</button><span>${esc(x.t)}</span></div>`).join('')}</div>`;
 const subInfo=t=>{const a=t.subs||[];return a.length?{n:a.length,d:a.filter(x=>x.done).length}:null};
 function buildPlan(ex=new Set()){
  const r=ranked(ex),focus=[],per={},wf=settings().weekFocus;
@@ -633,13 +645,14 @@ const ckb=(t)=>`<button class="ckb ${t.status==='done'?'on':''}" data-act="toggl
 function taskRow(t,opt={}){const a=AM[t.area],p=t.project&&S.projects[t.project];
  const meta=[];if(t.due&&t.status!=='done'){const o=t.due<today();meta.push(`<span class="${o?'over':''}">${o?'⚠ ':''}${esc(dueTxt(t.due))}</span>`)}
  if(t.status==='done'&&t.done)meta.push('erledigt '+short(dayOf(t.done)));
- const si=subInfo(t);if(si)meta.push(`<span class="num">${si.d}/${si.n}</span>`);if(p&&!opt.noProj)meta.push(esc(p.title));if(opt.showArea)meta.unshift(esc(a.short));
- return `<div class="rowc ${t.status==='done'?'done':''}" style="--ac:${a.c}">${ckb(t)}<button class="tt" data-act="edit" data-id="${t.id}"><span>${esc(t.title)}</span>${meta.length?`<small>${meta.join(' · ')}</small>`:''}</button>${repB(t)}${opt.noPrio?'':prio(t.prio)}</div>`}
+ const si=subInfo(t);if(p&&!opt.noProj)meta.push(esc(p.title));if(opt.showArea)meta.unshift(esc(a.short));
+ const row=`<div class="rowc ${t.status==='done'?'done':''}" style="--ac:${a.c}">${ckb(t)}<button class="tt" data-act="edit" data-id="${t.id}"><span>${esc(t.title)}</span>${meta.length?`<small>${meta.join(' · ')}</small>`:''}</button>${subB(t)}${repB(t)}${opt.noPrio?'':prio(t.prio)}</div>`;
+ return si&&isExp(t.id)?`<div class="rwrap" style="--ac:${a.c}">${row}${subList(t)}</div>`:row}
 function focusCard(t,i,n){const a=AM[t.area],p=t.project&&S.projects[t.project];let ctx='';
  if(p&&projStats(t.project).pct>0){const s=projStats(t.project);ctx=`<div class="ctx"><div class="bar" role="img" aria-label="Projekt ${esc(p.title)}: ${s.pct} Prozent"><i style="width:${s.pct}%"></i></div><span class="num">${s.pct}&nbsp;%</span></div>`}
  else if(t.due){const o=t.due<today()&&t.status!=='done';ctx=`<div class="ctx ${o?'over':''}" style="${o?'color:var(--p1)':''}">${ic('cal')}<span>${esc(dueTxt(t.due))}</span></div>`}
  else if(t.notes){ctx=`<div class="ctx">${ic('list')}<span>${esc(t.notes.split('\n')[0].slice(0,60))}</span></div>`}
- {const si=subInfo(t);if(si||t.rep)ctx+=`<div class="ctx" style="margin-top:2px">${si?`<span class="num">${si.d}/${si.n}</span> Unteraufgaben`:''}${t.rep?`${si?' · ':''}${esc(REPL(t.rep))}`:''}</div>`}
+ {const si=subInfo(t);if(si||t.rep)ctx+=`<div class="ctx" style="margin-top:2px">${si?subB(t):''}${t.rep?`${si?' · ':''}${esc(REPL(t.rep))}`:''}</div>`;if(si&&isExp(t.id))ctx+=subList(t)}
  return `<div class="card fc ${t.status==='done'?'done':''}" style="--ac:${a.c}" data-fid="${t.id}" draggable="true" aria-label="Fokus ${i+1} von ${n}: ${esc(t.title)}">
  <div class="ibox" aria-hidden="true">${ic(a.icon)}</div>
  <div class="body"><div class="row1"><span class="alabel">${esc(a.short)}</span><span style="display:flex;gap:8px;align-items:center">${repB(t)}${prio(t.prio)}</span></div>
@@ -1016,7 +1029,7 @@ function seed(){if(T().length){toast('Es sind schon Aufgaben da.');return}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#scrim'))return;const a=b.dataset.act,id=b.dataset.id;
- if(a==='toggle')toggle(id);else if(a==='edit')openTask(id);else if(a==='new')openTask(null,{...defaultsFromRoute(),...(b.dataset.area?{area:b.dataset.area}:{}),...(b.dataset.proj?{project:b.dataset.proj}:{})});
+ if(a==='toggle')toggle(id);else if(a==='subx'){S.ui.exp={...(S.ui.exp||{}),[id]:!isExp(id)};render(true)}else if(a==='subtoggle'){const t=S.tasks[id];if(t&&t.subs){const i=+b.dataset.i,subs=t.subs.map((x,j)=>j===i?{...x,done:!x.done}:x);put('tasks',id,{...t,subs})}}else if(a==='edit')openTask(id);else if(a==='new')openTask(null,{...defaultsFromRoute(),...(b.dataset.area?{area:b.dataset.area}:{}),...(b.dataset.proj?{project:b.dataset.proj}:{})});
  else if(a==='fmenu')fmenu(id);else if(a==='morefetch')moreFetch();else if(a==='seed')seed();
  else if(a==='afilter'){S.ui.areaFilter=b.dataset.f;render(true)}else if(a==='larea'){S.ui.logArea=b.dataset.a;render(true)}
  else if(a==='newproj')openProj(null,b.dataset.area);else if(a==='editproj')openProj(id);
