@@ -319,6 +319,10 @@ h2{margin:16px 0 8px;font-size:12px}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes spark{0%{opacity:1;box-shadow:0 0 0 0 currentColor,0 0 0 0 currentColor,0 0 0 0 currentColor,0 0 0 0 currentColor,0 0 0 0 currentColor,0 0 0 0 currentColor}100%{opacity:0;box-shadow:0 -22px 0 -1px currentColor,19px -11px 0 -1px currentColor,19px 11px 0 -1px currentColor,0 22px 0 -1px currentColor,-19px 11px 0 -1px currentColor,-19px -11px 0 -1px currentColor}}
 @media (prefers-reduced-motion:reduce){.ckb.boom,.ckb.boom::after,.ckb.boom::before,.ckb.boom svg path{animation:none}.leave{transition:none}}
+
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.prow .chk{display:flex;align-items:center;gap:10px;font-size:16px}.prow .chk input{width:22px;height:22px;accent-color:var(--cyan)}
+.prow .din{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -523,6 +527,54 @@ function areaStats(a){
 function projStats(pid){const ts=T().filter(t=>t.project===pid),d=ts.filter(t=>t.status==='done').length;return{total:ts.length,done:d,pct:ts.length?Math.round(d/ts.length*100):0}}
 function doneIn(from,to,area){return T().filter(t=>t.status==='done'&&t.done&&dayOf(t.done)>=from&&dayOf(t.done)<to&&(!area||t.area===area))}
 
+/* ---------- mitteilungen (web push) ---------- */
+const VAPID='BGPkDExqlAhsddLakDLBoK0rYk3dbLJnvQpMB9jbl9PCNGLvLEWQYFyswkU7EV0pGnYsJQd-ehXU7fMCq9aKeUM';
+const PKEY='2do-push-v1';
+const PUSH=Object.assign({on:false,daily_on:true,daily_t:'07:00',dl_on:true,dl_t:'09:00',sub:null},lsGet(PKEY)||{});
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
+ const td=today();
+ const row={endpoint:PUSH.sub.endpoint,owner:SESS.uid,sub:PUSH.sub,daily_on:PUSH.daily_on,daily_t:PUSH.daily_t,dl_on:PUSH.dl_on,dl_t:PUSH.dl_t,
+  last_daily:tMin(PUSH.daily_t)<=nowMin()?td:null,last_dl:tMin(PUSH.dl_t)<=nowMin()?td:null,updated_at:new Date().toISOString()};
+ try{await api('todo_push?on_conflict=endpoint',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:row});return true}catch(e){toast('Mitteilungs-Einstellung nicht gespeichert. Prüfe die Verbindung.');return false}}
+async function pushOn(){
+ if(S.mode!=='cloud'){toast('Melde dich zuerst an, dann geht es.');return}
+ try{const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Nicht erlaubt. Erlaube Mitteilungen für 2DO in den Geräte-Einstellungen.');return}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  PUSH.sub=sub.toJSON();PUSH.on=true;
+  if(await pushSave()){toast('Mitteilungen sind an');render(true)}}
+ catch(e){toast('Das hat nicht geklappt: '+(e&&e.message||'Fehler'))}}
+async function pushOff(){
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  const ep=PUSH.sub&&PUSH.sub.endpoint||(sub&&sub.endpoint);
+  if(sub)await sub.unsubscribe();
+  if(ep&&S.mode==='cloud')await api('todo_push?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE'}).catch(()=>{})}catch(e){}
+ PUSH.on=false;PUSH.sub=null;lsSet(PKEY,PUSH);toast('Mitteilungen sind aus');render(true)}
+async function pushTest(){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Dein Tagesplan',{body:'• Beispiel-Aufgabe\n'+T().filter(t=>t.status!=='done').length+' offen · so sieht es aus',icon:'icon-192.png',tag:'test'})}catch(e){toast('Test nicht möglich')}}
+function pushSection(){
+ const h='<h2>Mitteilungen</h2>';
+ if(!pushOK()){return h+(isIOS&&!isStandalone?`<p class="muted">Auf dem iPhone geht das nur, wenn 2DO auf dem Home-Bildschirm liegt: In Safari auf Teilen tippen, dann „Zum Home-Bildschirm". Danach 2DO von dort öffnen und hier einschalten.</p>`:`<p class="muted">Dieser Browser unterstützt keine Mitteilungen.</p>`)}
+ if(S.mode!=='cloud')return h+`<p class="muted">Melde dich an, dann kannst du Mitteilungen einschalten.</p>`;
+ if(!PUSH.on)return h+`<p class="muted" style="margin-top:-4px">Tagesübersicht mit deinen wichtigsten Aufgaben und eine eigene Mitteilung bei Deadlines. Die Uhrzeiten stellst du selbst ein, pro Gerät.</p><div class="menu"><button class="btn" data-act="pushon">${ic('bell')||''} Mitteilungen einschalten</button></div>`;
+ return h+`<div class="prow"><label class="chk"><input type="checkbox" data-pc="daily_on" ${PUSH.daily_on?'checked':''}> <span>Tagesübersicht</span></label><input type="time" class="din" data-pt="daily_t" value="${PUSH.daily_t}" aria-label="Uhrzeit Tagesübersicht"></div>
+ <p class="sample" style="margin:2px 0 10px">Die wichtigsten Aufgaben, wie viele insgesamt offen sind und wie viele heute dran sind.</p>
+ <div class="prow"><label class="chk"><input type="checkbox" data-pc="dl_on" ${PUSH.dl_on?'checked':''}> <span>Deadline-Alarm</span></label><input type="time" class="din" data-pt="dl_t" value="${PUSH.dl_t}" aria-label="Uhrzeit Deadline-Alarm"></div>
+ <p class="sample" style="margin:2px 0 10px">Eigene Mitteilung an dem Tag, an dem Aufgaben fällig sind. Den Ton stellst du in den Geräte-Einstellungen unter Mitteilungen → 2DO ein.</p>
+ <div class="menu"><button class="btn" data-act="pushtest">Test-Mitteilung auf diesem Gerät</button><button class="btn ghost" data-act="pushoff">Mitteilungen ausschalten</button></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+ if(t.dataset.pc){PUSH[t.dataset.pc]=t.checked;pushSave().then(ok=>ok&&toast('Gespeichert'))}
+ else if(t.dataset.pt&&t.value){PUSH[t.dataset.pt]=t.value;pushSave().then(ok=>ok&&toast('Uhrzeit gespeichert'))}});
+if(pushOK()&&PUSH.on)navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){PUSH.on=false;lsSet(PKEY,PUSH)}else if(S.mode==='cloud')pushSave()}).catch(()=>{});
+
 /* ---------- components ---------- */
 function ring(pct,size,ac,label,fs){const sw=size>80?6:5,r=(size-sw)/2-2,c=2*Math.PI*r;
  return `<div class="ring" role="img" aria-label="${esc(label)}: ${pct} Prozent" style="--ac:${ac};width:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle class="tr" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${sw}"/><circle class="ar" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${ac}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/></svg><b aria-hidden="true">${pct}%</b></div>`}
@@ -680,7 +732,7 @@ function vMehr(){const wf=settings().weekFocus||'';
  <h2>Tagesplan neu würfeln</h2><p class="muted" style="margin-top:-4px">Stellt den heutigen Plan frisch nach Deadline und Priorität zusammen.</p><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button>
  <h2>Speicherung</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>
  ${!T().length&&allReady()?`<h2>Start</h2><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button>`:''}${T().length||P().length?`<h2>Neu anfangen</h2><p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan. Danach ist 2DO leer.</p><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button>`:''}
- <h2>Erinnerung (Vorschau)</h2><div class="lock"><div class="clock">07:00</div><div class="ld">${WD[new Date().getDay()]}, ${new Date().getDate()}. ${MO[new Date().getMonth()]}</div><div class="push">${appIcon(38)}<div><b>Dein Tagesplan steht</b><p>Deine Aufgaben für heute stehen. Starte mit dem wichtigsten Schritt.</p></div></div></div><p class="sample">So sieht die Morgen-Mitteilung aus. Echte Push-Mitteilungen kommen in einem nächsten Schritt.</p>
+ ${pushSection()}
  <h2>App-Icon</h2><div style="display:flex;gap:18px;align-items:flex-end">${appIcon(120)}${appIcon(60)}${appIcon(32)}</div>`;
  return h;
 }
@@ -889,7 +941,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='wk'){const d=+b.dataset.d,cur=S.ui.revWeek||wkStart(today());S.ui.revWeek=d===0?null:addD(cur,d);if(S.ui.revWeek&&S.ui.revWeek>=wkStart(today()))S.ui.revWeek=null;render(true)}
  else if(a==='gtoggle'||a==='gdel'){const w=$('goalForm').dataset.w,s=settings(),g=[...((s.goals||{})[w]||[])],i=g.findIndex(x=>x.id===b.dataset.g);if(i<0)return;if(a==='gdel')g.splice(i,1);else g[i]={...g[i],done:!g[i].done};put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:g}})}
  else if(a==='wfocus'){put('meta','settings',{...settings(),weekFocus:b.dataset.a||null});toast(b.dataset.a?`Wochenfokus: ${AM[b.dataset.a].name}`:'Kein Wochenfokus')}
- else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='htab')homeGo(b.dataset.t,HTABS.indexOf(b.dataset.t)-HTABS.indexOf(homeTab()));else if(a==='import')importDialog();else if(a==='gologin'){S.mode='login';S.loginMsg='';render(true)}else if(a==='logout')logout();else if(a==='dismissErr'){S.writeErr=false;render(true)}
+ else if(a==='pushon')pushOn();else if(a==='pushoff')pushOff();else if(a==='pushtest')pushTest();else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='htab')homeGo(b.dataset.t,HTABS.indexOf(b.dataset.t)-HTABS.indexOf(homeTab()));else if(a==='import')importDialog();else if(a==='gologin'){S.mode='login';S.loginMsg='';render(true)}else if(a==='logout')logout();else if(a==='dismissErr'){S.writeErr=false;render(true)}
  else if(a==='export'){const txt=JSON.stringify({tasks:S.tasks,projects:S.projects,meta:S.meta},null,1);navigator.clipboard?.writeText(txt).then(()=>toast('Daten kopiert. Füge sie z. B. in eine Notiz ein.'),()=>toast('Kopieren wurde vom Browser blockiert.'))}
 });
 document.addEventListener('submit',async e=>{if(e.target.id==='loginForm'){e.preventDefault();const mode=(e.submitter&&e.submitter.dataset.mode)||'in',mail=$('lg-mail').value,pw=$('lg-pw').value,err=$('lg-err'),btns=e.target.querySelectorAll('button');S.loginMail=mail;err.textContent='';btns.forEach(b=>b.disabled=true);const msg=await doAuth(mode,mail,pw);if(msg){const er=$('lg-err');if(er)er.textContent=msg;document.querySelectorAll('#loginForm button').forEach(b=>b.disabled=false)}return}
