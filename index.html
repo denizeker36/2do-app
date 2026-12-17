@@ -571,7 +571,7 @@ function vHeute(){
  if(ts.length&&done===ts.length)L+=allDone();
  const soon=T().filter(t=>t.status!=='done'&&t.due&&diffD(today(),t.due)<=7&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
  if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>${soon.length>6?`<p class="muted" style="font-size:13px;margin:6px 0 0">+ ${soon.length-6} weitere mit Deadline, siehe Bereiche.</p>`:''}`;
- L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren</span></div><button class="btn pri" data-act="morefetch">${ic('plus')} Mehr für heute holen</button>`;
+ L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren</span></div>`;
  const R=`<div class="only-wide"><h2 style="margin-top:0">Bereiche</h2><div class="ov-areas">${AREAS.map(miniArea).join('')}</div></div>`;
  return h+`<div class="split"><div id="homePanel" class="${slideCls()}">${L}</div>${R}</div>`;
 }
