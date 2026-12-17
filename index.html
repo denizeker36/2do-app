@@ -323,6 +323,7 @@ h2{margin:16px 0 8px;font-size:12px}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
 .prow .chk{display:flex;align-items:center;gap:10px;font-size:16px}.prow .chk input{width:22px;height:22px;accent-color:var(--cyan)}
 .prow .din{width:auto;margin:0}
+.mcard{margin-top:14px}.mcard h2{margin-top:0}
 </style>
 </head>
 <body>
@@ -726,15 +727,14 @@ function vRueck(){
 }
 function appIcon(s){return `<svg width="${s}" height="${s}" viewBox="0 0 120 120" role="img" aria-label="2DO App-Icon"><defs><linearGradient id="ig${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1a2b"/><stop offset="1" stop-color="#03070d"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#ig${s})"/><path d="M28 94a46 46 0 0 1 72-62" fill="none" stroke="#27DCE7" stroke-width="3" stroke-linecap="round" opacity=".9"/><text x="60" y="70" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="36" fill="#F2F6FB">2DO</text></svg>`}
 function vMehr(){const wf=settings().weekFocus||'';
- let h=topbar()+banners()+`<h1>MEHR</h1><p class="lead">Bereiche, Rückblick und Einstellungen</p><h2>Bereiche</h2><div class="mlist">${AREAS.map(miniArea).join('')}</div>
- <h2>Auswertung</h2><div class="mlist"><a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a></div>
- <h2>Wochenfokus</h2><p class="muted" style="margin-top:-4px">Der Fokus-Bereich darf mehr als 2 Plätze im Tagesplan belegen.</p><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div>
- <h2>Tagesplan neu würfeln</h2><p class="muted" style="margin-top:-4px">Stellt den heutigen Plan frisch nach Deadline und Priorität zusammen.</p><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button>
- <h2>Speicherung</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>
- ${!T().length&&allReady()?`<h2>Start</h2><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button>`:''}${T().length||P().length?`<h2>Neu anfangen</h2><p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan. Danach ist 2DO leer.</p><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button>`:''}
- ${pushSection()}
- <h2>App-Icon</h2><div style="display:flex;gap:18px;align-items:flex-end">${appIcon(120)}${appIcon(60)}${appIcon(32)}</div>`;
- return h;
+  const card=(inner)=>`<div class="card plain mcard">${inner}</div>`;
+  let h=topbar()+banners()+`<h1>MEHR</h1>`;
+  h+=`<div class="mlist"><a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a></div>`;
+  h+=card(pushSection());
+  h+=card(`<h2>Tagesplan</h2><p class="muted" style="margin-top:-4px">Wochenfokus: dieser Bereich darf mehr als 2 Plätze im Plan belegen.</p><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div><div class="menu" style="margin-top:12px"><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button></div>`);
+  h+=card(`<h2>Konto &amp; Daten</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>`);
+  if(T().length||P().length||(!T().length&&allReady()))h+=card(`<h2>Zurücksetzen</h2>${!T().length&&allReady()?`<div class="menu"><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button></div>`:''}${T().length||P().length?`<p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan.</p><div class="menu"><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button></div>`:''}`);
+  return h;
 }
 
 /* ---------- nav ---------- */
