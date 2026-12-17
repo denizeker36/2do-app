@@ -282,9 +282,9 @@ h1{font-size:clamp(22px,5.6vw,30px)}
 h2{margin:16px 0 8px;font-size:12px}
 .hero{margin:2px 0 8px;align-items:center}.hero .ring{max-width:22%}
 .dueline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--sub);margin-top:4px}.dueline .over{color:var(--p1);font-weight:600}
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.strip a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;text-decoration:none;color:var(--ink);border-radius:12px}
-.strip .sic svg{width:18px;height:18px;color:var(--ac)}.strip b{font-size:17px;line-height:1}.strip .bar{flex:none;width:70%;height:4px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.strip .card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;color:var(--ink);border-radius:12px;min-height:60px;box-shadow:none}.strip .card[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,rgba(11,20,33,.7));box-shadow:0 0 14px color-mix(in srgb,var(--ac) 45%,transparent)}.strip small{font-size:10.5px;color:var(--sub);line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.strip .card[aria-pressed=true] small{color:var(--ink)}
+.strip .sic svg{width:18px;height:18px;color:var(--ac)}.strip b{font-size:17px;line-height:1}#homePanel{touch-action:pan-y;min-height:50vh}.alhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 4px}.ph{display:flex;align-items:center;gap:8px;margin:14px 0 6px}.ph span{font-weight:500;letter-spacing:.04em}.slide-l{animation:sl .22s ease}.slide-r{animation:sr .22s ease}@keyframes sl{from{transform:translateX(28px);opacity:0}}@keyframes sr{from{transform:translateX(-28px);opacity:0}}
 .focus{gap:8px}.fc{padding:9px 10px 9px 12px;gap:10px}
 .fc .t{font-size:16px;margin:1px 0 4px;line-height:1.2}
 .ibox{width:40px;height:40px;aspect-ratio:auto;border-radius:11px}.ibox svg{width:22px;height:22px}
@@ -537,7 +537,22 @@ function onboarding(){return `<div class="card plain onb"><h3>Willkommen bei 2DO
 function greet(){const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<17?'Hallo':'Guten Abend'}
 
 function vLogin(){return `<div class="top"><span class="logo" aria-label="2DO">2DO</span></div><div class="card plain onb" style="max-width:440px;margin:24px auto"><h3>Anmelden</h3><p>Mit deinem Konto sind iPhone und MacBook immer auf demselben Stand. Deine Aufgaben sind privat und nur für dich sichtbar.</p><form id="loginForm" novalidate><div class="fld"><label for="lg-mail">E-Mail</label><input class="sel" id="lg-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" value="${esc(S.loginMail||'')}"></div><div class="fld"><label for="lg-pw">Passwort</label><input class="sel" id="lg-pw" type="password" autocomplete="current-password"></div><div class="err" id="lg-err" role="alert">${esc(S.loginMsg||'')}</div><div class="acts"><button type="submit" class="btn" data-mode="in" style="border-color:var(--cyan);color:var(--cyan)">Anmelden</button><button type="submit" class="btn" data-mode="up">Konto erstellen</button></div></form><div class="acts"><button class="btn ghost" data-act="golocal">Erst mal ohne Login, nur auf diesem Gerät</button></div><p class="sample">Neu hier? Tippe auf „Konto erstellen“. Das Passwort wählst du selbst, mindestens 8 Zeichen.</p></div>`}
-function areaStrip(){return `<div class="strip">${AREAS.map(a=>{const s=areaStats(a.id);return `<a href="#a-${a.id}" class="card" style="--ac:${a.c}" aria-label="${esc(a.name)}: ${s.open} offen, ${s.pct} Prozent erledigt"><span class="sic">${ic(a.icon)}</span><b class="num">${s.open}</b><span class="bar"><i style="width:${s.pct}%"></i></span></a>`}).join('')}</div>`}
+const isWide=()=>matchMedia('(min-width:900px)').matches;
+const HTABS=['plan',...AREAS.map(a=>a.id)];
+const homeTab=()=>isWide()?'plan':(S.ui.homeTab&&HTABS.includes(S.ui.homeTab)?S.ui.homeTab:'plan');
+function areaStrip(){const cur=homeTab(),p=plan(),pn=p?planIds(p).filter(id=>S.tasks[id].status!=='done').length:0;
+ const tile=(id,name,icon,col,n)=>`<button type="button" class="card" style="--ac:${col}" data-act="htab" data-t="${id}" aria-pressed="${cur===id}" aria-label="${esc(name)}: ${n} offen"><span class="sic">${ic(icon)}</span><b class="num">${n}</b><small>${esc(name)}</small></button>`;
+ return `<div class="strip" role="group" aria-label="Ansicht wählen">${tile('plan','Plan','cal','#27DCE7',pn)}${AREAS.map(a=>tile(a.id,a.short,a.icon,a.c,areaStats(a.id).open)).join('')}</div>`}
+const cmp2=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.sort??a.created)-(b.sort??b.created);
+function areaList(id){const a=AM[id],all=T().filter(t=>t.area===id),open=all.filter(t=>t.status!=='done'),done=all.length-open.length,g={};
+ open.forEach(t=>(g[t.prio]=g[t.prio]||[]).push(t));
+ let h=`<div class="alhead" style="--ac:${a.c}"><div><span class="alabel">${esc(a.name)}</span><div class="muted" style="font-size:13px"><b class="num">${open.length}</b> offen · <b class="num">${done}</b> erledigt · <a href="#a-${id}" style="color:var(--cyan)">Projekte</a></div></div><button class="btn sm" data-act="new" data-area="${id}">${ic('plus')} Aufgabe</button></div>`;
+ if(!open.length)return h+`<div class="empty"><h3>Alles erledigt</h3><p class="muted" style="margin:0">Hier ist nichts mehr offen.</p></div>`;
+ for(const k of['P1','P2','P3','idea']){const l=(g[k]||[]).sort(cmp2);if(!l.length)continue;h+=`<h2 class="ph">${prio(k)}<span>${PRIOS[k].n} · ${l.length}</span></h2><div class="list">${l.map(t=>taskRow(t,{})).join('')}</div>`}
+ return h}
+function homeGo(t,dir){S.ui.homeTab=t;S.ui.slide=dir||0;render(true)}
+function homeStep(d){const i=HTABS.indexOf(homeTab()),j=i+d;if(j<0||j>=HTABS.length)return;homeGo(HTABS[j],d)}
+const slideCls=()=>{const d=S.ui.slide;S.ui.slide=0;return d>0?'slide-l':d<0?'slide-r':''};
 function dueLine(){const td=today(),o=T().filter(t=>t.status!=='done'&&t.due);const a=o.filter(t=>t.due<td).length,b=o.filter(t=>t.due===td).length,c=o.filter(t=>t.due>td&&diffD(td,t.due)<=7).length;
  if(!a&&!b&&!c)return '';return `<div class="dueline">${a?`<span class="over">⚠ ${a} überfällig</span>`:''}${b?`<span>${b} heute fällig</span>`:''}${c?`<span>${c} in 7 Tagen</span>`:''}</div>`}
 function vHeute(){
@@ -547,6 +562,8 @@ function vHeute(){
  if(!allReady())return h+loadingView();
  if(!T().length)return h+onboarding();
  if(!p)return h+loadingView();
+ const tab=homeTab();
+ if(tab!=='plan'&&AM[tab])return h+`<div id="homePanel" class="${slideCls()}">${areaList(tab)}</div>`;
  const F=p.focus.filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),Q=p.quick.filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));
  let L=`<h2 class="sr">Fokus</h2><div class="focus" id="focusList">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Fokus-Aufgabe offen.</p>'}</div>`;
  L+=`<h2>Kleinkram</h2><div class="list">${Q.map(t=>taskRow(t,{noProj:true})).join('')||'<p class="muted" style="margin:0">Kein Kleinkram geplant. Markiere Aufgaben beim Anlegen als „Kurz“.</p>'}</div>`;
@@ -556,7 +573,7 @@ function vHeute(){
  if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>${soon.length>6?`<p class="muted" style="font-size:13px;margin:6px 0 0">+ ${soon.length-6} weitere mit Deadline, siehe Bereiche.</p>`:''}`;
  L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren</span></div><button class="btn pri" data-act="morefetch">${ic('plus')} Mehr für heute holen</button>`;
  const R=`<div class="only-wide"><h2 style="margin-top:0">Bereiche</h2><div class="ov-areas">${AREAS.map(miniArea).join('')}</div></div>`;
- return h+`<div class="split"><div>${L}</div>${R}</div>`;
+ return h+`<div class="split"><div id="homePanel" class="${slideCls()}">${L}</div>${R}</div>`;
 }
 function allDone(){return `<div class="empty"><div class="ring" style="--ac:var(--cyan);width:96px;max-width:none"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" style="transform:rotate(-90deg)"><circle class="tr" cx="48" cy="48" r="42" fill="none" stroke-width="4"/><circle class="ar anim" cx="48" cy="48" r="42" fill="none" stroke="#27DCE7" stroke-width="4" stroke-linecap="round" stroke-dasharray="264" style="--len:264"/><circle class="pulse" cx="90" cy="48" r="3.5" fill="#bffaff"/></svg><b style="font-size:22px">✓</b></div><h3>Alles erledigt</h3><p class="muted" style="margin:0">Du bist für heute durch. Gönn dir eine Pause.</p></div>`}
 
@@ -823,7 +840,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='wk'){const d=+b.dataset.d,cur=S.ui.revWeek||wkStart(today());S.ui.revWeek=d===0?null:addD(cur,d);if(S.ui.revWeek&&S.ui.revWeek>=wkStart(today()))S.ui.revWeek=null;render(true)}
  else if(a==='gtoggle'||a==='gdel'){const w=$('goalForm').dataset.w,s=settings(),g=[...((s.goals||{})[w]||[])],i=g.findIndex(x=>x.id===b.dataset.g);if(i<0)return;if(a==='gdel')g.splice(i,1);else g[i]={...g[i],done:!g[i].done};put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:g}})}
  else if(a==='wfocus'){put('meta','settings',{...settings(),weekFocus:b.dataset.a||null});toast(b.dataset.a?`Wochenfokus: ${AM[b.dataset.a].name}`:'Kein Wochenfokus')}
- else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='import')importDialog();else if(a==='gologin'){S.mode='login';S.loginMsg='';render(true)}else if(a==='logout')logout();else if(a==='dismissErr'){S.writeErr=false;render(true)}
+ else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='htab')homeGo(b.dataset.t,HTABS.indexOf(b.dataset.t)-HTABS.indexOf(homeTab()));else if(a==='import')importDialog();else if(a==='gologin'){S.mode='login';S.loginMsg='';render(true)}else if(a==='logout')logout();else if(a==='dismissErr'){S.writeErr=false;render(true)}
  else if(a==='export'){const txt=JSON.stringify({tasks:S.tasks,projects:S.projects,meta:S.meta},null,1);navigator.clipboard?.writeText(txt).then(()=>toast('Daten kopiert. Füge sie z. B. in eine Notiz ein.'),()=>toast('Kopieren wurde vom Browser blockiert.'))}
 });
 document.addEventListener('submit',async e=>{if(e.target.id==='loginForm'){e.preventDefault();const mode=(e.submitter&&e.submitter.dataset.mode)||'in',mail=$('lg-mail').value,pw=$('lg-pw').value,err=$('lg-err'),btns=e.target.querySelectorAll('button');S.loginMail=mail;err.textContent='';btns.forEach(b=>b.disabled=true);const msg=await doAuth(mode,mail,pw);if(msg){const er=$('lg-err');if(er)er.textContent=msg;document.querySelectorAll('#loginForm button').forEach(b=>b.disabled=false)}return}
@@ -840,6 +857,10 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.fc');if(!
 document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){sw.moved=true;sw.c.style.transform=`translateX(${dx}px)`;sw.c.style.opacity=String(Math.max(.35,1-Math.abs(dx)/260))}});
 document.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,{c,id,moved}=sw;sw=null;c.style.transform='';c.style.opacity='';if(moved&&Math.abs(dx)>90){swap(id)}});
 document.addEventListener('pointercancel',()=>{if(sw){sw.c.style.transform='';sw.c.style.opacity='';sw=null}});
+let hs=null;
+document.addEventListener('pointerdown',e=>{const hp=e.target.closest('#homePanel');if(!hp||e.target.closest('.fc,input,textarea,select')){hs=null;return}hs={x:e.clientX,y:e.clientY}});
+document.addEventListener('pointerup',e=>{if(!hs)return;const dx=e.clientX-hs.x,dy=e.clientY-hs.y;hs=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!isWide())homeStep(dx<0?1:-1)});
+document.addEventListener('pointercancel',()=>{hs=null});
 let dragId=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.fc');if(!c)return;dragId=c.dataset.fid;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
 document.addEventListener('dragover',e=>{const c=e.target.closest?.('.fc');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.fc.over').forEach(x=>x.classList.remove('over'));if(c.dataset.fid!==dragId)c.classList.add('over')});
