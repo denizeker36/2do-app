@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050A12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -273,6 +273,35 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 .ac-card .meta span{overflow-wrap:normal}
 .login .tabbar,.login .fab,.login .side{display:none!important}.login .app{grid-template-columns:minmax(0,1fr)!important}.login main{padding-top:calc(24px + var(--safe-t))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* kompakt: mehr Überblick auf einen Blick */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+main{padding:calc(8px + var(--safe-t)) 14px calc(92px + var(--safe-b))}
+.top{margin-bottom:2px}.logo{font-size:24px}
+h1{font-size:clamp(22px,5.6vw,30px)}
+h2{margin:16px 0 8px;font-size:12px}
+.hero{margin:2px 0 8px;align-items:center}.hero .ring{max-width:22%}
+.dueline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--sub);margin-top:4px}.dueline .over{color:var(--p1);font-weight:600}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.strip a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;text-decoration:none;color:var(--ink);border-radius:12px}
+.strip .sic svg{width:18px;height:18px;color:var(--ac)}.strip b{font-size:17px;line-height:1}.strip .bar{flex:none;width:70%;height:4px}
+.focus{gap:8px}.fc{padding:9px 10px 9px 12px;gap:10px}
+.fc .t{font-size:16px;margin:1px 0 4px;line-height:1.2}
+.ibox{width:40px;height:40px;aspect-ratio:auto;border-radius:11px}.ibox svg{width:22px;height:22px}
+.ac-card .ibox{width:36px;height:36px}.ac-card .ibox svg{width:20px;height:20px}
+.ckb{width:26px;height:26px}.ckb svg{width:15px;height:15px}
+.tapper{min-width:40px;min-height:34px}
+.alabel{font-size:11px}.prio{font-size:12px}
+.list{gap:6px}.rowc{padding:5px 10px 5px 12px;gap:10px;border-radius:12px}.rowc .tt{padding:2px 0}.rowc .tt small{font-size:12px}
+.hint{margin:10px 0 8px;font-size:13px}
+.btn.pri{min-height:48px;font-size:16px}
+.tabbar{border-radius:20px;padding:4px}.tabbar a{min-height:44px;padding:4px 0;font-size:11px}
+.fab{width:48px;height:48px;bottom:calc(78px + var(--safe-b))}.fab svg{width:22px;height:22px}
+.week{padding:10px 8px}.day{padding:5px 0;gap:3px;font-size:12px}.day b{font-size:15px}
+.areas{gap:8px;margin-top:10px}.ac-card{padding:10px}.ac-card .big{font-size:22px;margin:0 0 2px}.ac-card hr{margin:6px 0}.ac-card .alabel{margin-top:6px;font-size:11px}.ac-card .meta{font-size:13px;gap:5px}.ac-card .meta svg{width:15px;height:15px}
+.ahead{padding:12px;margin:2px 0;gap:12px}.kpi{padding:12px}.pc{padding:10px 12px}.pc .g{margin:1px 0 6px}.card{border-radius:14px}
+.fc .ctx{font-size:12px;gap:8px}.fc .bar{height:4px}.fc .ibox{align-self:center}.wk{margin-top:14px}.tle{padding:0}.sheet{padding:16px 16px calc(20px + var(--safe-b))}.fld{margin:12px 0}
+@media(min-width:900px){.strip{display:none}main{padding:22px 30px 50px}}
 </style>
 </head>
 <body>
@@ -487,14 +516,14 @@ function focusCard(t,i,n){const a=AM[t.area],p=t.project&&S.projects[t.project];
  <div class="ibox" aria-hidden="true">${ic(a.icon)}</div>
  <div class="body"><div class="row1"><span class="alabel">${esc(a.short)}</span>${prio(t.prio)}</div>
  <button class="t" data-act="edit" data-id="${t.id}" style="text-align:left">${esc(t.title)}</button>${ctx}</div>
- <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${ckb(t)}<button class="tapper more" data-act="fmenu" data-id="${t.id}" aria-label="Optionen für ${esc(t.title)}">${ic('dots')}</button></div></div>`}
+ <div style="display:flex;flex-direction:row-reverse;align-items:center;gap:0">${ckb(t)}<button class="tapper more" data-act="fmenu" data-id="${t.id}" aria-label="Optionen für ${esc(t.title)}">${ic('dots')}</button></div></div>`}
 function areaCard(a){const s=areaStats(a.id);
  return `<a class="card ac-card" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit" aria-label="${esc(a.name)}: ${s.open} offen, ${s.wk} diese Woche erledigt">
- <div class="r1"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div>${ring(s.pct,74,a.c,a.name+' erledigt',17)}</div>
+ <div class="r1"><div class="ibox" aria-hidden="true">${ic(a.icon)}</div>${ring(s.pct,54,a.c,a.name+' erledigt')}</div>
  <span class="alabel">${esc(a.name)}</span><div class="big"><span class="num">${s.open}</span> offen</div>
- <div class="meta">${ic('checkc')}<span><span class="num">${s.wk}</span> diese Woche erledigt</span></div><hr>
+ <div class="meta">${ic('checkc')}<span><span class="num">${s.wk}</span> erledigt / Woche</span></div><hr>
  <div class="meta">${ic('cal')}<span>Nächste: ${s.next?esc(s.next===today()?'Heute':(diffD(today(),s.next)>200?shortY(s.next):short(s.next))):'–'}</span></div></a>`}
-function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit">${ring(s.pct,52,a.c,a.name+' erledigt',12)}<div class="grow"><span class="alabel">${esc(a.name)}</span><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche · nächste ${s.next?esc(short(s.next)):'–'}</small></div>${ic('right')}</a>`}
+function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit">${ring(s.pct,44,a.c,a.name+' erledigt')}<div class="grow"><span class="alabel">${esc(a.name)}</span><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche · nächste ${s.next?esc(short(s.next)):'–'}</small></div>${ic('right')}</a>`}
 
 /* ---------- views ---------- */
 function statusPill(){if(S.mode==='cloud'){if(S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;if(S.offline||outbox.length)return`<span class="pill warn" title="Änderungen werden gesendet, sobald du Netz hast"><i></i>${S.offline?'Offline':'Sendet …'}</span>`;if(!S.firstPull)return`<span class="pill"><i></i>Verbinde …</span>`;return`<span class="pill ok" title="Abgleich zwischen iPhone und MacBook"><i></i>Synchron</span>`}return`<span class="pill warn" title="Nur auf diesem Gerät gespeichert"><i></i>Nur dieses Gerät</span>`}
@@ -508,10 +537,13 @@ function onboarding(){return `<div class="card plain onb"><h3>Willkommen bei 2DO
 function greet(){const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<17?'Hallo':'Guten Abend'}
 
 function vLogin(){return `<div class="top"><span class="logo" aria-label="2DO">2DO</span></div><div class="card plain onb" style="max-width:440px;margin:24px auto"><h3>Anmelden</h3><p>Mit deinem Konto sind iPhone und MacBook immer auf demselben Stand. Deine Aufgaben sind privat und nur für dich sichtbar.</p><form id="loginForm" novalidate><div class="fld"><label for="lg-mail">E-Mail</label><input class="sel" id="lg-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" value="${esc(S.loginMail||'')}"></div><div class="fld"><label for="lg-pw">Passwort</label><input class="sel" id="lg-pw" type="password" autocomplete="current-password"></div><div class="err" id="lg-err" role="alert">${esc(S.loginMsg||'')}</div><div class="acts"><button type="submit" class="btn" data-mode="in" style="border-color:var(--cyan);color:var(--cyan)">Anmelden</button><button type="submit" class="btn" data-mode="up">Konto erstellen</button></div></form><div class="acts"><button class="btn ghost" data-act="golocal">Erst mal ohne Login, nur auf diesem Gerät</button></div><p class="sample">Neu hier? Tippe auf „Konto erstellen“. Das Passwort wählst du selbst, mindestens 8 Zeichen.</p></div>`}
+function areaStrip(){return `<div class="strip">${AREAS.map(a=>{const s=areaStats(a.id);return `<a href="#a-${a.id}" class="card" style="--ac:${a.c}" aria-label="${esc(a.name)}: ${s.open} offen, ${s.pct} Prozent erledigt"><span class="sic">${ic(a.icon)}</span><b class="num">${s.open}</b><span class="bar"><i style="width:${s.pct}%"></i></span></a>`}).join('')}</div>`}
+function dueLine(){const td=today(),o=T().filter(t=>t.status!=='done'&&t.due);const a=o.filter(t=>t.due<td).length,b=o.filter(t=>t.due===td).length,c=o.filter(t=>t.due>td&&diffD(td,t.due)<=7).length;
+ if(!a&&!b&&!c)return '';return `<div class="dueline">${a?`<span class="over">⚠ ${a} überfällig</span>`:''}${b?`<span>${b} heute fällig</span>`:''}${c?`<span>${c} in 7 Tagen</span>`:''}</div>`}
 function vHeute(){
  const d=new Date(),p=plan(),ids=planIds(p),ts=ids.map(id=>({...S.tasks[id],id}));
  const done=ts.filter(t=>t.status==='done').length,pct=ts.length?Math.round(done/ts.length*100):0;
- let h=topbar()+banners()+`<div class="hero"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1></div>${ring(pct,104,'#34F27A','Tagesfortschritt',24)}</div>`;
+ let h=topbar()+banners()+`<div class="hero"><div><div class="eyebrow">${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}</div><h1>${greet()}, Deniz.</h1>${dueLine()}</div>${ring(pct,72,'#34F27A','Tagesfortschritt')}</div>${areaStrip()}`;
  if(!allReady())return h+loadingView();
  if(!T().length)return h+onboarding();
  if(!p)return h+loadingView();
@@ -520,9 +552,9 @@ function vHeute(){
  L+=`<h2>Kleinkram</h2><div class="list">${Q.map(t=>taskRow(t,{noProj:true})).join('')||'<p class="muted" style="margin:0">Kein Kleinkram geplant. Markiere Aufgaben beim Anlegen als „Kurz“.</p>'}</div>`;
  if(X.length)L+=`<h2>Nachgeholt</h2><div class="list">${X.map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
  if(ts.length&&done===ts.length)L+=allDone();
- L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren · ⋯ für mehr</span></div><button class="btn pri" data-act="morefetch">${ic('plus')} Mehr für heute holen</button><p class="sample" style="text-align:center">Holt die nächsten 3 offenen Aufgaben in den heutigen Plan, wenn du schneller durch bist.</p>`;
- const od=T().filter(t=>t.status!=='done'&&t.due&&t.due<today()&&!ids.includes(t.id)).length;
- if(od)L+=`<p class="muted" style="text-align:center;font-size:14px">${od} überfällige Aufgabe${od>1?'n':''} außerhalb des Plans. <a href="#rueckblick" style="color:var(--cyan)">Ansehen</a></p>`;
+ const soon=T().filter(t=>t.status!=='done'&&t.due&&diffD(today(),t.due)<=7&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
+ if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>${soon.length>6?`<p class="muted" style="font-size:13px;margin:6px 0 0">+ ${soon.length-6} weitere mit Deadline, siehe Bereiche.</p>`:''}`;
+ L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren</span></div><button class="btn pri" data-act="morefetch">${ic('plus')} Mehr für heute holen</button>`;
  const R=`<div class="only-wide"><h2 style="margin-top:0">Bereiche</h2><div class="ov-areas">${AREAS.map(miniArea).join('')}</div></div>`;
  return h+`<div class="split"><div>${L}</div>${R}</div>`;
 }
@@ -544,7 +576,7 @@ function spark(area){const ws=wkStart(today()),v=[];for(let i=7;i>=0;i--){const 
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Erledigt pro Woche, letzte 8 Wochen: ${v.join(', ')}"><polyline points="${pts}" fill="none" stroke="${AM[area].c}" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px ${AM[area].c})"/></svg><div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>vor 8 Wochen</span><span>diese Woche</span></div>`}
 function vArea(aid){const a=AM[aid];if(!a)return vHeute();const s=areaStats(aid),f=S.ui.areaFilter;
  let h=`<div class="top"><a class="back" href="#uebersicht">${ic('left')}Übersicht</a>${statusPill()}</div>`+banners();
- h+=`<div class="card ahead" style="--ac:${a.c}"><div class="ibox">${ic(a.icon)}</div><div style="flex:1"><span class="alabel">Bereich</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(a.name)}</h1><div class="muted"><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche erledigt</div></div>${ring(s.pct,70,a.c,a.name+' erledigt',16)}</div>`;
+ h+=`<div class="card ahead" style="--ac:${a.c}"><div class="ibox">${ic(a.icon)}</div><div style="flex:1"><span class="alabel">Bereich</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(a.name)}</h1><div class="muted"><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche erledigt</div></div>${ring(s.pct,56,a.c,a.name+' erledigt')}</div>`;
  if(!allReady())return h+loadingView();
  h+=`<div class="card plain" style="padding:12px 14px;margin-top:12px">${spark(aid)}</div>`;
  const ps=P().filter(p=>p.area===aid).sort((x,y)=>(x.deadline||'9').localeCompare(y.deadline||'9'));
@@ -668,6 +700,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeSheet();
  const tag=document.activeElement?.tagName;if(!$('scrim')&&e.key==='n'&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();openTask(null,defaultsFromRoute())}
  if($('scrim')&&e.key==='Tab'){const f=[...$('scrim').querySelectorAll('button,input,select,textarea,[tabindex]')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 
+function tap(el,fn){let sx=0,sy=0,ok=false,last=0;
+ el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;ok=true});
+ el.addEventListener('pointerup',e=>{if(ok&&Math.abs(e.clientX-sx)<10&&Math.abs(e.clientY-sy)<10){ok=false;last=Date.now();e.preventDefault();fn()}});
+ el.addEventListener('pointercancel',()=>{ok=false});
+ el.addEventListener('click',e=>{if(Date.now()-last<700)return;fn()})}
 function openTask(id,def={}){
  const t=id?{...S.tasks[id],id}:{title:'',area:def.area||'it',prio:'P2',quick:false,due:null,project:def.project||null,notes:''};
  const st={...t};
@@ -696,7 +733,7 @@ function openTask(id,def={}){
   $('tform').addEventListener('submit',e=>{e.preventDefault();save()});
   $('tform').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();save()}});
   $('f-title').addEventListener('input',()=>{$('f-err').textContent=''});
-  $('tform').querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.set,v=b.dataset.v;
+  $('tform').querySelectorAll('[data-set]').forEach(b=>tap(b,()=>{const k=b.dataset.set,v=b.dataset.v;
    if(k==='area'){st.area=v;redraw()}else if(k==='prio'){st.prio=v;redraw()}else if(k==='quick'){sync();st.quick=!st.quick;b.setAttribute('aria-checked',st.quick)}
    else if(k==='due'){sync();st.due=v==='none'?null:v==='today'?today():v==='tomorrow'?addD(today(),1):(st.due&&st.due!==today()&&st.due!==addD(today(),1)?st.due:addD(today(),7));redraw()}
    else if(k==='cancel')closeSheet();else if(k==='delete'){const was=S.tasks[id];del('tasks',id);closeSheet();toast('Aufgabe gelöscht','Rückgängig',()=>put('tasks',id,was))}}));
@@ -811,6 +848,7 @@ document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('
 /* day change while open */
 setInterval(()=>{if(S.meta.plan&&S.meta.plan.date!==today()&&!plan())render()},60000);
 
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 render(true);
 initBackend();
 }
