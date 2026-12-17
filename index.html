@@ -271,6 +271,7 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 .mini small{display:block;color:var(--sub);font-size:13px}
 @media(min-width:1280px){.areas.wide4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ac-card .meta span{overflow-wrap:normal}
+.login .tabbar,.login .fab,.login .side{display:none!important}.login .app{grid-template-columns:minmax(0,1fr)!important}.login main{padding-top:calc(24px + var(--safe-t))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -350,45 +351,92 @@ const S={tasks:{},projects:{},meta:{},ready:{tasks:false,projects:false,meta:fal
 const T=()=>Object.entries(S.tasks).map(([id,t])=>({...t,id}));
 const P=()=>Object.entries(S.projects).map(([id,p])=>({...p,id}));
 const settings=()=>S.meta.settings||{};
-const allReady=()=>S.ready.tasks&&S.ready.projects&&S.ready.meta;
+const allReady=()=>S.ready.tasks&&(S.mode!=='cloud'||S.firstPull||Object.keys(S.tasks).length>0||Object.keys(S.projects).length>0);
 
-/* ---------- backend ---------- */
-let DB=null,ME=null;const LKEY='2do-local-v1';
-const col=c=>DB.collection(`data/users/${ME}/lists/${c}`);
-let chain=Promise.resolve();
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LKEY)||'null');if(j){S.tasks=j.tasks||{};S.projects=j.projects||{};S.meta=j.meta||{}}}catch(e){}S.ready={tasks:true,projects:true,meta:true}}
-function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({tasks:S.tasks,projects:S.projects,meta:S.meta}))}catch(e){}}
-function startLocal(){if(S.mode==='local')return;S.mode='local';loadLocal();render(true)}
+/* ---------- backend (Supabase, privat pro Konto, Kopie auf dem Gerät) ---------- */
+const SB_URL='https://klxlwbkxzsxvfxjnuulz.supabase.co',SB_KEY='sb_publishable_hlmh5pnU1cSRJn_lXq2gLA_Sfvn5IdD';
+const LKEY='2do-local-v1',SKEY='2do-session-v1',OKEY='2do-outbox-v1',LOCALONLY='2do-localonly';
+let SESS=null,outbox=[],flushing=false,pulling=false;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function loadLocal(){const j=lsGet(LKEY);if(j){S.tasks=j.tasks||{};S.projects=j.projects||{};S.meta=j.meta||{}}S.ready={tasks:true,projects:true,meta:true}}
+function saveLocal(){lsSet(LKEY,{tasks:S.tasks,projects:S.projects,meta:S.meta})}
+function startLocal(){lsSet(LOCALONLY,1);S.mode='local';render(true)}
+function saveOutbox(){lsSet(OKEY,outbox)}
+function enqueue(c,id,data){outbox=outbox.filter(o=>!(o.c===c&&o.id===id));outbox.push({c,id,data});saveOutbox()}
 function put(c,id,obj){
- const clean=JSON.parse(JSON.stringify(obj));delete clean.id;
- S[c]={...S[c],[id]:clean};
- if(S.mode==='db'){chain=chain.then(()=>col(c).doc(id).set(clean)).catch(e=>{console.warn(e);if(e&&e.code==='unavailable'){return new Promise(r=>setTimeout(r,800+Math.random()*700)).then(()=>col(c).doc(id).set(clean)).catch(()=>wErr())}wErr()})}
- else if(S.mode==='local')saveLocal();
+ const clean=JSON.parse(JSON.stringify(obj));delete clean.id;clean._u=Date.now();
+ S[c]={...S[c],[id]:clean};saveLocal();
+ if(S.mode==='cloud'){enqueue(c,id,clean);flush()}
  render();
 }
 function del(c,id){
- const n={...S[c]};delete n[id];S[c]=n;
- if(S.mode==='db'){chain=chain.then(()=>col(c).doc(id).delete()).catch(()=>wErr())}
- else if(S.mode==='local')saveLocal();
+ const n={...S[c]};delete n[id];S[c]=n;saveLocal();
+ if(S.mode==='cloud'){enqueue(c,id,{_del:true,_u:Date.now()});flush()}
  render();
 }
 function wErr(){S.writeErr=true;render(true)}
-async function initBackend(){
- const slowT=setTimeout(()=>{if(S.mode==='loading'||!allReady()){S.slow=true;render(true)}},10000);
- let db=null,user=null;
- try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
- let id=null;try{id=user?await user.id():null}catch(e){}
- if(!db||!id){clearTimeout(slowT);startLocal();return}
- if(S.mode==='local')return;
- DB=db;ME=id;S.mode='db';
- for(const c of['tasks','projects','meta']){
-  col(c).onSnapshot(snap=>{
-   const m={};snap.docs.forEach(d=>{m[d.id]=d.data()});S[c]=m;
-   if(!snap.metadata.fromCache){S.ready[c]=true;if(allReady()){clearTimeout(slowT);S.slow=false}}
-   render();
-  },err=>{console.warn(c,err);S.ready[c]=true;S.syncErr=true;render(true)});
- }
+function setSess(j,email){SESS={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:(j.user&&j.user.id)||(SESS&&SESS.uid),email:email||(j.user&&j.user.email)||(SESS&&SESS.email)||''};lsSet(SKEY,SESS)}
+async function authCall(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,j}}
+async function refresh(){if(!SESS)return false;const r=await authCall('token?grant_type=refresh_token',{refresh_token:SESS.refresh});if(r.ok){setSess(r.j);return true}if(r.status===400||r.status===401||r.status===403)return false;throw{code:r.status}}
+async function api(path,opt={}){
+ if(SESS&&SESS.exp-60000<Date.now()){if(!await refresh()){const e=new Error('session');e.code=401;throw e}}
+ const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+(SESS?SESS.access:SB_KEY),'Content-Type':'application/json',...(opt.prefer?{Prefer:opt.prefer}:{})},body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
+ if(!r.ok){const e=new Error('http '+r.status);e.code=r.status;throw e}
+ const t=await r.text();return t?JSON.parse(t):null}
+function sessionLost(){SESS=null;lsSet(SKEY,null);S.mode='login';S.loginMsg='Du wurdest abgemeldet. Bitte melde dich neu an.';render(true)}
+async function flush(){
+ if(flushing||!SESS||S.mode!=='cloud')return;flushing=true;
+ try{while(outbox.length){const o=outbox[0];
+  try{await api('todo_docs?on_conflict=owner,coll,id',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:[{owner:SESS.uid,coll:o.c,id:o.id,data:o.data,updated_at:new Date().toISOString()}]})}
+  catch(e){if(e.code===401){sessionLost();break}if(e.code>=400&&e.code<500&&e.code!==408&&e.code!==429){outbox.shift();saveOutbox();wErr();continue}S.offline=true;break}
+  outbox.shift();saveOutbox();S.offline=false}}
+ finally{flushing=false}
+ if(!outbox.length)S.offline=false;render()}
+async function pull(){
+ if(pulling||!SESS||S.mode!=='cloud')return;pulling=true;
+ try{
+  await flush();if(S.mode!=='cloud')return;
+  const rows=await api('todo_docs?select=coll,id,data&limit=10000')||[];
+  const pend=new Set(outbox.map(o=>o.c+'/'+o.id)),seen=new Set();let ch=false;
+  for(const r of rows){const c=r.coll;if(!S[c])continue;const k=c+'/'+r.id;seen.add(k);if(pend.has(k))continue;
+   const d=r.data||{},loc=S[c][r.id];
+   if(d._del){if(loc&&(loc._u||0)<=(d._u||0)){const n={...S[c]};delete n[r.id];S[c]=n;ch=true}else if(loc)enqueue(c,r.id,loc)}
+   else if(!loc||(d._u||0)>(loc._u||0)){S[c]={...S[c],[r.id]:d};ch=true}
+   else if((loc._u||0)>(d._u||0))enqueue(c,r.id,loc)}
+  for(const c of['tasks','projects','meta'])for(const id of Object.keys(S[c])){const k=c+'/'+id;if(!seen.has(k)&&!pend.has(k))enqueue(c,id,S[c][id])}
+  S.firstPull=true;S.offline=false;if(ch)saveLocal();render();await flush()
+ }catch(e){if(e&&e.code===401)sessionLost();else{S.offline=true;S.firstPull=S.firstPull||false;render()}}
+ finally{pulling=false}
 }
+async function doAuth(mode,email,pw){
+ email=email.trim();
+ if(!email||!pw)return'Bitte E-Mail und Passwort eingeben.';
+ if(mode==='up'&&pw.length<8)return'Das Passwort braucht mindestens 8 Zeichen.';
+ let r;try{r=mode==='up'?await authCall('signup',{email,password:pw}):await authCall('token?grant_type=password',{email,password:pw})}catch(e){return'Keine Verbindung. Prüf dein Netz und versuch es noch mal.'}
+ if(!r.ok){const m=(r.j.msg||r.j.error_description||r.j.message||'').toLowerCase(),c=r.j.error_code||r.j.code||'';
+  if(c==='email_not_confirmed'||m.includes('not confirmed'))return'Bitte bestätige zuerst deine E-Mail mit dem Link aus der Mail, dann melde dich an.';
+  if(r.status===429||c==='over_request_rate_limit'||c==='over_email_send_rate_limit')return'Zu viele Versuche. Warte kurz und probier es noch mal.';
+  if(mode==='up'&&(c==='user_already_exists'||m.includes('already')))return'Dazu gibt es schon ein Konto. Tippe auf Anmelden.';
+  return mode==='in'?'E-Mail oder Passwort stimmt nicht.':'Das hat nicht geklappt. Prüf die E-Mail-Adresse und das Passwort.'}
+ if(!r.j.access_token)return'Fast geschafft: Wir haben dir eine E-Mail geschickt. Klick den Link darin, komm zurück und tippe auf Anmelden.';
+ setSess(r.j,email);
+ try{const ok=await api('rpc/todo_claim',{method:'POST',body:{}});if(ok!==true){SESS=null;lsSet(SKEY,null);return'Dieses 2DO gehört schon einem anderen Konto. Melde dich mit deinem eigenen an.'}}
+ catch(e){SESS=null;lsSet(SKEY,null);return'Keine Verbindung zum Speicher. Versuch es gleich noch mal.'}
+ lsSet(LOCALONLY,null);S.mode='cloud';S.loginMsg='';S.firstPull=false;render(true);pull();return''
+}
+async function logout(){
+ if(outbox.length){try{await flush()}catch(e){}}
+ if(outbox.length&&!confirm('Es gibt noch Änderungen, die nicht gesendet wurden. Trotzdem abmelden?'))return;
+ SESS=null;outbox=[];lsSet(SKEY,null);lsSet(OKEY,null);lsSet(LKEY,null);lsSet(LOCALONLY,null);
+ S.tasks={};S.projects={};S.meta={};S.ui.planMade='';S.mode='login';S.loginMsg='';render(true);location.hash='#heute'}
+function initBackend(){
+ SESS=lsGet(SKEY);outbox=lsGet(OKEY)||[];loadLocal();
+ if(SESS){S.mode='cloud';render(true);pull()}
+ else if(lsGet(LOCALONLY)){S.mode='local';render(true)}
+ else{S.mode='login';render(true)}
+ const tick=()=>{if(S.mode==='cloud'&&!document.hidden)pull()};
+ document.addEventListener('visibilitychange',tick);addEventListener('online',tick);addEventListener('focus',tick);setInterval(tick,20000)}
 
 /* ---------- derived ---------- */
 function tier(t){const td=today();if(t.due&&t.due<=td)return 0;if(t.due&&diffD(td,t.due)<=3)return 1;return 2+PRANK[t.prio]}
@@ -403,7 +451,7 @@ function buildPlan(ex=new Set()){
 }
 function plan(){const p=S.meta.plan;if(p&&p.date===today())return p;return null}
 function ensurePlan(){
- if(!allReady()||S.mode==='loading')return;
+ if(!allReady()||S.mode==='loading'||S.mode==='login')return;
  const td=today();if(plan()||S.ui.planMade===td)return;
  if(!T().length)return;
  S.ui.planMade=td;const b=buildPlan();
@@ -449,16 +497,17 @@ function areaCard(a){const s=areaStats(a.id);
 function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="#a-${a.id}" style="--ac:${a.c};text-decoration:none;color:inherit">${ring(s.pct,52,a.c,a.name+' erledigt',12)}<div class="grow"><span class="alabel">${esc(a.name)}</span><small><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche · nächste ${s.next?esc(short(s.next)):'–'}</small></div>${ic('right')}</a>`}
 
 /* ---------- views ---------- */
-function statusPill(){if(S.mode==='db'&&!S.syncErr&&!S.writeErr)return`<span class="pill ok" title="Daten werden zwischen iPhone und MacBook abgeglichen"><i></i>Synchron</span>`;if(S.mode==='local')return`<span class="pill warn" title="Gespeichert nur in diesem Browser"><i></i>Nur dieses Gerät</span>`;if(S.syncErr||S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;return`<span class="pill"><i></i>Verbinde …</span>`}
+function statusPill(){if(S.mode==='cloud'){if(S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;if(S.offline||outbox.length)return`<span class="pill warn" title="Änderungen werden gesendet, sobald du Netz hast"><i></i>${S.offline?'Offline':'Sendet …'}</span>`;if(!S.firstPull)return`<span class="pill"><i></i>Verbinde …</span>`;return`<span class="pill ok" title="Abgleich zwischen iPhone und MacBook"><i></i>Synchron</span>`}return`<span class="pill warn" title="Nur auf diesem Gerät gespeichert"><i></i>Nur dieses Gerät</span>`}
 const topbar=()=>`<div class="top"><span class="logo" aria-label="2DO">2DO</span>${statusPill()}</div>`;
 function banners(){let h='';
- if(S.slow&&!allReady()&&S.mode!=='local')h+=`<div class="banner">${ic('alert')}<span style="flex:1">Deine Daten sind noch nicht erreichbar. Das Netz ist langsam oder getrennt.</span><button class="btn sm" data-act="golocal">Ohne Sync weiter</button></div>`;
+ if(S.mode==='cloud'&&S.offline&&outbox.length)h+=`<div class="banner">${ic('alert')}<span style="flex:1">Kein Netz. ${outbox.length} Änderung${outbox.length>1?'en':''} werden gesendet, sobald du wieder online bist.</span></div>`;
  if(S.writeErr)h+=`<div class="banner">${ic('alert')}<span style="flex:1">Eine Änderung wurde nicht gespeichert. Prüfe die Verbindung und versuch es noch mal.</span><button class="btn sm" data-act="dismissErr">OK</button></div>`;
  return h}
 function loadingView(){return `<div class="focus" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted" style="text-align:center">Lade deine Daten …</p>`}
 function onboarding(){return `<div class="card plain onb"><h3>Willkommen bei 2DO</h3><p>Noch keine Aufgaben. Leg deine erste an: Titel, Bereich, Priorität, fertig. Der Tagesplan füllt sich dann automatisch.</p><div class="acts"><button class="btn pri" data-act="new">${ic('plus')} Erste Aufgabe anlegen</button></div><div class="acts"><button class="btn ghost" data-act="seed">Oder Beispiel-Aufgaben aus meinem Plan laden</button></div></div>`}
 function greet(){const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<17?'Hallo':'Guten Abend'}
 
+function vLogin(){return `<div class="top"><span class="logo" aria-label="2DO">2DO</span></div><div class="card plain onb" style="max-width:440px;margin:24px auto"><h3>Anmelden</h3><p>Mit deinem Konto sind iPhone und MacBook immer auf demselben Stand. Deine Aufgaben sind privat und nur für dich sichtbar.</p><form id="loginForm" novalidate><div class="fld"><label for="lg-mail">E-Mail</label><input class="sel" id="lg-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" value="${esc(S.loginMail||'')}"></div><div class="fld"><label for="lg-pw">Passwort</label><input class="sel" id="lg-pw" type="password" autocomplete="current-password"></div><div class="err" id="lg-err" role="alert">${esc(S.loginMsg||'')}</div><div class="acts"><button type="submit" class="btn" data-mode="in" style="border-color:var(--cyan);color:var(--cyan)">Anmelden</button><button type="submit" class="btn" data-mode="up">Konto erstellen</button></div></form><div class="acts"><button class="btn ghost" data-act="golocal">Erst mal ohne Login, nur auf diesem Gerät</button></div><p class="sample">Neu hier? Tippe auf „Konto erstellen“. Das Passwort wählst du selbst, mindestens 8 Zeichen.</p></div>`}
 function vHeute(){
  const d=new Date(),p=plan(),ids=planIds(p),ts=ids.map(id=>({...S.tasks[id],id}));
  const done=ts.filter(t=>t.status==='done').length,pct=ts.length?Math.round(done/ts.length*100):0;
@@ -555,7 +604,7 @@ function vMehr(){const wf=settings().weekFocus||'';
  <h2>Auswertung</h2><div class="mlist"><a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a></div>
  <h2>Wochenfokus</h2><p class="muted" style="margin-top:-4px">Der Fokus-Bereich darf mehr als 2 Plätze im Tagesplan belegen.</p><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div>
  <h2>Tagesplan neu würfeln</h2><p class="muted" style="margin-top:-4px">Stellt den heutigen Plan frisch nach Deadline und Priorität zusammen.</p><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button>
- <h2>Speicherung</h2><p class="muted" style="margin-top:-4px">${S.mode==='db'?'Deine Aufgaben liegen privat in deinem Claude-Konto und erscheinen auf iPhone und MacBook gleich.':S.mode==='local'?'Deine Daten liegen nur auf diesem Gerät, nicht auf einem Server. iPhone und MacBook haben deshalb noch getrennte Listen. Der Abgleich kommt im nächsten Schritt.':'Verbindung wird aufgebaut.'}</p><button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button>
+ <h2>Speicherung</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button></div>
  ${!T().length&&allReady()?`<h2>Start</h2><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button>`:''}${T().length||P().length?`<h2>Neu anfangen</h2><p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan. Danach ist 2DO leer.</p><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button>`:''}
  <h2>Erinnerung (Vorschau)</h2><div class="lock"><div class="clock">07:00</div><div class="ld">${WD[new Date().getDay()]}, ${new Date().getDate()}. ${MO[new Date().getMonth()]}</div><div class="push">${appIcon(38)}<div><b>Dein Tagesplan steht</b><p>3 Fokus-Aufgaben warten auf dich. Starte mit deinem wichtigsten Schritt.</p></div></div></div><p class="sample">So sieht die Morgen-Mitteilung aus. Echte Push-Mitteilungen kommen in einem nächsten Schritt.</p>
  <h2>App-Icon</h2><div style="display:flex;gap:18px;align-items:flex-end">${appIcon(120)}${appIcon(60)}${appIcon(32)}</div>`;
@@ -575,7 +624,7 @@ function render(force){
  if(!force){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render(true)});return}
  const ae=document.activeElement,m=$('main');
  if(ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&force!==2){pendingRender=true;if(route()==='erledigt'){const l=$('logList');if(l)l.innerHTML=logList()}return}
- pendingRender=false;ensurePlan();
+ pendingRender=false;document.body.classList.toggle('login',S.mode==='login');if(S.mode==='login'){m.innerHTML=vLogin();return}ensurePlan();
  const r=route();let html;
  if(r==='uebersicht')html=vUebersicht();else if(r==='erledigt')html=vErledigt();else if(r==='rueckblick')html=vRueck();else if(r==='mehr')html=vMehr();
  else if(r.startsWith('a-'))html=vArea(r.slice(2));else if(r.startsWith('p-'))html=vProject(r.slice(2));else html=vHeute();
@@ -732,10 +781,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='wk'){const d=+b.dataset.d,cur=S.ui.revWeek||wkStart(today());S.ui.revWeek=d===0?null:addD(cur,d);if(S.ui.revWeek&&S.ui.revWeek>=wkStart(today()))S.ui.revWeek=null;render(true)}
  else if(a==='gtoggle'||a==='gdel'){const w=$('goalForm').dataset.w,s=settings(),g=[...((s.goals||{})[w]||[])],i=g.findIndex(x=>x.id===b.dataset.g);if(i<0)return;if(a==='gdel')g.splice(i,1);else g[i]={...g[i],done:!g[i].done};put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:g}})}
  else if(a==='wfocus'){put('meta','settings',{...settings(),weekFocus:b.dataset.a||null});toast(b.dataset.a?`Wochenfokus: ${AM[b.dataset.a].name}`:'Kein Wochenfokus')}
- else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='dismissErr'){S.writeErr=false;render(true)}
+ else if(a==='replan')replan();else if(a==='wipe')wipeDialog();else if(a==='golocal')startLocal();else if(a==='gologin'){S.mode='login';S.loginMsg='';render(true)}else if(a==='logout')logout();else if(a==='dismissErr'){S.writeErr=false;render(true)}
  else if(a==='export'){const txt=JSON.stringify({tasks:S.tasks,projects:S.projects,meta:S.meta},null,1);navigator.clipboard?.writeText(txt).then(()=>toast('Daten kopiert. Füge sie z. B. in eine Notiz ein.'),()=>toast('Kopieren wurde vom Browser blockiert.'))}
 });
-document.addEventListener('submit',e=>{if(e.target.id!=='goalForm')return;e.preventDefault();const inp=$('goalNew'),v=inp.value.trim();if(!v)return;const w=e.target.dataset.w,s=settings();
+document.addEventListener('submit',async e=>{if(e.target.id==='loginForm'){e.preventDefault();const mode=(e.submitter&&e.submitter.dataset.mode)||'in',mail=$('lg-mail').value,pw=$('lg-pw').value,err=$('lg-err'),btns=e.target.querySelectorAll('button');S.loginMail=mail;err.textContent='';btns.forEach(b=>b.disabled=true);const msg=await doAuth(mode,mail,pw);if(msg){const er=$('lg-err');if(er)er.textContent=msg;document.querySelectorAll('#loginForm button').forEach(b=>b.disabled=false)}return}
+if(e.target.id!=='goalForm')return;e.preventDefault();const inp=$('goalNew'),v=inp.value.trim();if(!v)return;const w=e.target.dataset.w,s=settings();
  put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:[...((s.goals||{})[w]||[]),{id:uid('g'),t:v,done:false}]}});inp.value='';render(2);setTimeout(()=>$('goalNew')?.focus(),0)});
 let nT=null;
 document.addEventListener('input',e=>{const el=e.target;
