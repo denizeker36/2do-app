@@ -325,6 +325,7 @@ h2{margin:16px 0 8px;font-size:12px}
 .prow .din{width:auto;margin:0}
 .mcard{margin-top:14px;padding:16px 16px 18px!important;overflow-wrap:anywhere}.mcard h2{margin:0 0 10px}.mcard p.muted{margin:0 0 12px!important;line-height:1.45}.mcard .menu{margin-top:4px}.mcard .prow{margin-top:10px}
 .topr{display:flex;align-items:center;gap:10px}.rfb{position:relative;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;background:rgba(39,220,231,.08);box-shadow:0 0 12px rgba(39,220,231,.25)}.rfb svg{width:20px;height:20px;stroke-width:2.2}.rfn{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--cyan);color:#06121b;font:700 11px/17px 'JetBrains Mono',monospace;text-align:center}
+.tle{align-items:center;grid-template-columns:62px minmax(0,1fr) auto}.tle .undo{flex:none;font-size:13px;padding:6px 10px;min-height:34px;gap:6px}.tle .undo svg{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -712,7 +713,7 @@ function vErledigt(){
 function logItems(){const q=S.ui.logQ.trim().toLowerCase();return T().filter(t=>t.status==='done'&&t.done&&(S.ui.logArea==='all'||t.area===S.ui.logArea)&&(!q||t.title.toLowerCase().includes(q)||(t.project&&S.projects[t.project]?.title.toLowerCase().includes(q)))).sort((a,b)=>b.done-a.done)}
 function logList(){const it=logItems();if(!it.length)return `<div class="empty"><h3>Noch nichts hier</h3><p class="muted">${S.ui.logQ?'Keine Treffer für deine Suche.':'Hake Aufgaben ab, dann erscheinen sie hier nach Wochen sortiert.'}</p></div>`;
  const g={};it.forEach(t=>{const w=wkStart(dayOf(t.done));(g[w]=g[w]||[]).push(t)});
- return Object.keys(g).sort().reverse().map(w=>`<section class="wk"><div class="wkh"><div><div class="eyebrow">KW ${kw(w)}</div><div class="muted" style="font-size:14px">${short(w)} – ${short(addD(w,6))}</div></div><b>${g[w].length}</b></div><div class="tl">${g[w].map(t=>{const a=AM[t.area],p=t.project&&S.projects[t.project];return `<div class="tle" style="--ac:${a.c}"><span class="d">${WS[(new Date(t.done).getDay()+6)%7]} ${short(dayOf(t.done))}</span><div><button data-act="edit" data-id="${t.id}" style="text-align:left">${esc(t.title)}</button><small>${esc(a.short)}${p?' · '+esc(p.title):''}</small></div></div>`}).join('')}</div></section>`).join('')}
+ return Object.keys(g).sort().reverse().map(w=>`<section class="wk"><div class="wkh"><div><div class="eyebrow">KW ${kw(w)}</div><div class="muted" style="font-size:14px">${short(w)} – ${short(addD(w,6))}</div></div><b>${g[w].length}</b></div><div class="tl">${g[w].map(t=>{const a=AM[t.area],p=t.project&&S.projects[t.project];return `<div class="tle" style="--ac:${a.c}"><span class="d">${WS[(new Date(t.done).getDay()+6)%7]} ${short(dayOf(t.done))}</span><div style="flex:1;min-width:0"><button data-act="edit" data-id="${t.id}" style="text-align:left">${esc(t.title)}</button><small>${esc(a.short)}${p?' · '+esc(p.title):''}</small></div><button class="btn sm undo" data-act="toggle" data-id="${t.id}" aria-label="${esc(t.title)} wieder öffnen">${ic('refresh')} Rückgängig</button></div>`}).join('')}</div></section>`).join('')}
 function logSide(){const ws=wkStart(today()),n=doneIn(ws,addD(ws,7)).length;return `<div class="card plain kpi" style="margin-top:22px"><div class="eyebrow">Diese Woche</div><b>${n}</b><div class="muted">erledigt</div></div><h2>Verteilung</h2>${hbars(ws,addD(ws,7))}`}
 function hbars(from,to){const v=AREAS.map(a=>[a,doneIn(from,to,a.id).length]),mx=Math.max(1,...v.map(x=>x[1]));return `<div class="hbars">${v.map(([a,n])=>`<div class="hb" style="--ac:${a.c}"><span>${esc(a.short)}</span><div class="bar" role="img" aria-label="${esc(a.name)}: ${n} erledigt"><i style="width:${n/mx*100}%"></i></div><span class="num">${n}</span></div>`).join('')}</div>`}
 function vRueck(){
@@ -764,7 +765,7 @@ function render(force){
 }
 document.addEventListener('focusout',e=>{setTimeout(()=>{if(pendingRender){const ae=document.activeElement;if(!(ae&&$('main').contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))render(true)}},0)});
 let lastRoute=route();
-addEventListener('hashchange',()=>{const r=route();if(r!==lastRoute){lastRoute=r;render(true);scrollTo(0,0);$('main').focus({preventScroll:true})}});
+addEventListener('hashchange',()=>{const r=route();if(r!==lastRoute){lastRoute=r;const ae=document.activeElement;if(ae&&ae.blur&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))ae.blur();render(2);scrollTo(0,0);$('main').focus({preventScroll:true})}});
 $('fab').innerHTML=ic('plus');$('fab').addEventListener('click',()=>openTask(null,defaultsFromRoute()));
 
 /* ---------- actions ---------- */
@@ -777,6 +778,7 @@ function toggle(id){const t=S.tasks[id];if(!t)return;
   let nid=null;
   if(done&&t.rep){const ref=(t.due&&t.due>today())?t.due:today();const nd=nextOn(t.rep,ref,false);nid=uid('t');
    put('tasks',nid,{...t,status:'open',done:null,defer:0,created:now,sort:now,due:nd,subs:(t.subs||[]).map(x=>({...x,done:false}))});fillPlan()}
+  if(!done)toast(`Wieder offen: ${t.title}`);
   if(done)toast(`Erledigt: ${t.title}${nid?' · nächste: '+short(S.tasks[nid].due):''}`,'Rückgängig',()=>{put('tasks',id,was);if(nid)del('tasks',nid)})};
  if(done&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.querySelectorAll(`.ckb[data-id="${id}"]`).forEach(b=>{b.classList.add('on','boom');const r=b.closest('.rowc,.fc');if(r)r.classList.add('leave')});
@@ -834,7 +836,7 @@ function openTask(id,def={}){
    ${st.rep&&st.rep.t==='m'?`<div class="wrapchips" style="margin-top:10px;align-items:center"><label for="f-mday" class="muted">Am Tag</label><select class="sel" id="f-mday" style="width:auto">${Array.from({length:31},(_,i)=>`<option ${st.rep.day===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>`:''}</div>
   <div class="fld"><label for="f-proj">Projekt</label><select class="sel" id="f-proj"><option value="">Kein Projekt</option>${projs.map(p=>`<option value="${p.id}" ${st.project===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</select></div>
   <div class="fld"><label for="f-notes">Notiz</label><textarea class="notes" id="f-notes" style="min-height:90px" placeholder="Optional">${esc(st.notes||'')}</textarea></div>
-  <div class="acts">${id?`<button type="button" class="btn danger" data-set="delete">Löschen</button>`:''}<button type="button" class="btn" data-set="cancel">Abbrechen</button><button type="submit" class="btn" style="border-color:var(--cyan);color:var(--cyan)">Speichern</button></div>
+  <div class="acts">${id?`<button type="button" class="btn danger" data-set="delete">Löschen</button>`:''}${id&&S.tasks[id]&&S.tasks[id].status==='done'?`<button type="button" class="btn" data-set="reopen">Wieder öffnen</button>`:''}<button type="button" class="btn" data-set="cancel">Abbrechen</button><button type="submit" class="btn" style="border-color:var(--cyan);color:var(--cyan)">Speichern</button></div>
   <p class="sample" style="text-align:center">Tipp: Strg/⌘ + Enter speichert</p></form>`};
  const sync=()=>{const f=$('f-title');if(f)st.title=f.value;const n=$('f-notes');if(n)st.notes=n.value;const pj=$('f-proj');if(pj)st.project=pj.value||null;const d=$('f-date');if(d&&d.value)st.due=d.value;const md=$('f-mday');if(md&&st.rep)st.rep.day=+md.value};
  const addSub=(quiet)=>{const i=$('f-sub');if(!i)return;const v=i.value.trim();if(!v)return;st.subs.push({id:uid('s'),t:v,done:false});i.value='';if(!quiet)redraw()};
@@ -860,7 +862,7 @@ function openTask(id,def={}){
    if(k==='wday'){sync();const dd=st.rep.days||[],n=+v;st.rep.days=dd.includes(n)?dd.filter(x=>x!==n):[...dd,n];redraw();return}
    if(k==='area'){st.area=v;redraw()}else if(k==='prio'){st.prio=v;redraw()}else if(k==='quick'){sync();st.quick=!st.quick;b.setAttribute('aria-checked',st.quick)}
    else if(k==='due'){sync();st.due=v==='none'?null:v==='today'?today():v==='tomorrow'?addD(today(),1):(st.due&&st.due!==today()&&st.due!==addD(today(),1)?st.due:addD(today(),7));redraw()}
-   else if(k==='cancel')closeSheet();else if(k==='delete'){const was=S.tasks[id];del('tasks',id);closeSheet();toast('Aufgabe gelöscht','Rückgängig',()=>put('tasks',id,was))}}));
+   else if(k==='reopen'){closeSheet();toggle(id)}else if(k==='cancel')closeSheet();else if(k==='delete'){const was=S.tasks[id];del('tasks',id);closeSheet();toast('Aufgabe gelöscht','Rückgängig',()=>put('tasks',id,was))}}));
  };
  openSheet(draw(),bind,{focus:!id});
 }
