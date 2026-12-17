@@ -587,11 +587,11 @@ function pushSection(){
  const h='<h2>Mitteilungen</h2>';
  if(!pushOK()){return h+(isIOS&&!isStandalone?`<p class="muted">Auf dem iPhone geht das nur, wenn 2DO auf dem Home-Bildschirm liegt: In Safari auf Teilen tippen, dann „Zum Home-Bildschirm". Danach 2DO von dort öffnen und hier einschalten.</p>`:`<p class="muted">Dieser Browser unterstützt keine Mitteilungen.</p>`)}
  if(S.mode!=='cloud')return h+`<p class="muted">Melde dich an, dann kannst du Mitteilungen einschalten.</p>`;
- if(!PUSH.on)return h+`<p class="muted" style="margin-top:-4px">Tagesübersicht mit deinen wichtigsten Aufgaben und eine eigene Mitteilung bei Deadlines. Die Uhrzeiten stellst du selbst ein, pro Gerät.</p><div class="menu"><button class="btn" data-act="pushon">${ic('bell')||''} Mitteilungen einschalten</button></div>`;
+ if(!PUSH.on)return h+`<div class="menu"><button class="btn" data-act="pushon">${ic('bell')||''} Mitteilungen einschalten</button></div>`;
  return h+`<div class="prow"><label class="chk"><input type="checkbox" data-pc="daily_on" ${PUSH.daily_on?'checked':''}> <span>Tagesübersicht</span></label><input type="time" class="din" data-pt="daily_t" value="${PUSH.daily_t}" aria-label="Uhrzeit Tagesübersicht"></div>
- <p class="sample" style="margin:2px 0 10px">Die wichtigsten Aufgaben, wie viele insgesamt offen sind und wie viele heute dran sind.</p>
+ 
  <div class="prow"><label class="chk"><input type="checkbox" data-pc="dl_on" ${PUSH.dl_on?'checked':''}> <span>Deadline-Alarm</span></label><input type="time" class="din" data-pt="dl_t" value="${PUSH.dl_t}" aria-label="Uhrzeit Deadline-Alarm"></div>
- <p class="sample" style="margin:2px 0 10px">Eigene Mitteilung an dem Tag, an dem Aufgaben fällig sind. Den Ton stellst du in den Geräte-Einstellungen unter Mitteilungen → 2DO ein.</p>
+ 
  <div class="menu"><button class="btn" data-act="pushtest">Test-Mitteilung auf diesem Gerät</button><button class="btn ghost" data-act="pushoff">Mitteilungen ausschalten</button></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.pc){PUSH[t.dataset.pc]=t.checked;pushSave().then(ok=>ok&&toast('Gespeichert'))}
@@ -638,10 +638,10 @@ function banners(){let h='';
  if(S.writeErr)h+=`<div class="banner">${ic('alert')}<span style="flex:1">Eine Änderung wurde nicht gespeichert. Prüfe die Verbindung und versuch es noch mal.</span><button class="btn sm" data-act="dismissErr">OK</button></div>`;
  return h}
 function loadingView(){return `<div class="focus" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted" style="text-align:center">Lade deine Daten …</p>`}
-function onboarding(){return `<div class="card plain onb"><h3>Willkommen bei 2DO</h3><p>Noch keine Aufgaben. Leg deine erste an: Titel, Bereich, Priorität, fertig. Der Tagesplan füllt sich dann automatisch.</p><div class="acts"><button class="btn pri" data-act="new">${ic('plus')} Erste Aufgabe anlegen</button></div><div class="acts"><button class="btn ghost" data-act="seed">Oder Beispiel-Aufgaben aus meinem Plan laden</button></div></div>`}
+function onboarding(){return `<div class="card plain onb"><h3>Willkommen bei 2DO</h3><div class="acts"><button class="btn pri" data-act="new">${ic('plus')} Erste Aufgabe anlegen</button></div><div class="acts"><button class="btn ghost" data-act="seed">Oder Beispiel-Aufgaben aus meinem Plan laden</button></div></div>`}
 function greet(){const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<17?'Hallo':'Guten Abend'}
 
-function vLogin(){return `<div class="top"><span class="logo" aria-label="2DO">2DO</span></div><div class="card plain onb" style="max-width:440px;margin:24px auto"><h3>Anmelden</h3><p>Mit deinem Konto sind iPhone und MacBook immer auf demselben Stand. Deine Aufgaben sind privat und nur für dich sichtbar.</p><form id="loginForm" novalidate><div class="fld"><label for="lg-mail">E-Mail</label><input class="sel" id="lg-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" value="${esc(S.loginMail||'')}"></div><div class="fld"><label for="lg-pw">Passwort</label><input class="sel" id="lg-pw" type="password" autocomplete="current-password"></div><div class="err" id="lg-err" role="alert">${esc(S.loginMsg||'')}</div><div class="acts"><button type="submit" class="btn" data-mode="in" style="border-color:var(--cyan);color:var(--cyan)">Anmelden</button><button type="submit" class="btn" data-mode="up">Konto erstellen</button></div></form><div class="acts"><button class="btn ghost" data-act="golocal">Erst mal ohne Login, nur auf diesem Gerät</button></div><p class="sample">Neu hier? Tippe auf „Konto erstellen“. Das Passwort wählst du selbst, mindestens 8 Zeichen.</p></div>`}
+function vLogin(){return `<div class="top"><span class="logo" aria-label="2DO">2DO</span></div><div class="card plain onb" style="max-width:440px;margin:24px auto"><h3>Anmelden</h3><form id="loginForm" novalidate><div class="fld"><label for="lg-mail">E-Mail</label><input class="sel" id="lg-mail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" value="${esc(S.loginMail||'')}"></div><div class="fld"><label for="lg-pw">Passwort</label><input class="sel" id="lg-pw" type="password" autocomplete="current-password"></div><div class="err" id="lg-err" role="alert">${esc(S.loginMsg||'')}</div><div class="acts"><button type="submit" class="btn" data-mode="in" style="border-color:var(--cyan);color:var(--cyan)">Anmelden</button><button type="submit" class="btn" data-mode="up">Konto erstellen</button></div></form><div class="acts"><button class="btn ghost" data-act="golocal">Erst mal ohne Login, nur auf diesem Gerät</button></div><p class="sample">Neu hier? „Konto erstellen“, Passwort mind. 8 Zeichen.</p></div>`}
 const isWide=()=>matchMedia('(min-width:900px)').matches;
 const HTABS=['plan',...AREAS.map(a=>a.id)];
 const homeTab=()=>isWide()?'plan':(S.ui.homeTab&&HTABS.includes(S.ui.homeTab)?S.ui.homeTab:'plan');
@@ -652,7 +652,7 @@ const cmp2=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.sort??a.creat
 function areaList(id){const a=AM[id],all=T().filter(t=>t.area===id),open=all.filter(t=>t.status!=='done'&&!hid(t)),done=all.filter(t=>t.status==='done').length,g={};
  open.forEach(t=>(g[t.prio]=g[t.prio]||[]).push(t));
  let h=`<div class="alhead" style="--ac:${a.c}"><div><span class="alabel">${esc(a.name)}</span><div class="muted" style="font-size:13px"><b class="num">${open.length}</b> offen · <b class="num">${done}</b> erledigt · <a href="#a-${id}" style="color:var(--cyan)">Projekte</a></div></div><button class="btn sm" data-act="new" data-area="${id}">${ic('plus')} Aufgabe</button></div>`;
- if(!open.length)return h+`<div class="empty"><h3>Alles erledigt</h3><p class="muted" style="margin:0">Hier ist nichts mehr offen.</p></div>`;
+ if(!open.length)return h+`<div class="empty"><h3>Alles erledigt</h3></div>`;
  for(const k of['P1','P2','P3','idea']){const l=(g[k]||[]).sort(cmp2);if(!l.length)continue;h+=`<h2 class="ph">${prio(k)}<span>${PRIOS[k].n} · ${l.length}</span></h2><div class="list">${l.map(t=>taskRow(t,{})).join('')}</div>`}
  return h}
 function homeGo(t,dir){S.ui.homeTab=t;S.ui.slide=dir||0;render(true)}
@@ -690,7 +690,6 @@ function vHeute(){
  if(ts.length&&done===ts.length)L+=allDone();
  const soon=T().filter(t=>t.status!=='done'&&!hid(t)&&t.due&&diffD(today(),t.due)<=7&&!ids.includes(t.id)).sort((a,b)=>a.due.localeCompare(b.due)||cmp(a,b));
  if(soon.length)L+=`<h2>Anstehend · 7 Tage</h2><div class="list">${soon.slice(0,6).map(t=>taskRow(t,{showArea:true})).join('')}</div>${soon.length>6?`<p class="muted" style="font-size:13px;margin:6px 0 0">+ ${soon.length-6} weitere mit Deadline, siehe Bereiche.</p>`:''}`;
- L+=`<div class="hint">${ic('swap')}<span>Wischen zum Tauschen · Ziehen zum Sortieren</span></div>`;
  const R=`<div class="only-wide"><h2 style="margin-top:0">Bereiche</h2><div class="ov-areas">${AREAS.map(miniArea).join('')}</div></div>`;
  return h+`<div class="split"><div id="homePanel" class="${slideCls()}">${L}</div>${R}</div>`;
 }
@@ -699,7 +698,7 @@ function allDone(){return `<div class="empty"><div class="ring" style="--ac:var(
 function vUebersicht(){
  const td=today(),ws=wkStart(td);let days='';
  for(let i=0;i<7;i++){const d=addD(ws,i),n=doneIn(d,addD(d,1)).length;days+=`<div class="day ${d===td?'today':''}" aria-label="${WS[i]}: ${n} erledigt"><span>${WS[i]}</span><span class="dots" aria-hidden="true">${Array.from({length:Math.min(5,Math.max(3,n))},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><b>${n}</b></div>`}
- let h=topbar()+banners()+`<h1>ÜBERSICHT</h1><p class="lead">Deine Woche im Blick · KW ${kw(td)}</p>`;
+ let h=topbar()+banners()+`<h1>ÜBERSICHT</h1>`;
  if(!allReady())return h+loadingView();
  h+=`<div class="card plain week" style="margin-top:16px"><div class="eyebrow">Diese Woche erledigt</div><div class="days">${days}</div></div>`;
  h+=`<div class="areas wide4">${AREAS.map(areaCard).join('')}</div>`;
@@ -738,14 +737,14 @@ function vProject(pid){const p=S.projects[pid];
  return h;
 }
 function vErledigt(){
- let h=topbar()+banners()+`<h1>ERLEDIGT</h1><p class="lead">Was du schon geschafft hast</p>`;
+ let h=topbar()+banners()+`<h1>ERLEDIGT</h1>`;
  if(!allReady())return h+loadingView();
  h+=`<div class="search">${ic('search')}<label class="sr" for="logq">Erledigtes durchsuchen</label><input id="logq" type="search" placeholder="Suchen" value="${esc(S.ui.logQ)}" autocomplete="off"></div>`;
  h+=`<div class="chips" role="group" aria-label="Bereich filtern"><button class="chip" aria-pressed="${S.ui.logArea==='all'}" data-act="larea" data-a="all">Alle</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${S.ui.logArea===a.id}" data-act="larea" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div>`;
  return h+`<div class="split"><div id="logList">${logList()}</div><div class="only-wide" id="logSide">${logSide()}</div></div>`;
 }
 function logItems(){const q=S.ui.logQ.trim().toLowerCase();return T().filter(t=>t.status==='done'&&t.done&&(S.ui.logArea==='all'||t.area===S.ui.logArea)&&(!q||t.title.toLowerCase().includes(q)||(t.project&&S.projects[t.project]?.title.toLowerCase().includes(q)))).sort((a,b)=>b.done-a.done)}
-function logList(){const it=logItems();if(!it.length)return `<div class="empty"><h3>Noch nichts hier</h3><p class="muted">${S.ui.logQ?'Keine Treffer für deine Suche.':'Hake Aufgaben ab, dann erscheinen sie hier nach Wochen sortiert.'}</p></div>`;
+function logList(){const it=logItems();if(!it.length)return `<div class="empty"><h3>Noch nichts hier</h3><p class="muted">${S.ui.logQ?'Keine Treffer.':''}</p></div>`;
  const g={};it.forEach(t=>{const w=wkStart(dayOf(t.done));(g[w]=g[w]||[]).push(t)});
  return Object.keys(g).sort().reverse().map(w=>`<section class="wk"><div class="wkh"><div><div class="eyebrow">KW ${kw(w)}</div><div class="muted" style="font-size:14px">${short(w)} – ${short(addD(w,6))}</div></div><b>${g[w].length}</b></div><div class="tl">${g[w].map(t=>{const a=AM[t.area],p=t.project&&S.projects[t.project];return `<div class="tle" style="--ac:${a.c}"><span class="d">${WS[(new Date(t.done).getDay()+6)%7]} ${short(dayOf(t.done))}</span><div style="flex:1;min-width:0"><button data-act="edit" data-id="${t.id}" style="text-align:left">${esc(t.title)}</button><small>${esc(a.short)}${p?' · '+esc(p.title):''}</small></div><button class="btn sm undo" data-act="toggle" data-id="${t.id}" aria-label="${esc(t.title)} wieder öffnen">${ic('refresh')} Rückgängig</button></div>`}).join('')}</div></section>`).join('')}
 function logSide(){const ws=wkStart(today()),n=doneIn(ws,addD(ws,7)).length;return `<div class="card plain kpi" style="margin-top:22px"><div class="eyebrow">Diese Woche</div><b>${n}</b><div class="muted">erledigt</div></div><h2>Verteilung</h2>${hbars(ws,addD(ws,7))}`}
@@ -772,9 +771,9 @@ function vMehr(){const wf=settings().weekFocus||'';
   let h=topbar()+banners()+`<h1>MEHR</h1>`;
   h+=`<div class="mlist"><a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a></div>`;
   h+=card(pushSection());
-  h+=card(`<h2>Tagesplan</h2><p class="muted" style="margin-top:-4px">Wochenfokus: dieser Bereich darf mehr als 2 Plätze im Plan belegen.</p><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div><div class="menu" style="margin-top:12px"><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button></div>`);
-  h+=card(`<h2>Konto &amp; Daten</h2><p class="muted" style="margin-top:-4px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}. Deine Aufgaben sind privat und werden zwischen iPhone und MacBook abgeglichen.`:'Deine Daten liegen nur auf diesem Gerät. Melde dich an, damit iPhone und MacBook auf demselben Stand sind.'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>`);
-  if(T().length||P().length||(!T().length&&allReady()))h+=card(`<h2>Zurücksetzen</h2>${!T().length&&allReady()?`<div class="menu"><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button></div>`:''}${T().length||P().length?`<p class="muted" style="margin-top:-4px">Löscht alle Aufgaben, Projekte und den Tagesplan.</p><div class="menu"><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button></div>`:''}`);
+  h+=card(`<h2>Wochenfokus</h2><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div><div class="menu" style="margin-top:12px"><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button></div>`);
+  h+=card(`<h2>Konto &amp; Daten</h2><p class="muted" style="margin:0 0 10px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}`:'Nur auf diesem Gerät'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>`);
+  if(T().length||P().length||(!T().length&&allReady()))h+=card(`<h2>Zurücksetzen</h2>${!T().length&&allReady()?`<div class="menu"><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button></div>`:''}${T().length||P().length?`<div class="menu"><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button></div>`:''}`);
   return h;
 }
 
@@ -873,7 +872,7 @@ function openTask(id,def={}){
   <div class="fld"><label for="f-proj">Projekt</label><select class="sel" id="f-proj"><option value="">Kein Projekt</option>${projs.map(p=>`<option value="${p.id}" ${st.project===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</select></div>
   <div class="fld"><label for="f-notes">Notiz</label><textarea class="notes" id="f-notes" style="min-height:90px" placeholder="Optional">${esc(st.notes||'')}</textarea></div>
   <div class="acts">${id?`<button type="button" class="btn danger" data-set="delete">Löschen</button>`:''}${id&&S.tasks[id]&&S.tasks[id].status==='done'?`<button type="button" class="btn" data-set="reopen">Wieder öffnen</button>`:''}<button type="button" class="btn" data-set="cancel">Abbrechen</button><button type="submit" class="btn" style="border-color:var(--cyan);color:var(--cyan)">Speichern</button></div>
-  <p class="sample" style="text-align:center">Tipp: Strg/⌘ + Enter speichert</p></form>`};
+</form>`};
  const sync=()=>{const f=$('f-title');if(f)st.title=f.value;const n=$('f-notes');if(n)st.notes=n.value;const pj=$('f-proj');if(pj)st.project=pj.value||null;const d=$('f-date');if(d&&d.value){if(d.value!==st.due&&st.rep&&st.rep.t==='m')st.rep.day=pd(d.value).getDate();st.due=d.value};const md=$('f-mday');if(md&&st.rep)st.rep.day=+md.value};
  const addSub=(quiet)=>{const i=$('f-sub');if(!i)return;const v=i.value.trim();if(!v)return;st.subs.push({id:uid('s'),t:v,done:false});i.value='';if(!quiet)redraw()};
  const persistSubs=()=>{if(id&&S.tasks[id])put('tasks',id,{...S.tasks[id],subs:st.subs.map(x=>({...x}))})};
