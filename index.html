@@ -541,7 +541,7 @@ body.adhs #gv,body.adhs::after{display:none}
 .mbg .mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#030710}
 .mbg{background:#030710}
 .mbg .vg{background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(1,3,8,.45) 100%)}
-.blobs{opacity:.4}
+.blobs{opacity:1}
 @media (prefers-reduced-motion:reduce){.comet,.waves,.rip,.bl{display:none}}
 @media (prefers-reduced-motion:reduce){.syn-g,.rbrain,.rh,.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
 body.mfs .scrim{z-index:400}
@@ -559,6 +559,12 @@ body.adhs main{padding-bottom:calc(70px + var(--safe-b))}
 .sheet{overscroll-behavior:contain;touch-action:pan-y;overflow-x:hidden!important;overflow-y:auto;box-sizing:border-box;max-width:min(560px,100%)}
 .sheet input,.sheet select,.sheet textarea{max-width:100%;box-sizing:border-box;min-width:0}
 .sheet .acts{flex-wrap:wrap}.sheet .acts .btn{flex:1 1 auto;white-space:nowrap}
+
+/* Mindmap Optik: Bahnstärke, Inseln, Symbole */
+.edge{stroke-width:var(--sw,2.8px)}.edge.hl{stroke-width:calc(var(--sw,2.8px) + 1px)}.edge.drop{stroke-width:7px}
+.eglow{stroke-width:var(--sw,7px)}.comet{stroke-width:var(--sw,3px)}
+.ni{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.92;pointer-events:none}
+.bl{animation:mblob2 14s ease-in-out infinite}@keyframes mblob2{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
 </style>
 </head>
 <body>
@@ -1322,12 +1328,20 @@ function mcam(){const M=MM;if(!M.svg)return;const g=M.svg.querySelector('#mcam')
 const mhx=c=>{c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16))};
 const mixc=(a,b,t)=>{const A=mhx(a),B=mhx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const mcurve=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return Math.abs(dx)>=Math.abs(dy)*.7?`M${a[0]},${a[1]}C${a[0]+dx*.55},${a[1]} ${b[0]-dx*.55},${b[1]} ${b[0]},${b[1]}`:`M${a[0]},${a[1]}C${a[0]},${a[1]+dy*.55} ${b[0]},${b[1]-dy*.55} ${b[0]},${b[1]}`};
+
+function mhull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}const up=[];for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
+function mblob(h){const n=h.length;if(n<3)return '';let d=`M${((h[0][0]+h[n-1][0])/2).toFixed(1)},${((h[0][1]+h[n-1][1])/2).toFixed(1)}`;for(let i=0;i<n;i++){const p=h[i],q=h[(i+1)%n];d+=`Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${((p[0]+q[0])/2).toFixed(1)},${((p[1]+q[1])/2).toFixed(1)}`}return d+'Z'}
+const MI={globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/>',euro:'<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4.5 10h9M4.5 14h9"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/>',note:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18.5 14.4c1.6.9 2.5 2.6 2.5 5.6"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'};
+function micon(N,k,d){const t=(N[k].t||'').toLowerCase();if(d===0){const m=k.match(/^mn_a_(\w+)$/),a=m&&{it:'code',reinigung:'spray',musik:'mic'}[m[1]];return a?IC[a]:''}
+ const R=[[/website|web|seite|domain|design|logo|online/,'globe'],[/preis|rechnung|geld|kalk|buchhalt|steuer|einnahm|ausgab|angebot|kosten|finanz/,'euro'],[/idee|konzept|plan|ziel/,'bulb'],[/song|beat|mix|master|sound|rap|release|album|cover|studio|musik/,'note'],[/kunde|team|kontakt|gespräch|gespraech|anfrage|mitarbeit/,'people'],[/termin|datum|ablauf|kalender/,'cal'],[/recht|gewerbe|anmeld|vertrag|unterlage|dokument|notiz/,'doc']];
+ for(const [re,ic] of R)if(re.test(t))return ic==='cal'?IC.cal:MI[ic];return ''}
 function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  const N=mnodes(),P=mlayout(N),ids=Object.keys(N).filter(k=>P[k]);M.N=N;M.P=P;
  if(M.sel&&M.sel!=='root'&&!N[M.sel])M.sel=null;
  const sel=M.sel;let hi=null;
  if(sel&&sel!=='root'){hi=new Set(['root']);let c=sel,g=0;while(c&&c!=='root'&&N[c]&&g++<80){hi.add(c);c=N[c].par||'root'}mdesc(N,sel).forEach(k=>hi.add(k))}
  const now=Date.now(),BG='#0B1421',cols=new Set(['#8FF5D8']);ids.forEach(k=>cols.add(mcolor(N,k)));
+ let rec=0,lastU=0,lastK=null;ids.forEach(k=>{const u=N[k]._u||0;if(u>1e12){if(now-u<864e5)rec++;if(u>lastU){lastU=u;lastK=k}}});const bi=Math.min(1,rec/8),bc=lastK?mcolor(N,lastK):'#8FF5D8';cols.add(bc);
  let defs='<linearGradient id="nsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
  cols.forEach(c=>{const q=c.slice(1);
   defs+=`<linearGradient id="n0${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,'#ffffff',.12)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${mixc(c,'#000000',.5)}"/></linearGradient>`+
@@ -1340,22 +1354,27 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  let e='',n='',cm=0;
  for(const k of ids){const par=N[k].par&&P[N[k].par]?N[k].par:'root',col=mcolor(N,k),pc=par==='root'?'#8FF5D8':mcolor(N,par),on=!hi||(hi.has(k)&&hi.has(par)),dd=mcurve(P[par],P[k]),a=P[par],b=P[k];
   defs+=`<linearGradient id="eg_${k}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${mixc(pc,'#ffffff',.1)}"/><stop offset="1" stop-color="${col}"/></linearGradient>`;
-  const ds=4.5+(cm%4)*1.1,bg=-((cm*1.37)%ds).toFixed(2);cm++;
-  e+=`<path class="ep eglow${hi&&!on?' dim':''}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})"/><path class="edge ep${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})"/>`+
-   (hi&&!on?'':`<path class="ep comet" data-k="${k}" d="${dd}" pathLength="100" stroke="#fff"><animate attributeName="stroke-dashoffset" dur="${ds*2}s" begin="${bg}s" repeatCount="indefinite" values="4;-104;-104" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1"/></path>`)}
+  const ds=4.5+(cm%4)*1.1,bg=-((cm*1.37)%ds).toFixed(2);cm++;const dep=mdepth(N,k),sw=[4.6,3.4,2.5,1.9][Math.min(dep,3)];
+  e+=`<path class="ep eglow${hi&&!on?' dim':''}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})" style="--sw:${(sw*2.6).toFixed(1)}px"/><path class="edge ep${hi&&on?' hl':''}${M.flash[k]>now?' flash':''}${hi&&!on?' dim':''}" data-e="${k}" data-k="${k}" d="${dd}" stroke="url(#eg_${k})" style="--sw:${sw}px"/>`+
+   (hi&&!on?'':`<path class="ep comet" data-k="${k}" d="${dd}" pathLength="100" stroke="${mixc(col,'#ffffff',.8)}" style="--sw:${(sw*.8+1).toFixed(1)}px"><animate attributeName="stroke-dashoffset" dur="${ds*2}s" begin="${bg}s" repeatCount="indefinite" values="4;-104;-104" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1"/></path>`)}
  const HEM='<path d="M-2,-31C-13,-39-33,-33-38,-17C-48,-12-49,6-40,12C-42,26-28,37-16,33C-10,38-4,35-2,31Z"/>',FOLD='<path d="M-9,-21C-19,-21-23,-12-15,-8M-31,-7C-23,-5-21,3-29,8M-11,6C-19,8-17,18-9,18M-26,-24C-22,-27-17,-27-14,-24"/>';
  const NEU=[[-17,-18],[-27,0],[-14,12],[-30,-20],[-9,-6],[-22,22]].map((q,i)=>[q,[-q[0],q[1]]]).flat().map((q,i)=>`<circle class="neu" cx="${q[0]}" cy="${q[1]}" r="1.7"><animate attributeName="opacity" dur="${(2.6+(i%5)*.6).toFixed(1)}s" begin="-${(i*.47).toFixed(2)}s" repeatCount="indefinite" values=".15;1;.15" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/></circle>`).join('');
- const RIP=[0,2.4].map(b=>`<circle class="rip" r="50" fill="none" stroke="#8FF5D8" stroke-width="1.6"><animate attributeName="r" dur="4.8s" begin="${b}s" repeatCount="indefinite" values="52;104" calcMode="spline" keySplines=".2 .6 .3 1" keyTimes="0;1"/><animate attributeName="opacity" dur="4.8s" begin="${b}s" repeatCount="indefinite" values=".4;0" keyTimes="0;1"/></circle>`).join('');
- n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><circle r="100" class="rh" fill="url(#gl8FF5D8)"/>${RIP}<circle r="70" fill="transparent"/><g transform="scale(1.55)"><g class="rbrain"><g class="rfill">${HEM}<g transform="scale(-1,1)">${HEM}</g></g><g class="rglowl">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g><g class="rline">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g>${NEU}</g></g></g>`;
- let blobs='';const tops=ids.filter(k=>N[k].par==='root'||!N[k].par||!P[N[k].par]);
- tops.forEach((t,ti)=>{const q=mcolor(N,t).slice(1);blobs+=`<g class="bl" style="animation-delay:-${ti*3.1}s">`+[t,...mdesc(N,t).filter(x=>P[x]&&x!==t)].map(k=>`<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${k===t?190:120}" fill="url(#bl${q})"/>`).join('')+'</g>'});
+ const rd=(4.8-2.2*bi).toFixed(1),RIP=(bi>.5?[0,rd/3,rd*2/3]:[0,rd/2]).map(b=>`<circle class="rip" r="50" fill="none" stroke="${bc}" stroke-width="1.6"><animate attributeName="r" dur="${rd}s" begin="${b}s" repeatCount="indefinite" values="52;104" calcMode="spline" keySplines=".2 .6 .3 1" keyTimes="0;1"/><animate attributeName="opacity" dur="${rd}s" begin="${b}s" repeatCount="indefinite" values=".4;0" keyTimes="0;1"/></circle>`).join('');
+ n+=`<g class="mn root${sel==='root'?' sel':''}" data-id="root" transform="translate(0,0)"><g opacity="${(.55+.45*bi).toFixed(2)}"><circle r="100" class="rh" fill="url(#gl${bc.slice(1)})"/></g>${RIP}<circle r="70" fill="transparent"/><g transform="scale(1.55)"><g class="rbrain"><g class="rfill">${HEM}<g transform="scale(-1,1)">${HEM}</g></g><g class="rglowl" style="stroke:${bc};opacity:${(.16+.4*bi).toFixed(2)}">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g><g class="rline">${HEM}${FOLD}<g transform="scale(-1,1)">${HEM}${FOLD}</g></g>${NEU}</g></g></g>`;
+ let blobs='',bg='';const tops=ids.filter(k=>N[k].par==='root'||!N[k].par||!P[N[k].par]);
+ tops.forEach((t,ti)=>{const c=mcolor(N,t),q=c.slice(1),mem=[t,...mdesc(N,t).filter(x=>P[x]&&x!==t)].filter(k=>P[k]);let pts=[],cx=0,cy=0;
+  mem.forEach(k=>{const r=k===t?150:100,[x,y]=P[k];cx+=x;cy+=y;for(let a=0;a<12;a++){const th=a/12*Math.PI*2,wob=1+.08*Math.sin(th*3+ti*1.7+k.length);pts.push([x+Math.cos(th)*r*wob,y+Math.sin(th)*r*.78*wob])}});
+  cx/=mem.length;cy/=mem.length;const hl=mhull(pts),d1=mblob(hl),d2=mblob(hl.map(p=>[cx+(p[0]-cx)*.93,cy+(p[1]-cy)*.93]));
+  blobs+=`<g class="bl" style="animation-delay:-${ti*3.1}s"><path d="${d1}" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-opacity=".34" stroke-width="1.5"/><path d="${d2}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 7"/></g>`;
+  bg+=mem.map(k=>`<circle cx="${P[k][0]}" cy="${P[k][1]}" r="${k===t?190:120}" fill="url(#bl${q})"/>`).join('')});
+ blobs=`<g opacity=".4">${bg}</g>`+blobs;
  const syn='';
- ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),q=col.slice(1),t=N[k].t||'',w=mw(mtxt(t),d),h=d===0?52:d===1?38:32,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k,dm=Math.min(d,2),R=h/2;
+ ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),q=col.slice(1),t=N[k].t||'',ico=micon(N,k,d),w=mw(mtxt(t),d)+(ico?(d===0?24:d===1?20:18):0),h=d===0?52:d===1?38:32,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k,dm=Math.min(d,2),R=h/2;
   defs+=`<clipPath id="cp_${k}"><rect x="${-w/2}" y="${-R}" width="${w}" height="${h}" rx="${R}"/></clipPath>`;
   let wv='';if(dm<2){const mk=(P0,amp,y0,fill,op,dur,dir)=>{let pth=`M${-w/2-P0},${y0}`;const cnt=Math.ceil((w+2*P0)/(P0/2))+2;pth+=`Q${-w/2-P0+P0/4},${y0-amp} ${-w/2-P0+P0/2},${y0}`;for(let j=1;j<cnt;j++)pth+=`T${-w/2-P0+P0/2*(j+1)},${y0}`;pth+=`L${w/2+P0*2},${R+4}L${-w/2-P0},${R+4}Z`;
     return `<path d="${pth}" fill="${fill}" fill-opacity="${op}"><animateTransform attributeName="transform" type="translate" from="0 0" to="${dir*P0} 0" dur="${dur}s" repeatCount="indefinite"/></path>`};
    wv=`<g class="waves">`+mk(w*.9,dm?2.2:3.4,R*.15,mixc(col,'#ffffff',.18),.3,8+(i%4),1)+mk(w*.62,dm?1.6:2.6,R*.32,mixc(col,'#ffffff',.3),.2,6+(i%3),-1)+`</g>`}
-  n+=`<g class="mn d${dm}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${dm===0?`<ellipse class="ng" opacity=".55" rx="${w*.78}" ry="${h*1.5}" fill="url(#gl${q})"/>`:''}${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" style="fill:url(#n${dm}${q});stroke:url(#s${q})"/><g clip-path="url(#cp_${k})">${wv}<rect x="${-w/2}" y="${-R}" width="${w}" height="${h*.55}" fill="url(#nsh)" opacity="${dm===0?.5:dm===1?.3:.2}"/></g><text y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
+  n+=`<g class="mn d${dm}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${dm===0?`<ellipse class="ng" opacity=".55" rx="${w*.78}" ry="${h*1.5}" fill="url(#gl${q})"/>`:''}${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" style="fill:url(#n${dm}${q});stroke:url(#s${q})"/><g clip-path="url(#cp_${k})">${wv}<rect x="${-w/2}" y="${-R}" width="${w}" height="${h*.55}" fill="url(#nsh)" opacity="${dm===0?.5:dm===1?.3:.2}"/></g>${ico?`<svg class="ni" x="${-w/2+(d===0?16:12)}" y="${-(d===0?9:d===1?7.5:6.5)}" width="${d===0?18:d===1?15:13}" height="${d===0?18:d===1?15:13}" viewBox="0 0 24 24">${ico}</svg>`:''}<text x="${ico?(d===0?12:d===1?10:9):0}" y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
  M.svg.querySelector('#mcam').innerHTML=`<defs>${defs}</defs><g class="blobs">${blobs}</g><g class="edges">${e}</g><g class="nodes">${n}</g>`;
  mcam();mbar(N);
  if(M.fit&&ids.length){M.fit=false;mfit(false)}}
