@@ -409,7 +409,7 @@ h2{margin:16px 0 8px;font-size:12px}
 .bob{animation:mbob 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mn.drag .bob{animation:none}
 .mn.fresh .bob{animation:mpop .55s cubic-bezier(.2,1.5,.4,1)}
-.mind.ss .edge{opacity:.75}
+.mind.ss .edge{opacity:.75}.mn.tf .nb{stroke:#fff!important;stroke-width:3.2;animation:mtf 1.6s ease-in-out infinite}@keyframes mtf{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @keyframes mbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes mflow{to{stroke-dashoffset:-32}}
 @keyframes mpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35,1.9);opacity:0}}
@@ -477,6 +477,15 @@ h2{margin:16px 0 8px;font-size:12px}
  .tabbar{position:absolute;left:0;right:0;bottom:0}
  body.adhs main{padding-bottom:calc(70px + var(--safe-b))}
 }
+
+/* Design-Check: groessere Trefferflaechen, Hinweis */
+.ckb{position:relative}.ckb::after{content:'';position:absolute;inset:-9px -10px -9px -3px}
+.tapper{position:relative}.tapper::after{content:'';position:absolute;inset:-5px -3px}
+.gear{position:relative}.gear::after{content:'';position:absolute;inset:-3px}
+.ckb.sm::after{inset:-8px}
+.mhint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;padding:10px 16px;border-radius:99px;background:rgba(11,20,33,.82);border:1px solid var(--line2);color:var(--ink);font-size:13px;text-align:center;z-index:3;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:mhin .5s ease .6s both;transition:opacity .5s}
+.mhint.off{opacity:0}.mind.ss .mhint{display:none}
+@keyframes mhin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 /* Hintergrund */
 .mind .mz,.mind .mbar,.mind .mx{z-index:3}
 .mind{background:#050A13!important;background-image:none!important}
@@ -996,7 +1005,7 @@ addEventListener('hashchange',()=>{const r=route();if(r!==lastRoute){lastRoute=r
 $('fab').innerHTML=ic('plus');function plusAction(){if(route()==='adhs')mindForm(null,MM.sel||'root');else openTask(null,defaultsFromRoute())}$('fab').addEventListener('click',plusAction);
 
 /* ---------- actions ---------- */
-function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);h.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${act?`<button id="toastBtn">${esc(act)}</button>`:''}</div>`;if(act)$('toastBtn').onclick=()=>{fn();h.innerHTML=''};toast.t=setTimeout(()=>h.innerHTML='',4200)}
+function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);h.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${act?`<button id="toastBtn">${esc(act)}</button>`:''}</div>`;if(act)$('toastBtn').onclick=()=>{fn();h.innerHTML=''};toast.t=setTimeout(()=>h.innerHTML='',act?6500:3200);const tt=h.querySelector('.toast');if(tt)tt.addEventListener('pointerdown',()=>{clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',6500)})}
 function toggle(id){const t=S.tasks[id];if(!t)return;
  const done=t.status!=='done';
  const go=()=>{const t=S.tasks[id];if(!t)return;const was={...t};const now=Date.now();
@@ -1320,7 +1329,7 @@ function mpoint(e){const r=MM.svg.getBoundingClientRect(),M=MM;return[(e.clientX
 function mzoom(cx,cy,f){const M=MM,r=M.svg.getBoundingClientRect(),k=Math.max(.25,Math.min(2.6,M.cam.k*f)),rf=k/M.cam.k,ox=cx-r.left-r.width/2,oy=cy-r.top-r.height/2;
  M.cam.x=ox-(ox-M.cam.x)*rf;M.cam.y=oy-(oy-M.cam.y)*rf;M.cam.k=k;M.tgt=null;mcam()}
 const mseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2;t=Math.max(.08,Math.min(.92,t));return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy))};
-function mactive(){const M=MM;M.last=Date.now();if(M.ss){M.ss=false;M.tgt=null;M.el&&M.el.classList.remove('ss')}}
+function mactive(){const M=MM;M.last=Date.now();if(M.ss){M.ss=false;M.tgt=null;M.tr=null;M.steps=null;if(M.el){M.el.classList.remove('ss');M.svg&&M.svg.querySelectorAll('.mn.tf').forEach(x=>x.classList.remove('tf'))}}}
 function mdown(e){const M=MM;mactive();M.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{M.svg.setPointerCapture(e.pointerId)}catch(_){}
  if(M.ptrs.size===2){const [a,b]=[...M.ptrs.values()];M.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};M.drag=null;M.pan=null;return}
  const g=e.target.closest&&e.target.closest('.mn');M.tgt=null;
@@ -1376,7 +1385,8 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
  if(!M.el){M.el=document.createElement('div');M.el.className='mind';
-  M.el.innerHTML=`<div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>`;
+  M.el.innerHTML=`<div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${matchMedia('(pointer:coarse)').matches?'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'}</div>`}`;
+  {const hn=M.el.querySelector('#mhint');if(hn){const hide=()=>{try{localStorage.setItem('2do-mm-hint','1')}catch(e){}hn.classList.add('off');setTimeout(()=>hn.remove(),600)};setTimeout(hide,9000);M.el.addEventListener('pointerdown',hide,{once:true})}}
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
@@ -1394,15 +1404,25 @@ function mfsMove(){const M=MM;if(!document.body.classList.contains('mfs')||!M.el
 ['mousemove','pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,mfsMove,{passive:true}));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('mfs'))mfs(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mfs')&&!document.querySelector('#scrim'))mfs(false)});
+function mtour(){const M=MM,N=M.N,P=M.P,f=mfitCam(),st=[];
+ const kids=id=>Object.keys(N).filter(k=>(N[k].par||'root')===id&&P[k]).sort((a,b)=>(N[a]._u||0)-(N[b]._u||0));
+ const tops=kids('root');if(!tops.length)return [{fit:1,h:4000}];
+ const t=tops[(M.ai||0)%tops.length];M.ai=(M.ai||0)+1;
+ st.push({id:'root',k:Math.min(1.4,f.k*1.6),h:2600});
+ st.push({id:t,k:Math.min(1.5,f.k*1.6),h:3000});
+ kids(t).slice(0,5).forEach(c=>{st.push({id:c,k:Math.min(1.7,f.k*1.9),h:2600});kids(c).slice(0,3).forEach(g=>st.push({id:g,k:Math.min(1.9,f.k*2.1),h:2200}))});
+ st.push({id:t,k:Math.min(1.4,f.k*1.5),h:1600});st.push({fit:1,h:3000});return st}
+function mtourStep(){const M=MM;if(!M.steps||!M.steps.length)M.steps=mtour();const s=M.steps.shift(),f=mfitCam();let to;
+ if(s.fit)to={...f};else{const p=M.P[s.id]||[0,0];to={x:-p[0]*s.k,y:-p[1]*s.k,k:s.k}}
+ M.svg.querySelectorAll('.mn.tf').forEach(x=>x.classList.remove('tf'));if(s.id)mnodeEls(s.id).forEach(x=>x.classList.add('tf'));
+ M.tr={from:{...M.cam},to,t0:Date.now(),dur:3200,hold:s.h}}
 function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){M.loop=0;document.body.classList.remove('mfs');return}
- const now=Date.now();
- if(!M.ss&&now-M.last>30000&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.tt=0;M.ssi=0}
- if(M.ss){if(now-M.tt>26000||!M.tt){M.tt=now;const N=M.N,tops=Object.keys(N).filter(k=>!N[k].par||N[k].par==='root'),f=mfitCam();
-   if(M.ssi%2===0&&tops.length){const k=tops[Math.floor(Math.random()*tops.length)],p=M.P[k]||[0,0],kk=f.k*1.06;M.tgt={x:f.x*1.06-p[0]*kk*.2,y:f.y*1.06-p[1]*kk*.2,k:kk,ss:1}}
-   else M.tgt={...f,ss:1};
-   M.ssi=(M.ssi||0)+1}}
- if(M.tgt){const c=M.cam,t=M.tgt,f=M.ss?.006:.14;c.x+=(t.x-c.x)*f;c.y+=(t.y-c.y)*f;c.k+=(t.k-c.k)*f;if(Math.abs(t.x-c.x)<.4&&Math.abs(t.y-c.y)<.4&&Math.abs(t.k-c.k)<.002&&!M.ss)M.tgt=null;mcam()}
- else if(M.ss){M.cam.x+=Math.sin(now/5200)*.12;M.cam.y+=Math.cos(now/6100)*.1;mcam()}
+ const now=Date.now(),fs=document.body.classList.contains('mfs');
+ if(!M.ss&&now-M.last>(fs?10000:30000)&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.steps=null;M.tr=null;M.tgt=null}
+ if(M.ss){
+  if(!M.tr||now>M.tr.t0+M.tr.dur+M.tr.hold)mtourStep();
+  const r=M.tr;if(r){const u=Math.min(1,(now-r.t0)/r.dur),e=.5-.5*Math.cos(Math.PI*u),c=M.cam;c.x=r.from.x+(r.to.x-r.from.x)*e;c.y=r.from.y+(r.to.y-r.from.y)*e;c.k=r.from.k+(r.to.k-r.from.k)*e;mcam()}}
+ if(M.tgt&&!M.ss){const c=M.cam,t=M.tgt,f=.14;c.x+=(t.x-c.x)*f;c.y+=(t.y-c.y)*f;c.k+=(t.k-c.k)*f;if(Math.abs(t.x-c.x)<.4&&Math.abs(t.y-c.y)<.4&&Math.abs(t.k-c.k)<.002)M.tgt=null;mcam()}
  requestAnimationFrame(mloop)}
 const vMind=()=>topbar()+banners()+`<div class="mindhost" id="mindHost"></div>`;
 
