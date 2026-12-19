@@ -565,6 +565,28 @@ body.adhs main{padding-bottom:calc(70px + var(--safe-b))}
 .eglow{stroke-width:var(--sw,7px)}.comet{stroke-width:var(--sw,3px)}
 .ni{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.92;pointer-events:none}
 .bl{animation:mblob2 14s ease-in-out infinite}@keyframes mblob2{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+
+/* Kugel-Ansicht (Graphify-Look) */
+.mdust{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.mdust i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#bfeaff;opacity:.0;box-shadow:0 0 6px 1px rgba(143,245,216,.5);animation:mdust 18s ease-in-out infinite}
+@keyframes mdust{0%{transform:translate(0,0);opacity:0}20%{opacity:.7}50%{transform:translate(26px,-38px);opacity:.25}80%{opacity:.65}100%{transform:translate(-18px,-70px);opacity:0}}
+.mind.orb .bob{animation-name:mfloat}
+@keyframes mfloat{0%,100%{transform:translate(0,0)}30%{transform:translate(3.5px,-5px)}65%{transform:translate(-3px,-2px)}}
+.mind.orb .nb{stroke-width:1.2;stroke-opacity:.75}
+.mind.orb .mn:hover .nb{filter:none}
+.oh{transform-box:fill-box;transform-origin:center;animation:moh 5.5s ease-in-out infinite;opacity:.8;pointer-events:none}
+@keyframes moh{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.08);opacity:.95}}
+.or{transform-box:fill-box;transform-origin:center;animation:mspin 26s linear infinite}.or2{transform-box:fill-box;transform-origin:center;animation:mspin 40s linear infinite reverse}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mn .ot{fill:#EAF3FB;font:600 12.5px Inter,system-ui,sans-serif;paint-order:stroke;stroke:rgba(4,9,18,.92);stroke-width:4.5px;stroke-linejoin:round;letter-spacing:.1px}
+.mn .ot.big{font:800 16px Inter,system-ui,sans-serif;stroke-width:5px}.mn .ot.sm{font:500 11.5px Inter,system-ui,sans-serif;fill:#cfdbe8}
+.mind.orb .edge{stroke-width:calc(var(--sw,2.8px)*.5);opacity:.85}.mind.orb .edge.hl{stroke-width:calc(var(--sw,2.8px)*.75)}
+.mind.orb .eglow{stroke-width:calc(var(--sw,7px)*.45);opacity:.22}
+.mind.orb .comet{stroke-width:calc(var(--sw,3px)*.9)}
+.web{display:none;pointer-events:none}.mind.orb .web{display:block}
+.wb{fill:none;stroke-width:.9;stroke-opacity:.2;stroke-dasharray:2 6;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.mdust i,.oh,.or,.or2,.mind.orb .bob{animation:none}}
+@media (max-width:700px){.mn .ot{font-size:17px;stroke-width:5px}.mn .ot.big{font-size:21px}.mn .ot.sm{font-size:15.5px}}
 </style>
 </head>
 <body>
@@ -1348,6 +1370,7 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
   `<linearGradient id="n1${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,'#000000',.28)}"/><stop offset="1" stop-color="${mixc(c,'#000000',.62)}"/></linearGradient>`+
   `<linearGradient id="n2${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixc(c,'#000000',.5)}"/><stop offset="1" stop-color="${mixc(c,'#000000',.72)}"/></linearGradient>`+
   `<linearGradient id="s${q}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mixc(c,'#ffffff',.75)}"/><stop offset="1" stop-color="${mixc(c,'#ffffff',.2)}"/></linearGradient>`+
+  `<radialGradient id="o${q}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${mixc(c,'#ffffff',.85)}"/><stop offset=".3" stop-color="${mixc(c,'#ffffff',.3)}"/><stop offset=".68" stop-color="${c}"/><stop offset="1" stop-color="${mixc(c,'#000000',.55)}"/></radialGradient>`+
   `<radialGradient id="gl${q}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`+
   `<radialGradient id="bl${q}"><stop offset="0" stop-color="${c}" stop-opacity=".34"/><stop offset=".6" stop-color="${c}" stop-opacity=".12"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`});
  defs+='<linearGradient id="bgr" gradientUnits="userSpaceOnUse" x1="-40" y1="-40" x2="40" y2="40"><stop offset="0" stop-color="#8FF5D8"/><stop offset=".55" stop-color="#6FB8FF"/><stop offset="1" stop-color="#C98BFF"/></linearGradient>';
@@ -1370,12 +1393,25 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  blobs=`<g opacity=".4">${bg}</g>`+blobs;
  const syn='';
  ids.forEach((k,i)=>{const d=mdepth(N,k),col=mcolor(N,k),q=col.slice(1),t=N[k].t||'',ico=micon(N,k,d),w=mw(mtxt(t),d)+(ico?(d===0?24:d===1?20:18):0),h=d===0?52:d===1?38:32,[x,y]=P[k],on=!hi||hi.has(k),isSel=sel===k,dm=Math.min(d,2),R=h/2;
+  if(M.orb){const kc=mkids(N,k).length,r=d===0?27:d===1?15+Math.min(kc,6)*.7:d===2?10.5:8.5,lw=mw(mtxt(t),d),ly=r+(d===0?19:15),ph=(i*.73)%4;
+   n+=`<g class="mn d${dm}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${6+(i%5)*1.1}s;animation-delay:-${(i*1.3)%6}s">`+
+   `<circle class="oh" r="${(r*3.6).toFixed(1)}" fill="url(#gl${q})" style="animation-delay:-${ph.toFixed(2)}s"/>`+
+   (d===0?`<circle class="or" r="${r+9}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="3 7"/><circle class="or2" r="${r+16}" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="1" stroke-dasharray="1 9"/>`:'')+
+   (isSel?`<circle class="pulse" r="${r+5}"/>`:'')+
+   `<circle class="nb" r="${r}" style="fill:url(#o${q});stroke:${mixc(col,'#ffffff',.55)}"/>`+
+   `<ellipse cx="${(-r*.3).toFixed(1)}" cy="${(-r*.4).toFixed(1)}" rx="${(r*.34).toFixed(1)}" ry="${(r*.2).toFixed(1)}" fill="#fff" opacity=".6" transform="rotate(-25 ${(-r*.3).toFixed(1)} ${(-r*.4).toFixed(1)})"/>`+
+   (ico&&d<2?`<svg class="ni" x="${-r*.52}" y="${-r*.52}" width="${r*1.04}" height="${r*1.04}" viewBox="0 0 24 24" style="stroke:#fff;opacity:.95">${ico}</svg>`:'')+
+   `<rect x="${-lw/2}" y="${r+2}" width="${lw}" height="${d===0?26:20}" fill="transparent"/><circle r="${Math.max(r+12,26)}" fill="transparent"/>`+
+   `<text y="${ly}" text-anchor="middle" class="nt ot${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${(r*.72).toFixed(1)}" cy="${(-r*.72).toFixed(1)}" r="3.4"/>`:''}</g></g>`;return}
   defs+=`<clipPath id="cp_${k}"><rect x="${-w/2}" y="${-R}" width="${w}" height="${h}" rx="${R}"/></clipPath>`;
   let wv='';if(dm<2){const mk=(P0,amp,y0,fill,op,dur,dir)=>{let pth=`M${-w/2-P0},${y0}`;const cnt=Math.ceil((w+2*P0)/(P0/2))+2;pth+=`Q${-w/2-P0+P0/4},${y0-amp} ${-w/2-P0+P0/2},${y0}`;for(let j=1;j<cnt;j++)pth+=`T${-w/2-P0+P0/2*(j+1)},${y0}`;pth+=`L${w/2+P0*2},${R+4}L${-w/2-P0},${R+4}Z`;
     return `<path d="${pth}" fill="${fill}" fill-opacity="${op}"><animateTransform attributeName="transform" type="translate" from="0 0" to="${dir*P0} 0" dur="${dur}s" repeatCount="indefinite"/></path>`};
    wv=`<g class="waves">`+mk(w*.9,dm?2.2:3.4,R*.15,mixc(col,'#ffffff',.18),.3,8+(i%4),1)+mk(w*.62,dm?1.6:2.6,R*.32,mixc(col,'#ffffff',.3),.2,6+(i%3),-1)+`</g>`}
   n+=`<g class="mn d${dm}${isSel?' sel':''}${on?'':' dim'}${M.fresh===k?' fresh':''}" data-id="${k}" transform="translate(${x},${y})" style="--c:${col}"><g class="bob" style="animation-duration:${5+(i%5)*.9}s;animation-delay:-${(i*1.3)%6}s">${dm===0?`<ellipse class="ng" opacity=".55" rx="${w*.78}" ry="${h*1.5}" fill="url(#gl${q})"/>`:''}${isSel?`<rect class="pulse" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/>`:''}<rect class="nb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" style="fill:url(#n${dm}${q});stroke:url(#s${q})"/><g clip-path="url(#cp_${k})">${wv}<rect x="${-w/2}" y="${-R}" width="${w}" height="${h*.55}" fill="url(#nsh)" opacity="${dm===0?.5:dm===1?.3:.2}"/></g>${ico?`<svg class="ni" x="${-w/2+(d===0?16:12)}" y="${-(d===0?9:d===1?7.5:6.5)}" width="${d===0?18:d===1?15:13}" height="${d===0?18:d===1?15:13}" viewBox="0 0 24 24">${ico}</svg>`:''}<text x="${ico?(d===0?12:d===1?10:9):0}" y="${d===0?6.5:d===1?5:4.5}" text-anchor="middle" class="nt${d===0?' big':d>1?' sm':''}">${esc(mtxt(t))}</text>${N[k].note?`<circle class="nd" cx="${w/2-6}" cy="${-h/2+6}" r="4"/>`:''}</g></g>`});
- M.svg.querySelector('#mcam').innerHTML=`<defs>${defs}</defs><g class="blobs">${blobs}</g><g class="edges">${e}</g><g class="nodes">${n}</g>`;
+ let web='';if(M.orb){const used=new Set();ids.forEach(a=>{let b=null,bd=1e9;ids.forEach(o=>{if(o===a)return;const pa=N[a].par||'root',po=N[o].par||'root';if(pa===o||po===a||pa===po)return;const dd=Math.hypot(P[a][0]-P[o][0],P[a][1]-P[o][1]);if(dd<bd){bd=dd;b=o}});
+   if(b&&bd<300){const key=a<b?a+b:b+a;if(used.has(key))return;used.add(key);const A=P[a],B=P[b],mx=(A[0]+B[0])/2-(B[1]-A[1])*.18,my=(A[1]+B[1])/2+(B[0]-A[0])*.18;web+=`<path class="wb" d="M${A[0]},${A[1]}Q${mx.toFixed(0)},${my.toFixed(0)} ${B[0]},${B[1]}" stroke="${mixc(mcolor(N,a),mcolor(N,b),.5)}"/>`}})}
+ M.el.classList.toggle('orb',!!M.orb);
+ M.svg.querySelector('#mcam').innerHTML=`<defs>${defs}</defs><g class="blobs">${blobs}</g><g class="web">${web}</g><g class="edges">${e}</g><g class="nodes">${n}</g>`;
  mcam();mbar(N);
  if(M.fit&&ids.length){M.fit=false;mfit(false)}}
 function mbar(N){const M=MM,b=M.el.querySelector('#mbar');if(!b)return;const id=M.sel;
@@ -1444,14 +1480,14 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    if(m==='one'){const docs=undo([id,...kids]);const par=n.par||'root';kids.forEach(k=>put('meta',k,{...S.meta[k],par}));del('meta',id);if(MM.sel===id)MM.sel=null;finish(docs,'Eintrag gelöscht')}
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
- if(!M.el){M.el=document.createElement('div');M.el.className='mind';
-  M.el.innerHTML=`<div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${matchMedia('(pointer:coarse)').matches?'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'}</div>`}`;
+ if(!M.el){M.el=document.createElement('div');M.el.className='mind';M.orb=(()=>{try{return localStorage.getItem('2do-mm-style')!=='pill'}catch(_){return true}})();
+  M.el.innerHTML=`<div class="mdust" aria-hidden="true">${Array.from({length:34},(_,i)=>`<i style="left:${(i*37.7+i*i*3.1)%100}%;top:${(i*53.3+i*i*1.7)%100}%;--s:${(1+(i%4)*.7).toFixed(1)}px;animation-duration:${14+(i%7)*3}s;animation-delay:-${(i*2.3)%17}s"></i>`).join('')}</div><div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="style" aria-label="Darstellung wechseln: Kugeln oder Pillen"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.4"/><circle cx="16.5" cy="15.5" r="4.4"/><path d="M10.6 11.2l2.2 2.4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${matchMedia('(pointer:coarse)').matches?'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'}</div>`}`;
   {const hn=M.el.querySelector('#mhint');if(hn){const hide=()=>{try{localStorage.setItem('2do-mm-hint','1')}catch(e){}hn.classList.add('off');setTimeout(()=>hn.remove(),600)};setTimeout(hide,9000);M.el.addEventListener('pointerdown',hide,{once:true})}}
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
   M.el.addEventListener('click',e=>{const z=e.target.closest('[data-mz]'),b=e.target.closest('[data-mb]');mactive();
-   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='ss')M.last=Date.now()-31000;else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
+   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='style'){M.orb=!M.orb;try{localStorage.setItem('2do-mm-style',M.orb?'orb':'pill')}catch(_){}mdraw();mfit(false);toast(M.orb?'Kugel-Ansicht':'Pillen-Ansicht')}else if(v==='ss')M.last=Date.now()-31000;else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
