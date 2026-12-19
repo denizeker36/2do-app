@@ -238,7 +238,7 @@ export function createMind3D(host,api){
     if(ptrs.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};down=null}});
   canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);const r=canvas.getBoundingClientRect();
-    if(!p){const h=hitTest(e.clientX-r.left,e.clientY-r.top);if(h!==st.hover){st.hover=h;canvas.style.cursor=h?'pointer':'grab'}return}
+    if(!p){const h=hitTest(e.clientX-r.left,e.clientY-r.top);if(h!==st.hover){st.hover=h;api.hover&&api.hover(h);canvas.style.cursor=h?'pointer':'grab'}return}
     api.active();const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
       if(pinch0>0&&d>0)zoomAt(mid.x-r.left,mid.y-r.top,d/pinch0);pinch0=d;
