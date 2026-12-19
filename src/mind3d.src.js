@@ -22,12 +22,12 @@ function brainTex(){const c=document.createElement('canvas');c.width=c.height=51
     g.shadowBlur=0;g.restore()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 
-const PLANET_V=`varying vec3 vN;varying vec3 vWP;varying vec3 vV;varying vec3 vO;
-void main(){vO=normal;vN=normalize(mat3(modelMatrix)*normal);vec4 wp=modelMatrix*vec4(position,1.);vWP=wp.xyz;vV=normalize(cameraPosition-wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`;
-const PLANET_F=`uniform vec3 uC;uniform vec3 uC2;uniform float uT;uniform float uDim;uniform float uSel;
+const PLANET_V=`uniform float uT;uniform float uWob;varying vec3 vN;varying vec3 vWP;varying vec3 vV;varying vec3 vO;
+void main(){vO=normal;vN=normalize(mat3(modelMatrix)*normal);vec3 ps=position*(1.+uWob*(sin(position.x*3.+uT*1.2)+sin(position.y*4.+uT*.9)+sin(position.z*3.5+uT*1.5))*.07);vec4 wp=modelMatrix*vec4(ps,1.);vWP=wp.xyz;vV=normalize(cameraPosition-wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`;
+const PLANET_F=`uniform vec3 uC;uniform vec3 uC2;uniform float uT;uniform float uDim;uniform float uSel;uniform float uFlat;uniform vec2 uK;
 varying vec3 vN;varying vec3 vWP;varying vec3 vV;varying vec3 vO;
-void main(){vec3 n=normalize(vN);vec3 L=normalize(-vWP);float lam=max(dot(n,L),0.);
- float band=.5+.5*sin(vO.y*5.+sin(vO.x*3.+uT*.3)*1.4+uT*.2);
+void main(){vec3 n=normalize(vN);if(uFlat>.5)n=normalize(cross(dFdx(vWP),dFdy(vWP)));vec3 L=normalize(-vWP);float lam=max(dot(n,L),0.);
+ float band=.5+.5*sin(vO.y*uK.x+sin(vO.x*uK.y+uT*.3)*1.4+uT*.2);
  vec3 base=mix(uC,uC2,band*.65);
  float fres=pow(1.-max(dot(n,normalize(vV)),0.),2.3);
  vec3 col=base*(.42+1.0*lam)+uC2*fres*1.15+vec3(1.)*pow(max(dot(reflect(-L,n),normalize(vV)),0.),22.)*.35;
@@ -108,16 +108,13 @@ export function createMind3D(host,api){
       const u=new THREE.Vector3().crossVectors(n,Math.abs(n.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0)).normalize(),v=new THREE.Vector3().crossVectors(n,u).normalize();
       const speed=(d===0?.05+R()*.025:d===1?.15+R()*.08:.26+R()*.1)*(R()<.2?-1:1);
       const phase=(j/m)*6.283+R()*.7;
-      const color=new THREE.Color(api.color(N,k)),c2=color.clone().lerp(new THREE.Color(1,1,1),.5);
+      const vr=d===0?j%4:hash(k)%4,color=new THREE.Color(api.color(N,k)),c2=color.clone().lerp(new THREE.Color(1,1,1),.35+R()*.3);{const hsl={};color.getHSL(hsl);c2.offsetHSL((R()-.5)*.16,.05,.06)}
       const o={id:k,par:p,d,radius,orbitR,u,v,n,speed,phase,color,c2,pos:new THREE.Vector3(),kc,dim:1,dimG:1,sx:0,sy:0,pxR:10,vis:true,selA:0,text:api.text(N[k].t||''),note:!!N[k].note,kids:kidsOf[k]||[]};
       o.parent=par||null;
-      const mat=new THREE.ShaderMaterial({vertexShader:PLANET_V,fragmentShader:PLANET_F,uniforms:{uC:{value:color},uC2:{value:c2},uT:shared.uT,uDim:{value:1},uSel:{value:0}}});
-      o.mesh=new THREE.Mesh(new THREE.SphereGeometry(1,coarse?26:44,coarse?18:30),mat);o.mesh.scale.setScalar(radius);o.mesh.userData.id=k;
+      const mat=new THREE.ShaderMaterial({vertexShader:PLANET_V,fragmentShader:PLANET_F,uniforms:{uC:{value:color},uC2:{value:c2},uT:shared.uT,uDim:{value:1},uSel:{value:0},uWob:{value:vr===2?1:0},uFlat:{value:vr===1||vr===3?1:0},uK:{value:new THREE.Vector2(3+R()*6,2+R()*4)}}});
+      const geo=vr===1?new THREE.IcosahedronGeometry(1,1):vr===3?new THREE.DodecahedronGeometry(1,0):new THREE.SphereGeometry(1,coarse?26:44,coarse?18:30);o.vr=vr;o.spin=(R()-.5)*.5;o.mesh=new THREE.Mesh(geo,mat);o.mesh.scale.setScalar(radius);o.mesh.userData.id=k;
       o.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));o.glowS=radius*(d===0?7:6);
       scene.add(o.mesh,o.glow);dynObjs.push(o.mesh,o.glow);
-      if(d===0){const rg=new THREE.Mesh(new THREE.RingGeometry(1.55,2.05,72),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.3,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
-        rg.rotation.set(1.15+R()*.5,0,R()*3);o.mesh.add(rg);
-        const rg2=new THREE.Mesh(new THREE.RingGeometry(2.3,2.38,72),new THREE.MeshBasicMaterial({color:c2,transparent:true,opacity:.35,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));rg2.rotation.copy(rg.rotation);o.mesh.add(rg2)}
       // Orbitbahn
       const pts=[];for(let i=0;i<=96;i++){const a=i/96*6.283;pts.push(new THREE.Vector3(Math.cos(a)*orbitR,0,Math.sin(a)*orbitR))}
       const ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity:d===0?.2:.12,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -141,7 +138,7 @@ export function createMind3D(host,api){
   function updateOrbits(t){
     for(const o of nodes){const a=o.phase+o.speed*t,pp=o.parent?o.parent.pos:null;
       o.pos.set(0,0,0).addScaledVector(o.u,Math.cos(a)*o.orbitR).addScaledVector(o.v,Math.sin(a)*o.orbitR);if(pp)o.pos.add(pp);
-      o.mesh.position.copy(o.pos);o.glow.position.copy(o.pos);
+      o.mesh.position.copy(o.pos);o.glow.position.copy(o.pos);if(o.vr===1||o.vr===3){o.mesh.rotation.y=o.spin*t;o.mesh.rotation.x=o.spin*t*.6}
       if(pp){o.ring.matrix.copy(o.ring.userData.basis).setPosition(pp)}else{o.ring.matrix.copy(o.ring.userData.basis)}
       o.ring.matrixWorldNeedsUpdate=true;o.ring.updateMatrixWorld(true)}
   }
