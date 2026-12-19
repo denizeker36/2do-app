@@ -44,6 +44,43 @@ const STAR_V=`attribute vec3 aCol;attribute float aSize;attribute float aPh;unif
 void main(){vC=aCol;vA=.55+.45*sin(uT*(.6+aPh)+aPh*40.);gl_PointSize=aSize*uPR;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const STAR_F=`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);gl_FragColor=vec4(vC,a*vA);}`;
 
+// --- 3D Value Noise
+const hh=(x,y,z)=>{let h=(x*374761393+y*668265263+z*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+const sm=t=>t*t*(3-2*t);
+function noise(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=sm(x-xi),yf=sm(y-yi),zf=sm(z-zi);const l=(a,b,t)=>a+(b-a)*t;
+ return l(l(l(hh(xi,yi,zi),hh(xi+1,yi,zi),xf),l(hh(xi,yi+1,zi),hh(xi+1,yi+1,zi),xf),yf),l(l(hh(xi,yi,zi+1),hh(xi+1,yi,zi+1),xf),l(hh(xi,yi+1,zi+1),hh(xi+1,yi+1,zi+1),xf),yf),zf)}
+const fold=(x,y,z)=>{const a=Math.abs(2*noise(x*.085+5,y*.085,z*.085)-1),b=Math.abs(2*noise(x*.17,y*.17+9,z*.17)-1);return Math.min(1,a*.8+b*.35)}; // 0 = Furche
+// --- Gehirnform (vorne = +z, oben = +y)
+function cerebrum(side,dx,dy,dz){
+ const fz=Math.max(0,dz),bz=Math.max(0,-dz);
+ const wz=1-.2*fz*fz-.08*bz*bz, hy=(dy>0?1:.55)*(1-.14*fz-.1*bz*bz);
+ let x=23+dx*22*wz, y=5+dy*46*hy, z=dz*58;
+ if(dy<0)y-=3;
+ // Schläfenlappen
+ const g=Math.exp(-((dz+.05)*(dz+.05)/.09+(dy+.55)*(dy+.55)/.07));y-=10*g;x+=4*g*(dx>0?1:0);
+ // Stirnpol runder, Hinterhauptpol spitzer
+ z+=fz>.8?3*(fz-.8):0;
+ x=Math.max(3.5,x);
+ return [side*x,y,z]}
+function withFolds(side,dx,dy,dz,amp=1){const p=cerebrum(side,dx,dy,dz),f=fold(p[0],p[1],p[2]);const n=p.slice();
+ // radial nach aussen/innen entlang Richtung vom Zentrum
+ const c=[side*22,4,0],v=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],l=Math.hypot(...v)||1,k=(.035+.095*f)*amp*(1)*l/l;
+ return {p:[p[0]+v[0]/l*(f*4.2-1.6)*amp,p[1]+v[1]/l*(f*4.2-1.6)*amp,p[2]+v[2]/l*(f*4.2-1.6)*amp],f}}
+function cereb(R){const u=R()*2-1,a=R()*6.283,r=Math.sqrt(1-u*u),dx=Math.cos(a)*r,dy=u,dz=Math.sin(a)*r;const y=-31+dy*14.5,s=.5+.5*Math.sin(y*2.1+Math.sin(dx*4)*.8);return {p:[dx*24,y,-43+dz*17],f:.15+.85*s}}
+function stem(R){const t=R(),a=R()*6.283,rad=8-3*t;return {p:[Math.cos(a)*rad+2*t,-22-t*34,-12-t*10+Math.sin(a)*rad*.9],f:1}}
+const brainCol=(z,part)=>{if(part==='c')return new THREE.Color(1,.55,.85);if(part==='s')return new THREE.Color(.55,.8,1);const t=Math.max(0,Math.min(1,(z+60)/120)),A=new THREE.Color(.4,.98,.85),B=new THREE.Color(.4,.7,1),C=new THREE.Color(.82,.5,1),c=new THREE.Color();return t<.5?c.copy(C).lerp(B,t*2):c.copy(B).lerp(A,(t-.5)*2)};
+
+const BR_V=`attribute vec3 aCol;attribute float aSize;attribute float aPh;uniform float uT;uniform float uScale;uniform float uPR;varying vec3 vC;varying float vA;varying float vB;
+void main(){vC=aCol;float tw=.5+.5*sin(uT*(1.2+aPh*2.)+aPh*30.);
+ float d=length(position*vec3(1.,1.15,.8));float ring=exp(-pow((d-fract(uT*.16)*80.)/5.,2.));
+ float wave=exp(-pow((position.z-sin(uT*.7)*55.)/8.,2.));
+ float wave2=exp(-pow((position.y-(fract(uT*.11+.35)*100.-50.))/5.,2.))*.8;
+ float spark=step(fract(uT*.33+aPh*7.),.035)*(1.-smoothstep(0.,.035,fract(uT*.33+aPh*7.)));
+ vB=ring*1.5+wave*1.1+wave2+spark*2.4;vA=.34+.4*tw;
+ vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=max(1.6,aSize*(1.+.5*tw+vB*.9)*uScale*uPR/max(1.,-mv.z));gl_Position=projectionMatrix*mv;}`;
+const BR_F=`varying vec3 vC;varying float vA;varying float vB;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);float core=smoothstep(.2,0.,d);
+ vec3 c=vC*(.75+core*1.1)+vec3(.8,1.,1.)*vB*.9*core;gl_FragColor=vec4(c,a*a*(vA+vB*.8));}`;
+
 export function createMind3D(host,api){
   const coarse=matchMedia('(pointer:coarse)').matches;
   const renderer=new THREE.WebGLRenderer({antialias:!coarse,alpha:true,powerPreference:'high-performance'});
@@ -72,16 +109,22 @@ export function createMind3D(host,api){
 
   // ---------- Gehirn (Zentrum) ----------
   const brain=new THREE.Group();scene.add(brain);
-  const bTex=brainTex();
-  const bSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:bTex,transparent:true,depthWrite:false}));bSpr.scale.setScalar(135);brain.add(bSpr);
-  const bGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0x6fe8ff,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending}));bGlow.scale.setScalar(300);brain.add(bGlow);
-  const bGlow2=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0xb48cff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));bGlow2.scale.setScalar(520);brain.add(bGlow2);
+  const bSpr={scale:{setScalar(){}}};
+  const bGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0x6fe8ff,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));bGlow.scale.setScalar(420);brain.add(bGlow);
+  const bGlow2=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0xb48cff,transparent:true,opacity:.25,depthWrite:false,blending:THREE.AdditiveBlending}));bGlow2.scale.setScalar(700);brain.add(bGlow2);
+  const bCore=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0xffffff,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));bCore.scale.setScalar(26);brain.add(bCore);
   const shock=[0,1].map(i=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:0x8ff5d8,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));brain.add(s);return s});
-  let cloud;{const n=coarse?140:280,pos=new Float32Array(n*3),col=new Float32Array(n*3),siz=new Float32Array(n),R=rng(5);
-   for(let i=0;i<n;i++){const u=R()*2-1,a=R()*6.283,r=Math.sqrt(1-u*u),d=.72+R()*.45;pos[i*3]=Math.cos(a)*r*d*78;pos[i*3+1]=u*d*52;pos[i*3+2]=Math.sin(a)*r*d*58;
-    const k=R();col.set(k<.4?[.55,.95,.85]:k<.75?[.45,.72,1]:[.8,.55,1],i*3);siz[i]=1.1+R()*1.6}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aCol',new THREE.BufferAttribute(col,3));g.setAttribute('aSize',new THREE.BufferAttribute(siz,1));
-   cloud=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:PT_V,fragmentShader:PT_F,uniforms:shared,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));cloud.frustumCulled=false;brain.add(cloud)}
+  const bnet=new THREE.Group();brain.add(bnet);bnet.scale.setScalar(1.7);
+  {const R=rng(5),n=coarse?5200:11000,P=[];let guard=0;
+   const rd=()=>{const u=R()*2-1,a=R()*6.283,r=Math.sqrt(1-u*u);return[Math.cos(a)*r,u,Math.sin(a)*r]};
+   while(P.length<n&&guard++<n*8){const side=R()<.5?-1:1,d=rd(),w=withFolds(side,d[0],d[1],d[2],1.6);if(w.f<.16&&R()<.85)continue;P.push({p:w.p,f:w.f,part:'h'})}
+   for(let i=0;i<n*.17;i++){const c=cereb(R);if(c.f<.35&&R()<.7)continue;P.push({p:c.p,f:c.f,part:'c'})}
+   for(let i=0;i<n*.08;i++)P.push({p:stem(R).p,f:1,part:'s'});
+   const N=P.length,pos=new Float32Array(N*3),col=new Float32Array(N*3),siz=new Float32Array(N),ph=new Float32Array(N);
+   P.forEach((q,i)=>{pos.set(q.p,i*3);const c=brainCol(q.p[2],q.part);col.set([c.r,c.g,c.b],i*3);siz[i]=.62*(.5+R()*R()*2+(q.f>.6?.4:0));ph[i]=R()});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aCol',new THREE.BufferAttribute(col,3));g.setAttribute('aSize',new THREE.BufferAttribute(siz,1));g.setAttribute('aPh',new THREE.BufferAttribute(ph,1));
+   const pts=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:BR_V,fragmentShader:BR_F,uniforms:shared,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;bnet.add(pts)}
+  const cloud=null;
 
   // ---------- Daten ----------
   let nodes=[],byId={},edgeMesh=null,pulse=null,rings=[],sig='',dynObjs=[];
@@ -212,7 +255,7 @@ export function createMind3D(host,api){
       const pulseS=1+.07*Math.sin(T*1.6+o.phase*3);o.glow.scale.setScalar(o.glowS*pulseS*(1+o.selA*.35));o.glow.material.opacity=(.5+o.selA*.35)*o.dim;
       o.ring.material.opacity=(o.d===0?.2:.12)*(on?1:.3)*(1+o.selA)}
     // Gehirn
-    {const s=1+.025*Math.sin(T*1.8);bSpr.scale.setScalar(135*s);bGlow.material.opacity=(.62+.18*Math.sin(T*1.8))*(rel&&selId!=='root'?.7:1);brain.rotation.y=T*.05;
+    {const s=1+.04*Math.sin(T*1.8),hb=Math.pow(Math.max(0,Math.sin(T*2.6)),6);bnet.scale.setScalar(1.7*s);bCore.scale.setScalar(24+hb*20);bCore.material.opacity=.65+.3*hb;bGlow.material.opacity=(.4+.2*Math.sin(T*1.8)+hb*.25)*(rel&&selId!=='root'?.7:1);brain.rotation.y=-1.1+Math.sin(T*.22)*.85;brain.rotation.x=.08;
       shock.forEach((sp,i)=>{const ph=((T*.22+i*.5)%1);sp.scale.setScalar(110+ph*380);sp.material.opacity=(1-ph)*(1-ph)*.34})}
     // Kanten
     {const P=edgeMesh.geometry.attributes.position.array,Cc=edgeMesh.geometry.attributes.aCol.array,PP=pulse.geometry.attributes.position.array,PC=pulse.geometry.attributes.aCol.array;
