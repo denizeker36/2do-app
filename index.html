@@ -632,6 +632,19 @@ body>.app main>h1:first-of-type,#main>h1{position:relative;display:inline-block;
 .day.today{box-shadow:0 0 18px -2px rgba(39,220,231,.55)}
 .day .dots i.on{box-shadow:0 0 8px rgba(39,220,231,.9)}
 .card.plain h3,.card.plain .eyebrow{letter-spacing:.04em}
+
+/* 3D-Weltall */
+.mind.d3{background:radial-gradient(ellipse at 50% 42%,#0c1d36 0%,#060d1a 55%,#03060d 100%)}
+.mind.d3 #msvg,.mind.d3 .mdust,.mind.d3 .mbg{display:none}
+#m3c{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none;outline:none}
+.l3host{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.mind:not(.d3) #m3c,.mind:not(.d3) .l3host{display:none}
+.l3{position:absolute;left:0;top:0;white-space:nowrap;font:600 12.5px Inter,system-ui,sans-serif;color:#dfeaf6;text-shadow:0 0 6px rgba(3,8,16,.95),0 0 2px rgba(3,8,16,1);will-change:transform,opacity;opacity:0;transition:color .2s}
+.l3.d0{font:800 16px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 0 12px var(--c),0 0 3px rgba(3,8,16,1),0 0 6px rgba(3,8,16,.9)}
+.l3.d2{font:500 11px Inter,system-ui,sans-serif;color:#b9c8da}
+.l3.on{color:#fff;text-shadow:0 0 14px var(--c),0 0 3px rgba(3,8,16,1)}
+.l3 i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#FFD66B;margin-left:5px;vertical-align:middle;box-shadow:0 0 6px #FFD66B}
+@media (max-width:700px){.l3{font-size:13px}.l3.d0{font-size:17px}.l3.d2{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -855,8 +868,9 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
+const BUILD_ID='20261219d';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const BUILD='20261219c';if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
+{const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
  const td=today();
  const row={endpoint:PUSH.sub.endpoint,owner:SESS.uid,sub:PUSH.sub,daily_on:PUSH.daily_on,daily_t:PUSH.daily_t,dl_on:PUSH.dl_on,dl_t:PUSH.dl_t,
@@ -1404,7 +1418,7 @@ function micon(N,k,d){const t=(N[k].t||'').toLowerCase();if(d===0){const m=k.mat
  const R=[[/website|web|seite|domain|design|logo|online/,'globe'],[/preis|rechnung|geld|kalk|buchhalt|steuer|einnahm|ausgab|angebot|kosten|finanz/,'euro'],[/idee|konzept|plan|ziel/,'bulb'],[/song|beat|mix|master|sound|rap|release|album|cover|studio|musik/,'note'],[/kunde|team|kontakt|gespräch|gespraech|anfrage|mitarbeit/,'people'],[/termin|datum|ablauf|kalender/,'cal'],[/recht|gewerbe|anmeld|vertrag|unterlage|dokument|notiz/,'doc']];
  for(const [re,ic] of R)if(re.test(t))return ic==='cal'?IC.cal:MI[ic];return ''}
 function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
- const N=mnodes(),P=mlayout(N),ids=Object.keys(N).filter(k=>P[k]);M.N=N;M.P=P;
+ const N=mnodes(),P=mlayout(N),ids=Object.keys(N).filter(k=>P[k]);M.N=N;M.P=P;M.el.classList.toggle('d3',M.mode==='d3');if(M.mode==='d3'){m3Enter(N);return}if(M.c3)M.c3.stop();
  if(M.sel&&M.sel!=='root'&&!N[M.sel])M.sel=null;
  const sel=M.sel;let hi=null;
  if(sel&&sel!=='root'){hi=new Set(['root']);let c=sel,g=0;while(c&&c!=='root'&&N[c]&&g++<80){hi.add(c);c=N[c].par||'root'}mdesc(N,sel).forEach(k=>hi.add(k))}
@@ -1460,6 +1474,13 @@ function mdraw(){const M=MM;if(!M.el||M.drag)return;mseed();
  M.svg.querySelector('#mcam').innerHTML=`<defs>${defs}</defs><g class="blobs">${blobs}</g><g class="web">${web}</g><g class="edges">${e}</g><g class="nodes">${n}</g>`;
  mcam();mbar(N);
  if(M.fit&&ids.length){M.fit=false;mfit(false)}}
+function m3Enter(N){const M=MM;
+ if(M.c3){M.c3.sync(N);M.c3.start();mbar(N);return}
+ if(M.c3p)return;
+ M.c3p=import('./mind3d.js?v='+BUILD_ID).then(mod=>{
+  M.c3=mod.createMind3D(M.el,{active:()=>mactive(),getSel:()=>M.sel,color:mcolor,depth:mdepth,text:mtxt,
+   select:id=>{M.sel=id||null;mbar(M.N||mnodes())}});
+  M.el.classList.add('d3ready');if(M.mode==='d3')mdraw()}).catch(e=>{console.warn('3D nicht verfügbar',e);M.c3p=null;M.mode='orb';M.orb=true;toast('3D nicht verfügbar, Kugel-Ansicht');mdraw()})}
 function mbar(N){const M=MM,b=M.el.querySelector('#mbar');if(!b)return;const id=M.sel;
  if(!id){b.className='mbar';b.innerHTML='';return}
  b.className='mbar on';
@@ -1526,14 +1547,14 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    if(m==='one'){const docs=undo([id,...kids]);const par=n.par||'root';kids.forEach(k=>put('meta',k,{...S.meta[k],par}));del('meta',id);if(MM.sel===id)MM.sel=null;finish(docs,'Eintrag gelöscht')}
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
- if(!M.el){M.el=document.createElement('div');M.el.className='mind';M.orb=(()=>{try{return localStorage.getItem('2do-mm-style')!=='pill'}catch(_){return true}})();
-  M.el.innerHTML=`<div class="mdust" aria-hidden="true">${Array.from({length:34},(_,i)=>`<i style="left:${(i*37.7+i*i*3.1)%100}%;top:${(i*53.3+i*i*1.7)%100}%;--s:${(1+(i%4)*.7).toFixed(1)}px;animation-duration:${14+(i%7)*3}s;animation-delay:-${(i*2.3)%17}s"></i>`).join('')}</div><div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="style" aria-label="Darstellung wechseln: Kugeln oder Pillen"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.4"/><circle cx="16.5" cy="15.5" r="4.4"/><path d="M10.6 11.2l2.2 2.4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${matchMedia('(pointer:coarse)').matches?'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'}</div>`}`;
+ if(!M.el){M.el=document.createElement('div');M.el.className='mind';M.mode=(()=>{let v='';try{v=localStorage.getItem('2do-mm-style')||''}catch(_){}if(v==='orb'||v==='pill')return v;try{const c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))return 'd3'}catch(_){}return 'orb'})();M.orb=M.mode==='orb';
+  M.el.innerHTML=`<div class="mdust" aria-hidden="true">${Array.from({length:34},(_,i)=>`<i style="left:${(i*37.7+i*i*3.1)%100}%;top:${(i*53.3+i*i*1.7)%100}%;--s:${(1+(i%4)*.7).toFixed(1)}px;animation-duration:${14+(i%7)*3}s;animation-delay:-${(i*2.3)%17}s"></i>`).join('')}</div><div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap ADHS"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="style" aria-label="Darstellung wechseln: Kugeln oder Pillen"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.4"/><circle cx="16.5" cy="15.5" r="4.4"/><path d="M10.6 11.2l2.2 2.4"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${(matchMedia('(pointer:coarse)').matches?(M.mode==='d3'?'Ziehen: drehen · Zwei Finger: zoomen · Planet antippen':'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen'):(M.mode==='d3'?'Ziehen: drehen · Mausrad: zoomen · Planet anklicken':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'))}</div>`}`;
   {const hn=M.el.querySelector('#mhint');if(hn){const hide=()=>{try{localStorage.setItem('2do-mm-hint','1')}catch(e){}hn.classList.add('off');setTimeout(()=>hn.remove(),600)};setTimeout(hide,9000);M.el.addEventListener('pointerdown',hide,{once:true})}}
   M.svg=M.el.querySelector('#msvg');
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
   M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
   M.el.addEventListener('click',e=>{const z=e.target.closest('[data-mz]'),b=e.target.closest('[data-mb]');mactive();
-   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='style'){M.orb=!M.orb;try{localStorage.setItem('2do-mm-style',M.orb?'orb':'pill')}catch(_){}mdraw();mfit(false);toast(M.orb?'Kugel-Ansicht':'Pillen-Ansicht')}else if(v==='ss')M.last=Date.now()-31000;else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
+   if(z){const v=z.dataset.mz,r=M.svg.getBoundingClientRect();if(M.mode==='d3'&&M.c3&&(v==='in'||v==='out'||v==='fit')){if(v==='fit')M.c3.fit();else M.c3.zoom(v==='in'?1.3:.77)}else if(v==='fit')mfit(true);else if(v==='fs')mfs(true);else if(v==='style'){M.mode=M.mode==='d3'?'orb':M.mode==='orb'?'pill':'d3';M.orb=M.mode==='orb';try{localStorage.setItem('2do-mm-style',M.mode)}catch(_){}mdraw();if(M.mode!=='d3')mfit(false);toast(M.mode==='d3'?'3D-Weltall':M.mode==='orb'?'Kugel-Ansicht':'Pillen-Ansicht')}else if(v==='ss')M.last=Date.now()-31000;else if(v==='xfs')mfs(false);else mzoom(r.left+r.width/2,r.top+r.height/2,v==='in'?1.25:.8)}
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
@@ -1558,10 +1579,10 @@ function mtourStep(){const M=MM;if(!M.steps||!M.steps.length)M.steps=mtour();con
  if(s.fit)to={...f};else{const p=M.P[s.id]||[0,0];to={x:-p[0]*s.k,y:-p[1]*s.k,k:s.k}}
  M.svg.querySelectorAll('.mn.tf').forEach(x=>x.classList.remove('tf'));if(s.id)mnodeEls(s.id).forEach(x=>x.classList.add('tf'));
  M.tr={from:{...M.cam},to,t0:Date.now(),dur:3200,hold:s.h}}
-function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){M.loop=0;document.body.classList.remove('mfs');return}
+function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){if(M.c3)M.c3.stop();M.loop=0;document.body.classList.remove('mfs');return}
  const now=Date.now(),fs=document.body.classList.contains('mfs');
  if(!M.ss&&now-M.last>(fs?10000:30000)&&!M.drag&&!document.querySelector('#scrim')){M.ss=true;M.el.classList.add('ss');M.steps=null;M.tr=null;M.tgt=null}
- if(M.ss){
+ if(M.mode==='d3'){if(M.c3)M.c3.tour(!!M.ss)}else if(M.ss){
   if(!M.tr||now>M.tr.t0+M.tr.dur+M.tr.hold)mtourStep();
   const r=M.tr;if(r){const u=Math.min(1,(now-r.t0)/r.dur),e=.5-.5*Math.cos(Math.PI*u),c=M.cam;c.x=r.from.x+(r.to.x-r.from.x)*e;c.y=r.from.y+(r.to.y-r.from.y)*e;c.k=r.from.k+(r.to.k-r.from.k)*e;mcam()}}
  if(M.tgt&&!M.ss){const c=M.cam,t=M.tgt,f=.14;c.x+=(t.x-c.x)*f;c.y+=(t.y-c.y)*f;c.k+=(t.k-c.k)*f;if(Math.abs(t.x-c.x)<.4&&Math.abs(t.y-c.y)<.4&&Math.abs(t.k-c.k)<.002)M.tgt=null;mcam()}
