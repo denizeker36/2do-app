@@ -587,6 +587,51 @@ body.adhs main{padding-bottom:calc(70px + var(--safe-b))}
 .wb{fill:none;stroke-width:.9;stroke-opacity:.2;stroke-dasharray:2 6;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){.mdust i,.oh,.or,.or2,.mind.orb .bob{animation:none}}
 @media (max-width:700px){.mn .ot{font-size:17px;stroke-width:5px}.mn .ot.big{font-size:21px}.mn .ot.sm{font-size:15.5px}}
+
+/* Gesamt-Update 19.12. */
+.hero{position:relative;padding:18px 16px 16px;border-radius:24px;background:linear-gradient(135deg,rgba(39,220,231,.12),rgba(180,140,255,.09) 55%,rgba(255,181,46,.07));border:1px solid rgba(160,200,255,.18);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 44px rgba(0,0,0,.34);margin:6px 0 14px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px)}
+.hero::before{width:240px;height:240px;right:-70px;top:-100px;background:radial-gradient(circle,rgba(52,242,122,.30),transparent 66%);animation:haur 10s ease-in-out infinite}
+.hero::after{width:200px;height:200px;left:-70px;bottom:-110px;background:radial-gradient(circle,rgba(180,140,255,.28),transparent 66%);animation:haur 13s ease-in-out infinite reverse}
+@keyframes haur{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18px,14px) scale(1.15)}}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{display:flex;align-items:center;gap:8px}
+.hero .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#34F27A;box-shadow:0 0 10px 2px rgba(52,242,122,.7);animation:mpulse2 2.4s ease-in-out infinite}
+@keyframes mpulse2{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{text-shadow:0 2px 18px rgba(39,220,231,.25)}
+.hero .ring{max-width:30%;filter:drop-shadow(0 0 14px rgba(52,242,122,.35))}
+h2{display:flex;align-items:center;gap:12px}
+h2:not(.sr)::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(160,200,255,.28),transparent)}
+.focus>.fc:first-child{position:relative;padding:20px 18px;border-width:1.5px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 30%,transparent),0 0 34px -4px color-mix(in srgb,var(--ac) 55%,transparent),0 16px 36px rgba(0,0,0,.35)}
+.focus>.fc:first-child .t{font-size:22px}
+.focus>.fc:first-child::before{content:"Jetzt dran";position:absolute;top:-10px;left:18px;z-index:2;font:700 11.5px Inter,system-ui,sans-serif;padding:3px 11px;border-radius:99px;background:var(--ac);color:#04101c;box-shadow:0 0 14px color-mix(in srgb,var(--ac) 70%,transparent)}
+.focus>.fc:first-child::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 50%,transparent 65%);background-size:250% 100%;animation:fcs 5.5s ease-in-out infinite}
+@keyframes fcs{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.focus>.fc:not(:first-child){margin-left:6px;margin-right:6px}
+.fc .ibox{box-shadow:0 0 18px -2px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+.card{transition:transform .2s,box-shadow .25s,border-color .25s}
+.card:active{transform:scale(.985)}
+@media (hover:hover){.card:hover{box-shadow:0 0 30px -6px color-mix(in srgb,var(--ac,#A6B4C5) 60%,transparent),0 14px 34px rgba(0,0,0,.3)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+#main.anim .hero,#main.anim .focus>*,#main.anim .list>*,#main.anim .kpis>*,#main.anim .ov-areas>*,#main.anim .chips>*,#main.anim .card.plain{animation:rise .55s cubic-bezier(.2,.8,.25,1) both}
+#main.anim .focus>*:nth-child(2),#main.anim .list>*:nth-child(2),#main.anim .kpis>*:nth-child(2),#main.anim .ov-areas>*:nth-child(2){animation-delay:.07s}
+#main.anim .focus>*:nth-child(3),#main.anim .list>*:nth-child(3),#main.anim .kpis>*:nth-child(3),#main.anim .ov-areas>*:nth-child(3){animation-delay:.14s}
+#main.anim .focus>*:nth-child(4),#main.anim .list>*:nth-child(4),#main.anim .kpis>*:nth-child(4),#main.anim .ov-areas>*:nth-child(4){animation-delay:.21s}
+#main.anim .focus>*:nth-child(n+5),#main.anim .list>*:nth-child(n+5){animation-delay:.28s}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero::after,.hero .eyebrow::before,.focus>.fc:first-child::after{animation:none}#main.anim *{animation-duration:.01s!important}}
+
+/* Übersicht, Seitentitel, Mehr */
+h1{background:none}
+body>.app main>h1:first-of-type,#main>h1{position:relative;display:inline-block;padding-bottom:8px;letter-spacing:.02em}
+#main>h1::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(90deg,#27DCE7,#B48CFF 55%,transparent)}
+.areas .card{overflow:hidden}
+.areas .card::before{content:"";position:absolute;inset:-40% -30% auto auto;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 38%,transparent),transparent 68%);pointer-events:none;animation:haur 11s ease-in-out infinite}
+.areas .card>*{position:relative}
+.areas .card b,.areas .card .big{text-shadow:0 0 18px color-mix(in srgb,var(--ac) 55%,transparent)}
+.week{background:linear-gradient(135deg,rgba(39,220,231,.09),rgba(180,140,255,.07))}
+.day.today{box-shadow:0 0 18px -2px rgba(39,220,231,.55)}
+.day .dots i.on{box-shadow:0 0 8px rgba(39,220,231,.9)}
+.card.plain h3,.card.plain .eyebrow{letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -811,7 +856,7 @@ const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').re
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const BUILD='20261219b';if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
+{const BUILD='20261219c';if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
  const td=today();
  const row={endpoint:PUSH.sub.endpoint,owner:SESS.uid,sub:PUSH.sub,daily_on:PUSH.daily_on,daily_t:PUSH.daily_t,dl_on:PUSH.dl_on,dl_t:PUSH.dl_t,
