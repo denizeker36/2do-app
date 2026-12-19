@@ -196,9 +196,9 @@ export function createMind3D(host,api){
   C.dist=C.gdist=DEF()*1.5;C.gdist=DEF();
   function setFocus(id){
     st.focus=id;const o=id&&byId[id];
-    if(id==='root'){C.gdist=260;return}
+    if(id==='root'){C.gdist=520;return}
     if(!id||!o){C.free.set(0,0,0);C.gdist=DEF();return}
-    C.gdist=o.d===0?250:o.d===1?150:95;
+    C.gdist=o.d===0?560:o.d===1?380:260;
   }
   function related(id){const s=new Set();if(!id)return null;s.add(id);if(id==='root'){nodes.forEach(o=>s.add(o.id));return s}
     let o=byId[id];while(o){s.add(o.id);o=o.parent}
@@ -321,6 +321,7 @@ export function createMind3D(host,api){
     sync(N,PL){sync(N,PL)},
     start(){if(running)return;running=true;last=performance.now();resize();raf=requestAnimationFrame(frame)},
     stop(){running=false;cancelAnimationFrame(raf)},
+    go(id){api.select(id);setFocus(id)},
     zoom(f){zoomAt(W/2,H/2,f,true)},calm(on){st.calm=!!on},
     fit(){api.select(null);st.focus=null;C.free.set(0,0,0);C.gyaw=C.yaw%(Math.PI*2);C.gpitch=.55;C.gdist=DEF()},
     tour(on){if(on===st.tour)return;st.tour=on;if(on){st.tourT=0;st.tourI=0}else if(!api.getSel())setFocus(null)},
