@@ -200,9 +200,11 @@ export function createMind3D(host,api){
     if(!id||!o){C.free.set(0,0,0);C.gdist=DEF();return}
     C.gdist=o.d===0?560:o.d===1?380:260;
   }
-  function related(id){const s=new Set();if(!id)return null;s.add(id);if(id==='root'){nodes.forEach(o=>s.add(o.id));return s}
-    let o=byId[id];while(o){s.add(o.id);o=o.parent}
-    const walk=x=>{for(const k of x.kids){s.add(k);byId[k]&&walk(byId[k])}};byId[id]&&walk(byId[id]);return s}
+  let relD=null;
+  function related(id){const s=new Set();relD=new Map();if(!id)return null;
+    if(id==='root'){nodes.forEach(o=>{s.add(o.id);relD.set(o.id,o.d+1)});s.add('root');relD.set('root',0);return s}
+    s.add(id);relD.set(id,0);
+    const walk=(x,d)=>{for(const k of x.kids){s.add(k);relD.set(k,d);byId[k]&&walk(byId[k],d+1)}};byId[id]&&walk(byId[id],1);return s}
   let rel=null;
 
   function project(o){V.copy(o.pos).project(cam);o.sx=(V.x*.5+.5)*W;o.sy=(-V.y*.5+.5)*H;o.behind=V.z>1;V2.copy(o.pos).sub(cam.position);const dz=V2.dot(V3.set(0,0,-1).applyQuaternion(cam.quaternion));o.dz=dz;o.pxR=dz>1?o.radius*(H/2)/(FOV_T*dz):1}
@@ -245,7 +247,7 @@ export function createMind3D(host,api){
     if(panMode){panBy(dx,dy);return}
     C.gyaw-=dx*.0058;C.gpitch=Math.max(-1.3,Math.min(1.3,C.gpitch+dy*.0058));C.vyaw=-dx*.0058;C.vpitch=dy*.0058;canvas.style.cursor='grabbing'});
   const up=e=>{const had=ptrs.delete(e.pointerId);if(!had)return;canvas.style.cursor='grab';
-    if(down&&down.moved<8&&performance.now()-down.t<450&&ptrs.size===0&&!panMode){const r=canvas.getBoundingClientRect(),id=hitTest(e.clientX-r.left,e.clientY-r.top);api.select(id);setFocus(id)}
+    if(down&&down.moved<8&&performance.now()-down.t<450&&ptrs.size===0&&!panMode){const r=canvas.getBoundingClientRect(),id=hitTest(e.clientX-r.left,e.clientY-r.top);api.select(id,true);setFocus(id)}
     down=null;if(ptrs.size<2){pinch0=0;lastMid=null}};
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
   canvas.addEventListener('wheel',e=>{e.preventDefault();api.active();const r=canvas.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0012)))},{passive:false});
@@ -263,8 +265,8 @@ export function createMind3D(host,api){
     const target=st.calm?0:selId?(selId==='root'?.35:.3):1;st.tScale+=(target-st.tScale)*ease(2.5,dt);
     if(st.calm&&st.tScale<.03)st.tScale=0;T+=dt*st.tScale;shared.uT.value=T;
     // Tour
-    if(st.tour&&now>st.tourT){const list=['root'];const tops=nodes.filter(o=>o.d===0);tops.forEach(t=>{list.push(t.id);t.kids.slice(0,4).forEach(k=>{list.push(k);(byId[k]&&byId[k].kids||[]).slice(0,2).forEach(g=>list.push(g))})});list.push(null);
-      const id=list[st.tourI++%list.length];setFocus(id);st.tourT=now+(id===null?3500:4300);api.tourFocus&&api.tourFocus(id)}
+    if(st.tour&&now>st.tourT){const list=[null];const tops=nodes.filter(o=>o.d===0);const dfs=(id)=>{list.push(id);let c=0;for(const k of (byId[id]&&byId[id].kids)||[]){if(c++<5)dfs(k)}};tops.forEach(t=>{dfs(t.id);list.push(null)});
+      const id=list[st.tourI++%list.length];if(id===null){st.focus=null;C.free.set(0,0,0);C.gdist=DEF()*1.05}else setFocus(id);st.tourT=now+(id===null?4200:5200)}
     updateOrbits(T);
     // Kamera
     if(!ptrs.size){C.gyaw+=C.vyaw;C.gpitch=Math.max(-1.3,Math.min(1.3,C.gpitch+C.vpitch));C.vyaw*=Math.pow(.02,dt);C.vpitch*=Math.pow(.02,dt);if(!selId&&!st.tour&&!st.calm)C.gyaw+=dt*.025;if(st.tour)C.gyaw+=dt*.06}
@@ -273,7 +275,8 @@ export function createMind3D(host,api){
     C.tx+=(C.gt.x-C.tx)*ease(4,dt);C.ty+=(C.gt.y-C.ty)*ease(4,dt);C.tz+=(C.gt.z-C.tz)*ease(4,dt);
     cam.position.set(C.tx+C.dist*Math.cos(C.pitch)*Math.sin(C.yaw),C.ty+C.dist*Math.sin(C.pitch),C.tz+C.dist*Math.cos(C.pitch)*Math.cos(C.yaw));cam.lookAt(C.tx,C.ty,C.tz);cam.updateMatrixWorld();
     // Auswahl-Hervorhebung
-    if(selId!==sel.id){sel.id=selId;rel=related(selId)}
+    const hid=selId||st.hover||(st.tour&&st.focus&&st.focus!=='root'?st.focus:null);
+    if(hid!==sel.id){sel.id=hid;rel=related(hid);const fs=[17,14,12,10.5,9.5];for(const o of nodes){const r=rel?relD.get(o.id):undefined;o.el.style.fontSize=r!==undefined?fs[Math.min(r,4)]+'px':''}}
     for(const o of nodes){const on=!rel||rel.has(o.id),h=st.hover===o.id;o.dimG=on?1:.1;o.dim+=(o.dimG-o.dim)*ease(5,dt);o.selA+=(((selId===o.id)||h?1:0)-o.selA)*ease(8,dt);
       const u=o.mesh.material.uniforms;u.uDim.value=o.dim;u.uSel.value=o.selA;
       const pulseS=1+.07*Math.sin(T*1.6+o.phase*3);o.glow.scale.setScalar(o.glowS*pulseS*(1+o.selA*.35));o.glow.material.opacity=(.5+o.selA*.35)*o.dim;
@@ -301,8 +304,8 @@ export function createMind3D(host,api){
     V.set(0,0,0).project(cam);const bsx=(V.x*.5+.5)*W,bsy=(-V.y*.5+.5)*H,dB=cam.position.length();
     const cand=[];
     for(const o of nodes){project(o);
-      const near=o.dz<(o.d===0?3500:o.d===1?2200:520);const sh=selId&&rel?rel.has(o.id):true;
-      const show=!o.behind&&o.dz>4&&near&&(!selId||sh||o.d===0);
+      const near=o.dz<(o.d===0?3500:o.d===1?2200:520);const sh=hid&&rel?rel.has(o.id):true;
+      const show=!o.behind&&o.dz>4&&near&&(!hid||sh||o.d===0);
       if(!show){if(o.vis){o.el.style.opacity=0;o.vis=false}continue}
       cand.push(o)}
     cand.sort((a,b)=>((b.id===selId||b.id===st.hover)-(a.id===selId||a.id===st.hover))||a.d-b.d||a.dz-b.dz);
@@ -321,7 +324,7 @@ export function createMind3D(host,api){
     sync(N,PL){sync(N,PL)},
     start(){if(running)return;running=true;last=performance.now();resize();raf=requestAnimationFrame(frame)},
     stop(){running=false;cancelAnimationFrame(raf)},
-    go(id){api.select(id);setFocus(id)},
+    has(id){return id==='root'||!!byId[id]},go(id){if(!(id==='root'||byId[id]))return false;api.select(id);setFocus(id);return true},
     zoom(f){zoomAt(W/2,H/2,f,true)},calm(on){st.calm=!!on},
     fit(){api.select(null);st.focus=null;C.free.set(0,0,0);C.gyaw=C.yaw%(Math.PI*2);C.gpitch=.55;C.gdist=DEF()},
     tour(on){if(on===st.tour)return;st.tour=on;if(on){st.tourT=0;st.tourI=0}else if(!api.getSel())setFocus(null)},
