@@ -250,6 +250,10 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 @media(min-width:900px){.toast{bottom:28px}}
 .toast.dock{left:0;right:0;max-width:none;margin:0;border-radius:24px 24px 0 0;border-bottom:0;padding:16px 16px 22px;z-index:19;background:linear-gradient(180deg,rgba(26,44,66,.97),rgba(12,22,36,.98));box-shadow:0 -12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);animation:tdock .32s cubic-bezier(.2,.9,.3,1.1)}
 .toast.dock::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:rgba(166,180,197,.25)}
+@keyframes tout{to{transform:translateY(40px);opacity:0}}
+@keyframes tdout{to{transform:translateY(100%)}}
+.toast.out{animation:tout .3s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+.toast.dock.out{animation:tdout .34s cubic-bezier(.4,0,1,1) forwards}
 @keyframes tdock{from{transform:translateY(100%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
@@ -1219,6 +1223,7 @@ function celebrate(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,k=90+Math.random()*130;h+=`<i class="fxp big" style="--x:50vw;--y:42vh;--dx:${Math.cos(a)*k}px;--dy:${Math.sin(a)*k}px;--c:${cols[i%5]};animation-delay:${Math.random()*120}ms"></i>`}
  h+='<i class="fxr big" style="left:50vw;top:42vh;--c:#27DCE7"></i>';d.innerHTML=h;document.body.appendChild(d);if(navigator.vibrate)navigator.vibrate([20,40,30]);setTimeout(()=>d.remove(),2300)}
 /* ---------- actions ---------- */
+function toastHide(){const h=$('toastHost'),t=h.querySelector('.toast');clearTimeout(toast.t);if(!t||t.classList.contains('out'))return;t.classList.add('out');const g=t;setTimeout(()=>{if(g.parentNode===h)h.innerHTML=''},360)}
 function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);const ms=act?6500:3200;
  const m=/^([^:]{2,24}):\s+(.+)$/s.exec(msg),lab=m?m[1]:'',txt=m?m[2]:msg;
  const icn=/^erledigt/i.test(msg)?'check':/^(wieder offen|rückgängig)/i.test(msg)?'undo':/gelöscht/i.test(msg)?'x':'';
@@ -1226,13 +1231,13 @@ function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);const ms
  const bi=act==='Abbrechen'?'x':'undo';
  h.innerHTML=`<div class="toast${icn==='check'?' ok':''}${dock?' dock':''}">${icn&&IC[icn]?`<span class="tic">${ic(icn)}</span>`:''}<div class="tx">${lab?`<small>${esc(lab)}</small>`:''}<b>${esc(txt)}</b></div>${act?`<button id="toastBtn" class="tbtn${bi==='x'?' cx':''}">${ic(bi)}<span>${esc(act)}</span></button>`:''}</div>`;
  const tt=h.querySelector('.toast');if(dock)tt.style.bottom=(innerHeight-tb.getBoundingClientRect().top)+'px';
- if(act)$('toastBtn').onclick=()=>{h.innerHTML='';
-  if(act!=='Rückgängig'){fn();return}
+ if(act)$('toastBtn').onclick=()=>{
+  if(act!=='Rückgängig'){fn();toastHide();return}
   const before={tasks:S.tasks,projects:S.projects,meta:S.meta};fn();
   toast(`Rückgängig gemacht: ${txt}`,'Abbrechen',()=>{['tasks','projects','meta'].forEach(c=>{const o=before[c],n=S[c];
    Object.keys(o).forEach(k=>{if(o[k]!==n[k])put(c,k,o[k])});Object.keys(n).forEach(k=>{if(!(k in o))del(c,k)})});toast('Abgebrochen. Alles wie vorher.')})};
- toast.t=setTimeout(()=>h.innerHTML='',ms);
- if(tt)tt.addEventListener('pointerdown',()=>{clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',6500)})}
+ toast.t=setTimeout(toastHide,ms);
+ if(tt)tt.addEventListener('pointerdown',()=>{clearTimeout(toast.t);toast.t=setTimeout(toastHide,6500)})}
 function toggle(id){const t=S.tasks[id];if(!t)return;
  const done=t.status!=='done';
  const go=()=>{const t=S.tasks[id];if(!t)return;const was={...t};const now=Date.now();
