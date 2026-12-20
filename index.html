@@ -1248,7 +1248,7 @@ function toggle(id){const t=S.tasks[id];if(!t)return;
   if(done&&t.rep){const ref=(t.due&&t.due>today())?t.due:today();const nd=nextOn(t.rep,ref,false);nid=uid('t');
    put('tasks',id,{...S.tasks[id],nxt:nid});
    put('tasks',nid,{...t,status:'open',done:null,defer:0,created:now,sort:now,due:nd,nxt:null,subs:(t.subs||[]).map(x=>({...x,done:false}))});fillPlan()}
-  if(!done)toast(`Wieder offen: ${t.title}`);
+  if(!done)toastHide();
   if(done)toast(`Erledigt: ${t.title}${nid?' · nächste: '+short(S.tasks[nid].due):''}`,'Rückgängig',()=>{put('tasks',id,was);if(nid)del('tasks',nid)})};
  if(done&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.querySelectorAll(`.ckb[data-id="${id}"]`).forEach(b=>{b.classList.add('on','boom');const r=b.closest('.rowc,.fc');if(r)r.classList.add('leave')});
