@@ -259,6 +259,22 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 .tfx path{fill:none;stroke-linecap:round}
 .tfx .tw{stroke:rgba(166,180,197,.14);stroke-width:3}
 .tfx .tp{stroke:var(--tc);stroke-width:3;filter:drop-shadow(0 0 4px var(--tc))}
+/* PC: Rückgängig mit Licht */
+.toast.pct{max-width:460px;bottom:34px;z-index:61}
+.pcfx{position:fixed;top:0;right:0;bottom:0;pointer-events:none;z-index:59;--tc:var(--cyan);transition:opacity .9s ease}.pcfx.ok{--tc:var(--it)}.pcfx.out{opacity:0}
+/* A: Lichtrahmen ums ganze Feld */
+.pcfx.pca{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 80%,transparent),inset 0 0 120px color-mix(in srgb,var(--tc) 26%,transparent);animation:pcglow 3s ease forwards}
+@keyframes pcglow{0%{opacity:0}12%{opacity:1}45%{opacity:.75}100%{opacity:.0}}
+.toast .tbar2{position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px;background:var(--tc);box-shadow:0 0 10px var(--tc);transform-origin:center}
+/* B: Lichtwelle vom Hinweis aus */
+.pcfx.pcb{background:radial-gradient(ellipse 80% 100% at 50% 100%,color-mix(in srgb,var(--tc) 75%,transparent),color-mix(in srgb,var(--tc) 38%,transparent) 35%,color-mix(in srgb,var(--tc) 12%,transparent) 65%,transparent 88%);transform-origin:50% 100%;animation:pcwave 1.8s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pcwave{0%{opacity:0;transform:scaleY(.15)}20%{opacity:.85}100%{opacity:0;transform:scaleY(1.25)}}
+.toast .tic{position:relative}.toast .tic svg.tring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);transform:rotate(-90deg)}
+.toast.pctb .tic{box-shadow:none;background:color-mix(in srgb,var(--tc) 10%,transparent)}.toast .tring circle{fill:none;stroke:var(--tc);stroke-width:3;stroke-linecap:round;stroke-dasharray:126;filter:drop-shadow(0 0 3px var(--tc))}
+/* C: Leuchtkante unten, läuft zur Mitte zusammen */
+.pcfx.pcc{top:auto;height:260px;background:radial-gradient(ellipse 70% 100% at 50% 100%,color-mix(in srgb,var(--tc) 65%,transparent),color-mix(in srgb,var(--tc) 22%,transparent) 45%,transparent 80%);animation:pcbloom 3s ease forwards}
+.pcfx.pcc i{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--tc);box-shadow:0 0 12px var(--tc),0 0 30px var(--tc);transform-origin:center}
+@keyframes pcbloom{0%{opacity:0}10%{opacity:1}100%{opacity:.35}}
 @keyframes tdock{from{transform:translateY(100%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
@@ -1228,13 +1244,14 @@ function celebrate(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,k=90+Math.random()*130;h+=`<i class="fxp big" style="--x:50vw;--y:42vh;--dx:${Math.cos(a)*k}px;--dy:${Math.sin(a)*k}px;--c:${cols[i%5]};animation-delay:${Math.random()*120}ms"></i>`}
  h+='<i class="fxr big" style="left:50vw;top:42vh;--c:#27DCE7"></i>';d.innerHTML=h;document.body.appendChild(d);if(navigator.vibrate)navigator.vibrate([20,40,30]);setTimeout(()=>d.remove(),2300)}
 /* ---------- actions ---------- */
-function toastHide(){const h=$('toastHost'),t=h.querySelector('.toast');clearTimeout(toast.t);if(!t||t.classList.contains('out'))return;t.classList.add('out');const f=h.querySelector('.tfx');if(f)f.classList.add('out');const g=t;setTimeout(()=>{if(g.parentNode===h)h.innerHTML=''},360)}
+function toastHide(){const h=$('toastHost'),t=h.querySelector('.toast');clearTimeout(toast.t);if(!t||t.classList.contains('out'))return;t.classList.add('out');h.querySelectorAll('.tfx,.pcfx').forEach(f=>f.classList.add('out'));const g=t;setTimeout(()=>{if(g.parentNode===h)h.innerHTML=''},360)}
 function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);const ms=act==='Rückgängig'?3000:act?5000:3200;
  const m=/^([^:]{2,24}):\s+(.+)$/s.exec(msg),lab=m?m[1]:'',txt=m?m[2]:msg;
  const icn=/^erledigt/i.test(msg)?'check':/^(wieder offen|rückgängig)/i.test(msg)?'undo':/gelöscht/i.test(msg)?'x':'';
  const tb=$('tabbar'),pl=tb&&tb.querySelector('.tplus'),dock=!!(pl&&getComputedStyle(tb).display!=='none'&&pl.offsetWidth);
  const line=dock&&act==='Rückgängig',bi=act==='Abbrechen'?'x':'undo';
- h.innerHTML=`<div class="toast${icn==='check'?' ok':''}${dock?' dock':''}">${icn&&IC[icn]?`<span class="tic">${ic(icn)}</span>`:''}<div class="tx">${lab?`<small>${esc(lab)}</small>`:''}<b>${esc(txt)}</b></div>${act?`<button id="toastBtn" class="tbtn${bi==='x'?' cx':''}">${ic(bi)}<span>${esc(act)}</span></button>`:''}</div>${line?`<svg class="tfx${icn==='check'?' ok':''}" aria-hidden="true"><path class="tw"/><path class="tp"/></svg>`:''}`;
+ const pc=!dock&&act==='Rückgängig'&&$('main')?(['a','b','c'].includes(localStorage.getItem('2do-pc'))?localStorage.getItem('2do-pc'):'a'):'';
+ h.innerHTML=`<div class="toast${icn==='check'?' ok':''}${dock?' dock':''}">${icn&&IC[icn]?`<span class="tic">${ic(icn)}</span>`:''}<div class="tx">${lab?`<small>${esc(lab)}</small>`:''}<b>${esc(txt)}</b></div>${act?`<button id="toastBtn" class="tbtn${bi==='x'?' cx':''}">${ic(bi)}<span>${esc(act)}</span></button>`:''}</div>${line?`<svg class="tfx${icn==='check'?' ok':''}" aria-hidden="true"><path class="tw"/><path class="tp"/></svg>`:''}${pc?`<div class="pcfx pc${pc}${icn==='check'?' ok':''}" aria-hidden="true"><i></i></div>`:''}`;
  const tt=h.querySelector('.toast');let anim=null,left=ms,t0=Date.now();
  if(dock){const top=tb.getBoundingClientRect().top;tt.style.bottom=(innerHeight-top)+'px';
   if(line){const r=pl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2+6,d=Math.min(R-1,Math.max(0,cy-top)),dx=Math.sqrt(R*R-d*d);
@@ -1242,6 +1259,13 @@ function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);const ms
    h.querySelectorAll('.tfx path').forEach(e=>e.setAttribute('d',path));
    const pp=h.querySelector('.tfx .tp'),L=pp.getTotalLength();pp.style.strokeDasharray=L+' '+L;
    if(pp.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)anim=pp.animate([{strokeDashoffset:0},{strokeDashoffset:L}],{duration:ms,fill:'forwards'})}}
+ if(pc){const mr=$('main').getBoundingClientRect(),fx=h.querySelector('.pcfx');tt.classList.add('pct','pct'+pc);tt.style.left=(mr.left+24)+'px';tt.style.right=Math.max(24,innerWidth-mr.right+24)+'px';
+  fx.style.left=mr.left+'px';
+  if(pc==='b'){const c=tt.querySelector('.tic');if(c)c.insertAdjacentHTML('beforeend','<svg class="tring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg>')}
+  const el=pc==='a'?tt.querySelector('.tbar2'):pc==='b'?tt.querySelector('.tring circle'):fx.querySelector('i');
+  if(pc==='a')tt.insertAdjacentHTML('beforeend','<i class="tbar2"></i>');
+  const tgt=pc==='a'?tt.querySelector('.tbar2'):el;
+  if(tgt&&tgt.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)anim=tgt.animate(pc==='b'?[{strokeDashoffset:0},{strokeDashoffset:-126}]:[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'})}
  const pause=()=>{clearTimeout(toast.t);left=Math.max(400,left-(Date.now()-t0));if(anim)anim.pause()};
  const resume=()=>{t0=Date.now();toast.t=setTimeout(toastHide,left);if(anim)anim.play()};
  if(act)$('toastBtn').onclick=()=>{
