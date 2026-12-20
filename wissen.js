@@ -49,14 +49,14 @@ function step(g,alpha){
   E.forEach(([i,j])=>{const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;const f=(d-120)*0.012*alpha;dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f});
   N.forEach(a=>{a.vx*=.82;a.vy*=.82;a.x+=a.vx;a.y+=a.vy})}
 
-export function closeWissen(){if(!S)return;cancelAnimationFrame(S.raf);S.ro&&S.ro.disconnect();S.root.remove();removeEventListener('keydown',S.key);S=null}
+export function closeWissen(){if(!S)return;if(S.cnt)S.cnt.remove();cancelAnimationFrame(S.raf);S.ro&&S.ro.disconnect();S.root.remove();removeEventListener('keydown',S.key);S=null}
 
 export async function openWissen(host,api){
   closeWissen();
   const root=document.createElement('div');root.className='wissen';
   root.innerHTML=`<canvas class="kwc"></canvas>
-  <div class="kwtop"><input class="kws" type="search" placeholder="Deep Sea durchsuchen …" aria-label="Deep Sea durchsuchen"><span class="kwcnt"></span></div>
-  <div class="kwleg"></div>
+  <div class="kwbar"><button class="kwlupe" aria-label="Suchen" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><input class="kws" type="search" placeholder="Deep Sea durchsuchen …" aria-label="Deep Sea durchsuchen"><div class="kwleg"></div></div>
+  <div class="kwcnt"></div>
   <div class="kwmsg">Tauche ab …</div>
   <aside class="kwread" hidden><button class="kwx" aria-label="Schließen">×</button><div class="kwh"><i></i><span></span></div><h1></h1><div class="kwb"></div></aside>`;
   host.appendChild(root);
@@ -64,8 +64,8 @@ export async function openWissen(host,api){
   S={root,raf:0,sel:null,hov:null,q:'',cam:{x:0,y:0,k:1},alpha:1,g:null,w:0,h:0,dpr:Math.min(devicePixelRatio||1,2)};
   const st=S;
   st.key=e=>{if(e.key==='Escape'&&!read.hidden){read.hidden=true;st.sel=null}};addEventListener('keydown',st.key);
-  const size=()=>{const r=root.getBoundingClientRect();st.w=r.width;st.h=r.height;cv.width=r.width*st.dpr;cv.height=r.height*st.dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px'};
-  size();st.ro=new ResizeObserver(size);st.ro.observe(root);
+  const size=()=>{const r=root.getBoundingClientRect();const c=st.cnt;if(c){if(matchMedia('(max-width:700px)').matches){if(c.parentNode!==document.body)document.body.appendChild(c);c.classList.add('kfix');c.style.left=(r.left+14)+'px';c.style.top=(r.bottom+10)+'px'}else{if(c.parentNode!==root)root.appendChild(c);c.classList.remove('kfix');c.style.left=c.style.top=''}}st.w=r.width;st.h=r.height;cv.width=r.width*st.dpr;cv.height=r.height*st.dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px'};
+  st.cnt=root.querySelector('.kwcnt');size();st.ro=new ResizeObserver(size);st.ro.observe(root);addEventListener('resize',size);
 
   let rows;
   try{rows=await api('vault_notes?select=path,title,folder,body,links&order=path')}
@@ -75,7 +75,7 @@ export async function openWissen(host,api){
   msg.remove();
   const g=build(rows);st.g=g;
   for(let i=0;i<260;i++)step(g,Math.max(.05,1-i/260));
-  root.querySelector('.kwcnt').textContent=g.N.length+' Notizen';
+  st.cnt.textContent=g.N.length+' Notizen';
   const folders=[...new Set(g.N.map(n=>n.folder).filter(Boolean))];
   root.querySelector('.kwleg').innerHTML=folders.map(f=>`<span style="--c:${col(f)}"><i></i>${esc(f)}</span>`).join('');
   // Kamera einpassen
@@ -90,6 +90,8 @@ export async function openWissen(host,api){
   read.querySelector('.kwx').onclick=()=>{read.hidden=true;st.sel=null};
   read.addEventListener('click',e=>{const a=e.target.closest('.kwl');if(!a)return;const n=g.N.find(x=>x.title.toLowerCase()===a.dataset.t.toLowerCase());if(n)openNote(n)});
   inp.addEventListener('input',()=>{st.q=inp.value.trim().toLowerCase()});
+  const bar=root.querySelector('.kwbar'),lupe=root.querySelector('.kwlupe');
+  lupe.onclick=()=>{const on=!bar.classList.contains('open');bar.classList.toggle('open',on);lupe.setAttribute('aria-pressed',on);if(on)setTimeout(()=>inp.focus(),30);else{inp.value='';st.q='';inp.blur()}};
 
   // Eingabe: ziehen = verschieben, Rad/Pinch = zoomen, Tippen = Notiz öffnen
   const P=new Map();let mv=0,pd=0;
