@@ -245,19 +245,13 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 .toast .tbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 11px;border-radius:12px;color:var(--cyan);font-weight:600;font-size:14px;background:rgba(39,220,231,.1);border:1px solid rgba(39,220,231,.38);transition:transform .15s,background .2s}
 .toast .tbtn:active{transform:scale(.95);background:rgba(39,220,231,.2)}
 .toast .tbtn svg{width:17px;height:17px;stroke-width:2}
-.toast .tbar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--tc);opacity:.7;transform-origin:left;animation:tbar linear forwards}
+.toast .tbtn.cx{color:#FFB2B7;background:rgba(255,78,89,.1);border-color:rgba(255,78,89,.42)}.toast .tbtn.cx:active{background:rgba(255,78,89,.2)}
 @keyframes tin{from{transform:translateY(24px) scale(.96);opacity:0}}
-@keyframes tbar{to{transform:scaleX(0)}}
 @media(min-width:900px){.toast{bottom:28px}}
-.toast.dock{left:0;right:0;max-width:none;margin:0;border-radius:24px 24px 0 0;border-bottom:0;padding:16px 16px 26px;z-index:19;background:linear-gradient(180deg,rgba(26,44,66,.97),rgba(12,22,36,.98));box-shadow:0 -12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);animation:tdock .32s cubic-bezier(.2,.9,.3,1.1)}
+.toast.dock{left:0;right:0;max-width:none;margin:0;border-radius:24px 24px 0 0;border-bottom:0;padding:16px 16px 22px;z-index:19;background:linear-gradient(180deg,rgba(26,44,66,.97),rgba(12,22,36,.98));box-shadow:0 -12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);animation:tdock .32s cubic-bezier(.2,.9,.3,1.1)}
 .toast.dock::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:rgba(166,180,197,.25)}
-.tfx{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none;overflow:visible}
-.tfx path{fill:none;stroke-linecap:round}
-.tfx .tw{stroke:rgba(166,180,197,.14);stroke-width:3}
-.tfx{--tc:var(--cyan)}.tfx.ok{--tc:var(--it)}
-.tfx .tp{stroke:var(--tc);stroke-width:3;filter:drop-shadow(0 0 4px var(--tc))}
 @keyframes tdock{from{transform:translateY(100%);opacity:0}}
-@media (prefers-reduced-motion:reduce){.toast{animation:none}.toast .tbar{display:none}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
 /* states */
 .empty{text-align:center;padding:26px 16px}
@@ -1227,19 +1221,18 @@ function celebrate(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
 /* ---------- actions ---------- */
 function toast(msg,act,fn){const h=$('toastHost');clearTimeout(toast.t);const ms=act?6500:3200;
  const m=/^([^:]{2,24}):\s+(.+)$/s.exec(msg),lab=m?m[1]:'',txt=m?m[2]:msg;
- const icn=/^erledigt/i.test(msg)?'check':/^wieder offen/i.test(msg)?'refresh':/gelöscht/i.test(msg)?'x':'';
+ const icn=/^erledigt/i.test(msg)?'check':/^(wieder offen|rückgängig)/i.test(msg)?'undo':/gelöscht/i.test(msg)?'x':'';
  const tb=$('tabbar'),pl=tb&&tb.querySelector('.tplus'),dock=!!(pl&&getComputedStyle(tb).display!=='none'&&pl.offsetWidth);
- h.innerHTML=`<div class="toast${icn==='check'?' ok':''}${dock?' dock':''}">${icn&&IC[icn]?`<span class="tic">${ic(icn)}</span>`:''}<div class="tx">${lab?`<small>${esc(lab)}</small>`:''}<b>${esc(txt)}</b></div>${act?`<button id="toastBtn" class="tbtn">${ic('undo')}<span>${esc(act)}</span></button>`:''}${dock?'':`<i class="tbar" style="animation-duration:${ms}ms"></i>`}</div>${dock?`<svg class="tfx${icn==='check'?' ok':''}" aria-hidden="true"><path class="tw"/><path class="tp"/></svg>`:''}`;
- const tt=h.querySelector('.toast');let run=()=>{};
- if(dock){const top=tb.getBoundingClientRect().top,r=pl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,W=innerWidth;
-  tt.style.bottom=(innerHeight-top)+'px';
-  const R=r.width/2+6,d=Math.min(R-1,Math.max(0,cy-top)),dx=Math.sqrt(R*R-d*d);
-  const path=`M0 ${top}H${cx-dx}A${R} ${R} 0 0 1 ${cx+dx} ${top}H${W}`;
-  h.querySelectorAll('.tfx path').forEach(e=>e.setAttribute('d',path));
-  const pp=h.querySelector('.tfx .tp'),L=pp.getTotalLength();pp.style.strokeDasharray=L+' '+L;
-  run=t=>{if(pp.getAnimations)pp.getAnimations().forEach(x=>x.cancel());if(pp.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pp.animate([{strokeDashoffset:0},{strokeDashoffset:L}],{duration:t,fill:'forwards'})};run(ms)}
- if(act)$('toastBtn').onclick=()=>{fn();h.innerHTML=''};toast.t=setTimeout(()=>h.innerHTML='',ms);
- if(tt)tt.addEventListener('pointerdown',()=>{clearTimeout(toast.t);const b=tt.querySelector('.tbar');if(b){b.style.animation='none';void b.offsetWidth;b.style.animation='';b.style.animationDuration='6500ms'}run(6500);toast.t=setTimeout(()=>h.innerHTML='',6500)})}
+ const bi=act==='Abbrechen'?'x':'undo';
+ h.innerHTML=`<div class="toast${icn==='check'?' ok':''}${dock?' dock':''}">${icn&&IC[icn]?`<span class="tic">${ic(icn)}</span>`:''}<div class="tx">${lab?`<small>${esc(lab)}</small>`:''}<b>${esc(txt)}</b></div>${act?`<button id="toastBtn" class="tbtn${bi==='x'?' cx':''}">${ic(bi)}<span>${esc(act)}</span></button>`:''}</div>`;
+ const tt=h.querySelector('.toast');if(dock)tt.style.bottom=(innerHeight-tb.getBoundingClientRect().top)+'px';
+ if(act)$('toastBtn').onclick=()=>{h.innerHTML='';
+  if(act!=='Rückgängig'){fn();return}
+  const before={tasks:S.tasks,projects:S.projects,meta:S.meta};fn();
+  toast(`Rückgängig gemacht: ${txt}`,'Abbrechen',()=>{['tasks','projects','meta'].forEach(c=>{const o=before[c],n=S[c];
+   Object.keys(o).forEach(k=>{if(o[k]!==n[k])put(c,k,o[k])});Object.keys(n).forEach(k=>{if(!(k in o))del(c,k)})});toast('Abgebrochen. Alles wie vorher.')})};
+ toast.t=setTimeout(()=>h.innerHTML='',ms);
+ if(tt)tt.addEventListener('pointerdown',()=>{clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',6500)})}
 function toggle(id){const t=S.tasks[id];if(!t)return;
  const done=t.status!=='done';
  const go=()=>{const t=S.tasks[id];if(!t)return;const was={...t};const now=Date.now();
