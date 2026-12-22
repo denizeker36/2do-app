@@ -54,3 +54,7 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Deep Sea (`wissen.js`): nur die Zeichnung ist animiert, weiter nur lesend. Zeichnet nicht, wenn eine andere Seite offen ist.
 - Social HQ "Was gerade zählt": `add(..., account)` gibt der Meldung Account-Farbe und Plattform-Zeichen, ohne Account bleibt sie blau.
 - Rückweg auf den Stand davor: Branch `backup-vor-stil-2026-12-22`.
+
+## Suche und Zahl am App-Symbol (22.12.2026)
+- `#suche` (`vSuche`/`sList` in index.html): offene und erledigte Aufgaben samt Notizen und Unteraufgaben, dazu Projekte. Handy: Lupe oben rechts, PC: Seitenleiste. Zeigt auch Wiederholungen, die `hid()` sonst ausblendet.
+- Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig, ohne `hid()`. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.
