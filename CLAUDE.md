@@ -54,3 +54,8 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Deep Sea (`wissen.js`): nur die Zeichnung ist animiert, weiter nur lesend. Zeichnet nicht, wenn eine andere Seite offen ist.
 - Social HQ "Was gerade zählt": `add(..., account)` gibt der Meldung Account-Farbe und Plattform-Zeichen, ohne Account bleibt sie blau.
 - Rückweg auf den Stand davor: Branch `backup-vor-stil-2026-12-22`.
+
+## Erinnerung und Wiederholung (22.12.2026)
+- `rem` in der Aufgabe = Liste der Tage vor Fälligkeit, z. B. [2]. Fehlt, wenn nichts gewählt ist. Verschickt von der Edge Function `todo-push` zur Uhrzeit des Deadline-Alarms. Quelle: `supabase/functions/todo-push/index.ts`, ausrollen nur nach "Ja".
+- `rep` {t:'m', day, n}: n fehlt = monatlich, 3 = vierteljährlich, 12 = jährlich. day 31 = letzter Tag des Monats.
+- Wiederholungen erscheinen erst ab dem ersten Erinnerungstag, sonst 3 Tage vorher (`lead`/`hid`). Täglich und mehrmals pro Woche erst am Tag selbst. Dieselbe Regel steht in `todo-push`, beide zusammen ändern.
