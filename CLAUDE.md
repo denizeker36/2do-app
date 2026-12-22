@@ -63,3 +63,9 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 ## Suche und Zahl am App-Symbol (22.12.2026)
 - `#suche` (`vSuche`/`sList` in index.html): offene und erledigte Aufgaben samt Notizen und Unteraufgaben, dazu Projekte. Handy: Lupe oben rechts, PC: Suchfeld ganz oben rechts (`sBtn`) oder ⌘K. Zeigt auch Wiederholungen, die `hid()` sonst ausblendet.
 - Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.
+
+## Start-Animation und Nervenbahnen (22.12.2026)
+- `karte.js`: Bahnen, Impulse, Schein und Schwebeteilchen der 2D-Karte auf Canvas `#mbahn` hinter dem SVG. Das SVG enthält nur noch Punkte und Namen. Größe der Punkte: `mrad()` in index.html.
+- Impulse laufen im Takt mit dem Herzschlag des Gehirns (`OM` in karte.js = 2.6 in `createBrain2D`, beide zusammen ändern).
+- Start-Animation bei jedem Öffnen und Wechsel der Ansicht: `mstart()` merkt sie vor, `mintro()` startet 2D, `c3.intro()` startet 3D. Antippen spult vor. Aus bei Ruhe-Modus und "Bewegung reduzieren". Der Bildschirmschoner bleibt ohne.
+- `blasen.js`: Form folgt den Ästen (`segs`) statt der äußeren Hülle, Farbmischung unverändert.

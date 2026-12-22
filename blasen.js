@@ -19,18 +19,15 @@ function mix(t,w,n,out){let s=0;for(let j=0;j<n;j++)s+=w[j]*t[j].y;let r=0,g=0,b
   for(let i=0;i<B;i++){let k=0;for(let j=0;j<n;j++)k+=t[j].ks[i]*w[j]*t[j].y;k/=s;const R=1+k-Math.sqrt(k*k+2*k);r+=TO[0][i]*R;g+=TO[1][i]*R;b+=TO[2][i]*R}
   out[0]=gam(r);out[1]=gam(g);out[2]=gam(b)}
 
-const SY=1.16,RAD=104,TOP=138,PAD=190,smin=(a,b,k)=>{const h=Math.max(0,k-Math.abs(a-b))/k;return Math.min(a,b)-h*h*k*.25};
-/* Abstand zur konvexen Hülle (innen negativ), Punkte gegen den Uhrzeigersinn oder umgekehrt */
-function dHull(h,x,y){const n=h.length;if(n===1)return Math.hypot(x-h[0][0],y-h[0][1]);let d=1e18,pos=true,neg=true;
-  for(let i=0,j=n-1;i<n;j=i++){const ax=h[j][0],ay=h[j][1],ex=h[i][0]-ax,ey=h[i][1]-ay,wx=x-ax,wy=y-ay,c=ex*wy-ey*wx;
-    let t=(wx*ex+wy*ey)/(ex*ex+ey*ey||1);t=t<0?0:t>1?1:t;const qx=wx-ex*t,qy=wy-ey*t,q=qx*qx+qy*qy;if(q<d)d=q;if(c<0)pos=false;if(c>0)neg=false}
-  d=Math.sqrt(d);return n>2&&(pos||neg)?-d:d}
+const SY=1.16,RAD=92,TOP=128,PAD=190,smin=(a,b,k)=>{const h=Math.max(0,k-Math.abs(a-b))/k;return Math.min(a,b)-h*h*k*.25};
+/* Abstand zum Ast: weich verbundene Strecken [ax,ay,bx,by] vom Punkt zu seinen Unterpunkten */
+function dAst(S,x,y){let d=1e9;for(const q of S){const ex=q[2]-q[0],ey=q[3]-q[1],wx=x-q[0],wy=y-q[1];let t=(wx*ex+wy*ey)/(ex*ex+ey*ey||1);t=t<0?0:t>1?1:t;const e=Math.hypot(wx-ex*t,wy-ey*t);d=d>1e8?e:smin(d,e,70)}return d}
 
-/* areas: [{c:'#hex',top:[x,y],hull:[[x,y],…]}]. Gibt die Lage der Fläche in Mindmap-Koordinaten zurück */
+/* areas: [{c:'#hex',top:[x,y],segs:[[ax,ay,bx,by],…]}]. Gibt die Lage der Fläche in Mindmap-Koordinaten zurück */
 export function drawBlasen(cv,areas,fast){
   if(!areas.length){cv.width=cv.height=1;return{x:0,y:0,s:1}}
-  const A=areas.map(a=>{const hull=a.hull.map(p=>[p[0],p[1]*SY]),t=[a.top[0],a.top[1]*SY],xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]);
-    return{hull,t,k:tint(a.c),x0:Math.min(...xs)-PAD,x1:Math.max(...xs)+PAD,y0:Math.min(...ys)-PAD,y1:Math.max(...ys)+PAD}});
+  const A=areas.map(a=>{const segs=a.segs.map(p=>[p[0],p[1]*SY,p[2],p[3]*SY]),t=[a.top[0],a.top[1]*SY],xs=[t[0],...segs.flatMap(p=>[p[0],p[2]])],ys=[t[1],...segs.flatMap(p=>[p[1],p[3]])];
+    return{segs,t,k:tint(a.c),x0:Math.min(...xs)-PAD,x1:Math.max(...xs)+PAD,y0:Math.min(...ys)-PAD,y1:Math.max(...ys)+PAD}});
   const x0=Math.min(...A.map(a=>a.x0)),x1=Math.max(...A.map(a=>a.x1)),y0=Math.min(...A.map(a=>a.y0))/SY,y1=Math.max(...A.map(a=>a.y1))/SY;
   const s=Math.max(fast?6:3.2,Math.sqrt((x1-x0)*(y1-y0)/(fast?9e4:5e5))),W=Math.ceil((x1-x0)/s),H=Math.ceil((y1-y0)/s);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -38,7 +35,7 @@ export function drawBlasen(cv,areas,fast){
   for(let j=0,p=0;j<H;j++){const y=(y0+(j+.5)*s)*SY,row=A.filter(a=>y>a.y0&&y<a.y1);
     for(let i=0;i<W;i++,p+=4){const x=x0+(i+.5)*s;let u=1e9,m=0,sum=0,mx=0;
       for(const a of row){if(x<a.x0||x>a.x1)continue;
-        const d=smin(dHull(a.hull,x,y)-RAD,Math.hypot(x-a.t[0],y-a.t[1])-TOP,60);if(d>85)continue;
+        const d=smin(dAst(a.segs,x,y)-RAD,Math.hypot(x-a.t[0],y-a.t[1])-TOP,60);if(d>85)continue;
         u=u>1e8?d:smin(u,d,64);const q=1/(1+Math.exp(d/17));if(q>.012){T[m]=a.k;w[m++]=q;sum+=q;if(q>mx)mx=q}}
       if(!m||u>26)continue;
       if(m===1){o[0]=T[0].rgb[0];o[1]=T[0].rgb[1];o[2]=T[0].rgb[2]}else mix(T,w,m,o);
