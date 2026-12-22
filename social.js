@@ -166,7 +166,7 @@ function orbit(box){
 /* Zweiter Tipp auf die aktive Plattform: einzelne Accounts wählen */
 function menu(btn){EL?.querySelector('.so-dd')?.remove();EL?.querySelectorAll('[data-room][aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));if(!btn)return;
   const L=D.accounts.filter(a=>!U.room||a.platform===U.room);if(!L.length)return;const o=document.createElement('div');o.className='so-dd';o.setAttribute('role','group');o.setAttribute('aria-label','Account wählen');
-  o.innerHTML=`<button data-acc="" aria-pressed="${!U.acc}"><i class="so-all"></i>${U.room?(L.length>1?`Alle ${PL[U.room]}-Accounts`:`Ganz ${PL[U.room]}`):'Alle Accounts'}</button>${L.map(a=>`<button data-acc="${esc(a.id)}" aria-pressed="${U.acc===a.id}" style="${cv2(a.id)}"><i class="so-d"></i><span>@${esc(a.handle)}${U.room?'':` <small>${PL[a.platform]}</small>`}</span><b class="num">${cmp(a.s?.fol)}</b></button>`).join('')}`;
+  o.innerHTML=`<button data-acc="" aria-pressed="${!U.acc}"><i class="so-all"></i>${U.room?(L.length>1?`Alle ${PL[U.room]}-Accounts`:`Ganz ${PL[U.room]}`):'Alle Accounts'}</button>${L.map(a=>`<button data-acc="${esc(a.id)}" aria-pressed="${U.acc===a.id}" style="${cv2(a.id)}"><i class="so-d"></i><span>@${esc(a.handle)}${U.room?'':` <small>${PL[a.platform]}</small>`}</span><b class="num">${fmt(a.s?.fol)}</b></button>`).join('')}`;
   const n=$('.so-nav');n.append(o);const nr=n.getBoundingClientRect(),b=btn.getBoundingClientRect(),s=$('.so-seg').getBoundingClientRect();o.style.left=Math.max(0,Math.min(b.left-nr.left,nr.width-o.offsetWidth))+'px';o.style.top=s.bottom-nr.top+8+'px';btn.setAttribute('aria-expanded','true')}
 
 /* ---------- Tooltip ---------- */
