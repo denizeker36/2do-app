@@ -32,9 +32,9 @@ export function drawBlasen(cv,areas,fast){
   const A=areas.map(a=>{const hull=a.hull.map(p=>[p[0],p[1]*SY]),t=[a.top[0],a.top[1]*SY],xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]);
     return{hull,t,k:tint(a.c),x0:Math.min(...xs)-PAD,x1:Math.max(...xs)+PAD,y0:Math.min(...ys)-PAD,y1:Math.max(...ys)+PAD}});
   const x0=Math.min(...A.map(a=>a.x0)),x1=Math.max(...A.map(a=>a.x1)),y0=Math.min(...A.map(a=>a.y0))/SY,y1=Math.max(...A.map(a=>a.y1))/SY;
-  const s=Math.max(fast?10:3.2,Math.sqrt((x1-x0)*(y1-y0)/(fast?3e4:5e5))),W=Math.ceil((x1-x0)/s),H=Math.ceil((y1-y0)/s);
+  const s=Math.max(fast?6:3.2,Math.sqrt((x1-x0)*(y1-y0)/(fast?9e4:5e5))),W=Math.ceil((x1-x0)/s),H=Math.ceil((y1-y0)/s);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  const ctx=cv.getContext('2d'),im=ctx.createImageData(W,H),px=im.data,n=A.length,T=[],w=[],o=[0,0,0],rim=Math.max(4,s*(fast?.7:1.2));
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(W,H),px=im.data,n=A.length,T=[],w=[],o=[0,0,0],rim=Math.max(4,s*1.2);
   for(let j=0,p=0;j<H;j++){const y=(y0+(j+.5)*s)*SY,row=A.filter(a=>y>a.y0&&y<a.y1);
     for(let i=0;i<W;i++,p+=4){const x=x0+(i+.5)*s;let u=1e9,m=0,sum=0,mx=0;
       for(const a of row){if(x<a.x0||x>a.x1)continue;
