@@ -51,7 +51,7 @@ const EDGE_V=`attribute vec3 aCol;attribute float aSide;attribute float aU;attri
 void main(){vC=aCol;vS=aSide;vU=aU;vP=aPh;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 // feine Linie mit weichem Schein, darauf wandert ein Lichtpuls nach aussen
 const EDGE_F=`uniform float uT;varying vec3 vC;varying float vS;varying float vU;varying float vP;
-void main(){float s=abs(vS),core=exp(-s*s*46.),halo=pow(1.-s,2.6)*.2;float d=fract(vU-uT*(.1+.05*vP)+vP*7.),k=exp(-(1.-d)*8.)*smoothstep(0.,.1,vU)*smoothstep(1.,.9,vU);
+void main(){float s=abs(vS),core=exp(-s*s*46.),halo=pow(1.-s,2.6)*.2;float d=fract(vU-uT*(.1+.05*vP)+vP*7.),k=exp(-(1.-d)*8.)*smoothstep(1.,.9,d)*1.7*smoothstep(0.,.1,vU)*smoothstep(1.,.9,vU);
  float e=smoothstep(0.,.05,vU)*smoothstep(1.,.97,vU);float a=(core*.5+halo)*(.5+.5*vU)*e+k*(core*1.25+halo*2.);gl_FragColor=vec4(mix(vC,vec3(1.),k*core*.75)*a,a);}`;
 const ORB_V=`attribute float aA;varying float vA;void main(){vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const ORB_F=`uniform vec3 uC;uniform float uA;uniform float uS;uniform float uO;varying float vA;
@@ -108,8 +108,8 @@ const BR_F=`varying vec3 vC;varying float vA;varying float vB;void main(){float 
 
 export function createMind3D(host,api){
   const coarse=matchMedia('(pointer:coarse)').matches;
-  const renderer=new THREE.WebGLRenderer({antialias:!coarse,alpha:true,powerPreference:'high-performance'});
-  let PR=Math.min(devicePixelRatio||1,coarse?1.6:2);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  let PR=Math.min(devicePixelRatio||1,2);
   renderer.setPixelRatio(PR);renderer.setClearColor(0x000000,0);
   const canvas=renderer.domElement;canvas.id='m3c';host.appendChild(canvas);
   const labels=document.createElement('div');labels.className='l3host';host.appendChild(labels);
@@ -337,7 +337,7 @@ export function createMind3D(host,api){
        const pd=o.parent?o.parent.dim:1,dm=Math.min(pd,o.dim)*(rel&&rel.has(o.id)&&rel.has(o.par==='root'?'root':o.par)?1.35:1);
        for(let q=0;q<=SEG;q++){const e=ra*.8+(1-ra*.8-rb*1.02)*q/SEG,f=1-e,px=f*f*a.x+2*f*e*cx+e*e*b.x,py=f*f*a.y+2*f*e*cy+e*e*b.y,pz=f*f*a.z+2*f*e*cz+e*e*b.z;
          const tx=2*f*(cx-a.x)+2*e*(b.x-cx),ty=2*f*(cy-a.y)+2*e*(b.y-cy),tz=2*f*(cz-a.z)+2*e*(b.z-cz),ex=cp.x-px,ey=cp.y-py,ez=cp.z-pz;
-         let sx=ey*tz-ez*ty,sy=ez*tx-ex*tz,sz=ex*ty-ey*tx;const l=w*(1.15-.35*e)/(Math.hypot(sx,sy,sz)||1);sx*=l;sy*=l;sz*=l;
+         let sx=ey*tz-ez*ty,sy=ez*tx-ex*tz,sz=ex*ty-ey*tx;const l=w*(1.15-.35*e)*Math.min(1,Math.hypot(ex,ey,ez)/320)/(Math.hypot(sx,sy,sz)||1);sx*=l;sy*=l;sz*=l;
          const j=(i*VN+q*2)*3,m=q/SEG;P[j]=px-sx;P[j+1]=py-sy;P[j+2]=pz-sz;P[j+3]=px+sx;P[j+4]=py+sy;P[j+5]=pz+sz;
          Cc[j]=Cc[j+3]=(pa.r+(o.color.r-pa.r)*m)*dm;Cc[j+1]=Cc[j+4]=(pa.g+(o.color.g-pa.g)*m)*dm;Cc[j+2]=Cc[j+5]=(pa.b+(o.color.b-pa.b)*m)*dm}});
      edgeMesh.geometry.attributes.position.needsUpdate=true;edgeMesh.geometry.attributes.aCol.needsUpdate=true}

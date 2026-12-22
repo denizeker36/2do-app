@@ -43,3 +43,7 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Ein Bildschirmschoner für die ganze App: `schoner.js`, Start nach 30 s ohne Eingabe (Block "Bildschirmschoner" in index.html), nutzt `mind3d.js` im Modus flug | uhr | gehirn. Auswahl unter Mehr, gespeichert je Gerät in localStorage `2do-schoner`. Nicht bei offenem Formular oder aktivem Eingabefeld.
 - `mind3d.js` nie direkt ändern, sondern `src/mind3d.src.js` und neu bündeln (README-3d.txt).
 - Rückweg auf den Stand davor: Branch `backup-vor-schoner-2026-12-22`.
+- Schoner endet nur durch Klick, Tippen oder Taste, nicht durch Mausbewegung. Vollbild geht im Browser nur direkt nach einem Klick; für den automatischen Start muss die App schon im Vollbild sein (Knopf unter Mehr).
+- Handy: Plustaste seitlich wischen dreht sie zum Planeten, Antippen öffnet `#social` (Block `TP` in index.html). Mindmap-Werkzeuge liegen hinter dem Pfeil unten rechts (`.mzt`, Klasse `mzo`).
+- iPhone-App: Klasse `gap` an `<html>`, wenn iOS unten einen Streifen freilässt.
+- Rückweg auf den Stand davor: Branch `backup-vor-plusplanet-2026-12-22`.
