@@ -435,6 +435,7 @@ h2{margin:16px 0 8px;font-size:12px}
 .fab{display:none!important}
 .gear{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub);background:rgba(11,20,33,.6)}.gear svg{width:20px;height:20px}
 @media(min-width:900px){.gear{display:none}}
+.search input{color-scheme:dark}.search input:focus,.search input:focus-visible{outline:none!important;border:0!important;box-shadow:none!important}.search:focus-within{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,220,231,.25)}.shint{margin:14px 2px}.rowc .tt small.nt{color:var(--sub);opacity:.85;overflow-wrap:anywhere}a.rowc{text-decoration:none;color:inherit}a.rowc>.i{width:18px;height:18px;flex:none;color:var(--ac)}a.rowc>.i:last-child{color:var(--sub)}
 /* mindmap */
 .mindhost{position:relative;height:calc(100dvh - 160px - var(--safe-b) - var(--safe-t));min-height:380px;margin:4px -6px 0}
 @media(min-width:900px){.mindhost{height:calc(100dvh - 92px);margin:0}}
@@ -1081,7 +1082,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222h';
+const BUILD_ID='20261222i';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1110,7 +1111,7 @@ function pushSection(){
  const h='<h2>Mitteilungen</h2>';
  if(!pushOK()){return h+(isIOS&&!isStandalone?`<p class="muted">Auf dem iPhone geht das nur, wenn 2DO auf dem Home-Bildschirm liegt: In Safari auf Teilen tippen, dann „Zum Home-Bildschirm". Danach 2DO von dort öffnen und hier einschalten.</p>`:`<p class="muted">Dieser Browser unterstützt keine Mitteilungen.</p>`)}
  if(S.mode!=='cloud')return h+`<p class="muted">Melde dich an, dann kannst du Mitteilungen einschalten.</p>`;
- if(!PUSH.on)return h+`<div class="menu"><button class="btn" data-act="pushon">${ic('bell')||''} Mitteilungen einschalten</button></div>`;
+ if(!PUSH.on)return h+`${isIOS?'<p class="muted" style="margin:0 0 10px">Damit erscheint auch die Zahl am App-Symbol: heute fällig plus überfällig.</p>':''}<div class="menu"><button class="btn" data-act="pushon">${ic('bell')||''} Mitteilungen einschalten</button></div>`;
  return h+`<div class="prow"><label class="chk"><input type="checkbox" data-pc="daily_on" ${PUSH.daily_on?'checked':''}> <span>Tagesübersicht</span></label><input type="time" class="din" data-pt="daily_t" value="${PUSH.daily_t}" aria-label="Uhrzeit Tagesübersicht"></div>
  
  <div class="prow"><label class="chk"><input type="checkbox" data-pc="dl_on" ${PUSH.dl_on?'checked':''}> <span>Deadline-Alarm</span></label><input type="time" class="din" data-pt="dl_t" value="${PUSH.dl_t}" aria-label="Uhrzeit Deadline-Alarm"></div>
@@ -1130,7 +1131,7 @@ function taskRow(t,opt={}){const a=AM[t.area],p=t.project&&S.projects[t.project]
  const meta=[];if(t.due&&t.status!=='done'){const o=t.due<today();meta.push(`<span class="${o?'over':''}">${o?'⚠ ':''}${esc(dueTxt(t.due))}</span>`)}
  if(t.status==='done'&&t.done)meta.push('erledigt '+short(dayOf(t.done)));
  const si=subInfo(t);if(p&&!opt.noProj)meta.push(esc(p.title));if(opt.showArea)meta.unshift(esc(a.short));
- const row=`<div class="rowc ${t.status==='done'?'done':''}" style="--ac:${a.c}">${ckb(t)}<button class="tt" data-act="edit" data-id="${t.id}"><span>${esc(t.title)}</span>${meta.length?`<small>${meta.join(' · ')}</small>`:''}</button>${subB(t)}${repB(t)}${opt.noPrio?'':prio(t.prio)}</div>`;
+ const row=`<div class="rowc ${t.status==='done'?'done':''}" style="--ac:${a.c}">${ckb(t)}<button class="tt" data-act="edit" data-id="${t.id}"><span>${esc(t.title)}</span>${meta.length?`<small>${meta.join(' · ')}</small>`:''}${opt.hint?`<small class="nt">${esc(opt.hint)}</small>`:''}</button>${subB(t)}${repB(t)}${opt.noPrio?'':prio(t.prio)}</div>`;
  return si&&isExp(t.id)?`<div class="rwrap" style="--ac:${a.c}">${row}${subList(t)}</div>`:row}
 function focusCard(t,i,n){const a=AM[t.area],p=t.project&&S.projects[t.project];let ctx='';
  if(p&&projStats(t.project).pct>0){const s=projStats(t.project);ctx=`<div class="ctx"><div class="bar" role="img" aria-label="Projekt ${esc(p.title)}: ${s.pct} Prozent"><i style="width:${s.pct}%"></i></div><span class="num">${s.pct}&nbsp;%</span></div>`}
@@ -1154,7 +1155,7 @@ function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="
 function statusPill(){if(S.mode==='cloud'){if(S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;if(S.offline||outbox.length)return`<span class="pill warn" title="Änderungen werden gesendet, sobald du Netz hast"><i></i>${S.offline?'Offline':'Sendet …'}</span>`;if(!S.firstPull)return`<span class="pill"><i></i>Verbinde …</span>`;return`<span class="pill ok" title="Abgleich zwischen iPhone und MacBook"><i></i>Synchron</span>`}return`<span class="pill warn" title="Nur auf diesem Gerät gespeichert"><i></i>Nur dieses Gerät</span>`}
 const planDone=()=>{const p=plan();return p?planIds(p).filter(id=>S.tasks[id]&&S.tasks[id].status==='done').length:0};
 const topbar=()=>{const r=(location.hash||'#heute');const show=(r==='#heute'||r==='#')&&planDone();
- return `<div class="top"><span class="logo" aria-label="2DO">2DO</span><div class="topr"><a class="gear" href="#mehr" aria-label="Mehr">${ic('gear')}</a>${show?`<button class="rfb" data-act="tidy" aria-label="Aktualisieren: Erledigtes aus dem Plan räumen">${ic('refresh')}<span class="rfn">${planDone()}</span></button>`:''}${statusPill()}</div></div>`};
+ return `<div class="top"><span class="logo" aria-label="2DO">2DO</span><div class="topr">${r==='#suche'?'':`<button class="gear" data-act="suche" aria-label="Suche">${ic('search')}</button>`}<a class="gear" href="#mehr" aria-label="Mehr">${ic('gear')}</a>${show?`<button class="rfb" data-act="tidy" aria-label="Aktualisieren: Erledigtes aus dem Plan räumen">${ic('refresh')}<span class="rfn">${planDone()}</span></button>`:''}${statusPill()}</div></div>`};
 function tidyPlan(){const p=plan();if(!p)return;const k=id=>S.tasks[id]&&S.tasks[id].status!=='done';
  const n=planDone();savePlan({...p,focus:p.focus.filter(k),quick:p.quick.filter(k),extra:(p.extra||[]).filter(k)});fillPlan();toast(n===1?'1 erledigte Aufgabe aufgeräumt':n+' erledigte Aufgaben aufgeräumt')}
 function banners(){let h='';
@@ -1274,6 +1275,38 @@ function vErledigt(){
  h+=`<div class="chips" role="group" aria-label="Bereich filtern"><button class="chip" aria-pressed="${S.ui.logArea==='all'}" data-act="larea" data-a="all">Alle</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${S.ui.logArea===a.id}" data-act="larea" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div>`;
  return h+`<div class="split"><div id="logList">${logList()}</div><div class="only-wide" id="logSide">${logSide()}</div></div>`;
 }
+/* ---------- Suche über offene und erledigte Aufgaben und Projekte ---------- */
+const SMAX=40;
+const sNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+function openSearch(){S.ui.sq='';location.hash='suche';lastRoute='suche';render(2);scrollTo(0,0);$('main').scrollTop=0;$('sq')?.focus()} /* direkt im Tipp fokussieren, sonst öffnet iOS die Tastatur nicht */
+function vSuche(){
+ const h=topbar()+banners()+`<h1>SUCHE</h1>`;
+ if(!allReady())return h+loadingView();
+ return h+`<div class="search">${ic('search')}<label class="sr" for="sq">Aufgaben und Projekte durchsuchen</label><input id="sq" type="search" enterkeyhint="search" placeholder="Aufgaben und Projekte" value="${esc(S.ui.sq||'')}" autocomplete="off"></div><div id="sList">${sList()}</div>`;
+}
+function sList(){
+ const w=sNorm(S.ui.sq).split(/\s+/).filter(Boolean);
+ if(!w.length)return `<p class="muted shint">Findet offene und erledigte Aufgaben, Projekte, Notizen und Unteraufgaben.</p>`;
+ const all=x=>{const n=sNorm(x);return w.every(q=>n.includes(q))},any=x=>{const n=sNorm(x);return w.some(q=>n.includes(q))};
+ const hint=t=>{if(all(t.title))return'';const u=(t.subs||[]).find(x=>any(x.t));if(u)return'Unteraufgabe: '+u.t;
+  const l=String(t.notes||'').split('\n').find(any);if(!l)return'';const i=Math.max(0,Math.min(...w.map(q=>sNorm(l).indexOf(q)).filter(i=>i>=0))-25);return'Notiz: '+(i?'…':'')+l.slice(i,i+90).trim()+(l.length>i+90?'…':'')};
+ const ts=T().filter(t=>AM[t.area]&&all([t.title,t.notes,...(t.subs||[]).map(x=>x.t),t.project&&S.projects[t.project]?.title,AM[t.area].name].join('\n')));
+ const ps=P().filter(p=>AM[p.area]&&all([p.title,p.goal,p.notes,AM[p.area].name].join('\n'))).sort((a,b)=>all(b.title)-all(a.title)||a.title.localeCompare(b.title));
+ const tf=(a,b)=>all(b.title)-all(a.title),open=ts.filter(t=>t.status!=='done').sort((a,b)=>tf(a,b)||cmp(a,b)),done=ts.filter(t=>t.status==='done').sort((a,b)=>tf(a,b)||(b.done||0)-(a.done||0));
+ const sec=(n,l,row)=>l.length?`<h2>${n} · <span class="num">${l.length}</span></h2><div class="list">${l.slice(0,SMAX).map(row).join('')}</div>${l.length>SMAX?`<p class="muted shint">+ ${l.length-SMAX} weitere. Tippe mehr ein, um einzugrenzen.</p>`:''}`:'';
+ const tr=t=>taskRow(t,{showArea:true,hint:hint(t)});
+ return sec('Offen',open,tr)+sec('Projekte',ps,p=>{const a=AM[p.area],st=projStats(p.id);return `<a class="rowc" href="#p-${esc(p.id)}" style="--ac:${a.c}">${ic(a.icon)}<span class="tt"><span>${esc(p.title)}</span><small>${esc(a.short)} · ${st.done}/${st.total} erledigt</small></span>${ic('right')}</a>`})+sec('Erledigt',done,tr)||`<div class="empty"><h3>Keine Treffer</h3></div>`;
+}
+/* ---------- Zahl am App-Symbol: heute fällig plus überfällig ---------- */
+let bdgSig='';
+function badge(){
+ if(!('setAppBadge' in navigator)||S.mode==='loading')return;
+ const td=today(),due=S.mode==='login'?[]:T().filter(t=>t.status!=='done'&&t.due).map(t=>t.due).sort(),n=due.filter(d=>d<=td).length,sig=td+'|'+due;
+ if(sig===bdgSig)return;bdgSig=sig;
+ (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
+ /* nur die Termine für sw.js ablegen: bei jeder Mitteilung zählt er neu, auch wenn die App zu ist */
+ if('caches' in window)caches.open('2do-badge').then(c=>c.put('due',new Response(JSON.stringify(due)))).catch(()=>{});
+}
 function logItems(){const q=S.ui.logQ.trim().toLowerCase();return T().filter(t=>t.status==='done'&&t.done&&(S.ui.logArea==='all'||t.area===S.ui.logArea)&&(!q||t.title.toLowerCase().includes(q)||(t.project&&S.projects[t.project]?.title.toLowerCase().includes(q)))).sort((a,b)=>b.done-a.done)}
 function logList(){const it=logItems();if(!it.length)return `<div class="empty"><h3>Noch nichts hier</h3><p class="muted">${S.ui.logQ?'Keine Treffer.':''}</p></div>`;
  const g={};it.forEach(t=>{const w=wkStart(dayOf(t.done));(g[w]=g[w]||[]).push(t)});
@@ -1346,17 +1379,17 @@ function navs(){const r=route(),cur=k=>r===k?'aria-current="page"':'';
  const tb=(k,l,i,on)=>`<a href="#${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`;
  const sig=r+'|'+isArea,TB=$('tabbar');if(TB.dataset.sig!==sig||!TB.firstChild){TB.dataset.sig=sig;tpReset();TB.innerHTML=tb('heute','Heute','cal',r==='heute')+tb('uebersicht','Übersicht','bars',r==='uebersicht'||isArea)+`<button class="tplus" data-act="plus" aria-label="${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}">${ic('plus')}<canvas width="312" height="312" aria-hidden="true"></canvas></button>`+tb('erledigt','Erledigt','checkc',r==='erledigt'||r==='rueckblick')+tb('adhs','Mindmap','brain',r==='adhs')}
  const pa=r.startsWith('p-')&&S.projects[r.slice(2)]?.area;
- $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}Mindmap</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
+ $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#suche" data-act="suche" ${cur('suche')}>${ic('search')}Suche</a><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}Mindmap</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
 }
 let rq=0,pendingRender=false;
 function render(force){
  if(!force){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render(true)});return}
- const ae=document.activeElement,m=$('main');
- if(ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&force!==2){pendingRender=true;if(route()==='erledigt'){const l=$('logList');if(l)l.innerHTML=logList()}return}
+ badge();const ae=document.activeElement,m=$('main');
+ if(ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&force!==2){pendingRender=true;if(route()==='erledigt'){const l=$('logList');if(l)l.innerHTML=logList()}else if(route()==='suche'){const l=$('sList');if(l){l.innerHTML=sList();pendingRender=false}}return}
  pendingRender=false;document.body.classList.toggle('login',S.mode==='login');if(S.mode==='login'){SOEL=null;m.innerHTML=vLogin();return}ensurePlan();
  const r=route();let html;
  if(r==='social'&&SOEL&&m.contains(SOEL)){const t=$('soTop');if(t)t.innerHTML=topbar()+banners();navs();return}
- if(r==='uebersicht')html=vUebersicht();else if(r==='erledigt')html=vErledigt();else if(r==='rueckblick')html=vRueck();else if(r==='mehr')html=vMehr();else if(r==='importlog')html=vImpLog();else if(r==='adhs')html=vMind();else if(r==='social')html=vSocial();
+ if(r==='uebersicht')html=vUebersicht();else if(r==='erledigt')html=vErledigt();else if(r==='suche')html=vSuche();else if(r==='rueckblick')html=vRueck();else if(r==='mehr')html=vMehr();else if(r==='importlog')html=vImpLog();else if(r==='adhs')html=vMind();else if(r==='social')html=vSocial();
  else if(r.startsWith('a-'))html=vArea(r.slice(2));else if(r.startsWith('p-'))html=vProject(r.slice(2));else html=vHeute();
  {const rc=r!==render.lr;render.lr=r;if(rc){m.classList.add('anim');clearTimeout(render.at);render.at=setTimeout(()=>m.classList.remove('anim'),1700)}}
  m.innerHTML=html;navs();document.body.classList.toggle('adhs',r==='adhs');if(r==='adhs')mindMount();if(r==='social')socialMount();
@@ -1617,7 +1650,7 @@ function seed(){if(T().length){toast('Es sind schon Aufgaben da.');return}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#scrim'))return;const a=b.dataset.act,id=b.dataset.id;
- if(a==='plus')plusAction();else if(a==='toggle'){const t0=S.tasks[id];if(t0&&t0.status!=='done')fxBurst(b);toggle(id);setTimeout(planCheck,420)}else if(a==='subx'){S.ui.exp={...(S.ui.exp||{}),[id]:!isExp(id)};render(true)}else if(a==='subtoggle'){const t=S.tasks[id];if(t&&t.subs){const i=+b.dataset.i,subs=t.subs.map((x,j)=>j===i?{...x,done:!x.done}:x);put('tasks',id,{...t,subs})}}else if(a==='edit')openTask(id);else if(a==='new')openTask(null,{...defaultsFromRoute(),...(b.dataset.area?{area:b.dataset.area}:{}),...(b.dataset.proj?{project:b.dataset.proj}:{})});
+ if(a==='suche'){e.preventDefault();openSearch()}else if(a==='plus')plusAction();else if(a==='toggle'){const t0=S.tasks[id];if(t0&&t0.status!=='done')fxBurst(b);toggle(id);setTimeout(planCheck,420)}else if(a==='subx'){S.ui.exp={...(S.ui.exp||{}),[id]:!isExp(id)};render(true)}else if(a==='subtoggle'){const t=S.tasks[id];if(t&&t.subs){const i=+b.dataset.i,subs=t.subs.map((x,j)=>j===i?{...x,done:!x.done}:x);put('tasks',id,{...t,subs})}}else if(a==='edit')openTask(id);else if(a==='new')openTask(null,{...defaultsFromRoute(),...(b.dataset.area?{area:b.dataset.area}:{}),...(b.dataset.proj?{project:b.dataset.proj}:{})});
  else if(a==='fmenu')fmenu(id);else if(a==='morefetch')moreFetch();else if(a==='seed')seed();
  else if(a==='afilter'){S.ui.areaFilter=b.dataset.f;render(true)}else if(a==='larea'){S.ui.logArea=b.dataset.a;render(true)}
  else if(a==='newproj')openProj(null,b.dataset.area);else if(a==='editproj')openProj(id);
@@ -1633,6 +1666,7 @@ if(e.target.id!=='goalForm')return;e.preventDefault();const inp=$('goalNew'),v=i
 let nT=null;
 document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='logq'){S.ui.logQ=el.value;$('logList').innerHTML=logList()}
+ else if(el.id==='sq'){S.ui.sq=el.value;$('sList').innerHTML=sList()}
  else if(el.id==='pnotes'){const pid=el.dataset.pid;$('savedNote').textContent='Speichert …';clearTimeout(nT);nT=setTimeout(()=>{const p=S.projects[pid];if(p&&p.notes!==el.value){put('projects',pid,{...p,notes:el.value})}const s=$('savedNote');if(s)s.textContent='Gespeichert ✓'},700)}});
 document.addEventListener('change',e=>{const el=e.target;if(el.classList.contains('gin')){const w=$('goalForm').dataset.w,s=settings(),g=[...((s.goals||{})[w]||[])],i=g.findIndex(x=>x.id===el.dataset.g);if(i<0)return;g[i]={...g[i],t:el.value.trim()||g[i].t};put('meta','settings',{...s,goals:{...(s.goals||{}),[w]:g}})}});
 /* swipe to swap + drag to reorder (focus cards) */
@@ -1658,7 +1692,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeShe
 
 if(window.visualViewport){const fit=()=>{const sc=$('scrim');if(!sc)return;const v=visualViewport;sc.style.height=v.height+'px';sc.style.transform=`translateY(${v.offsetTop}px)`};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 /* day change while open */
-setInterval(()=>{if(S.meta.plan&&S.meta.plan.date!==today()&&!plan())render()},60000);
+setInterval(()=>{badge();if(S.meta.plan&&S.meta.plan.date!==today()&&!plan())render()},60000);
 
 /* ---------- ADHS mindmap ---------- */
 const MCOL={it:'#5EE59A',reinigung:'#5CD6E0',musik:'#E27BD6'};
