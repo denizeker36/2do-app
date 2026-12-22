@@ -703,6 +703,7 @@ body>.app main>h1:first-of-type,#main>h1{position:relative;display:inline-block;
 /* Mindmap: keine Scrollleiste, nichts markierbar (Texte im Lesefenster und Eingabefelder bleiben kopierbar) */
 html:has(body.adhs),html:has(body.mfs){scrollbar-width:none}html:has(body.adhs)::-webkit-scrollbar,body.adhs main::-webkit-scrollbar{display:none}body.adhs main{scrollbar-width:none}
 html:has(body.mfs),body.mfs,body.mfs main{overflow:hidden!important}
+html:has(.sv){scrollbar-width:none}html:has(.sv)::-webkit-scrollbar,body:has(.sv) main::-webkit-scrollbar{display:none}
 .mindhost,.mind,.mind *,.so,.so *,.side,.tabbar{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mind .kwread,.mind .kwread *,.mind input,.mind textarea,.so input,.so select{user-select:text;-webkit-user-select:text}
 .svl{display:grid;gap:8px;margin-top:12px}.svl button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:rgba(11,20,33,.6);color:var(--ink);cursor:pointer;min-height:60px}.svl button[aria-pressed=true]{border-color:var(--cyan);background:rgba(39,220,231,.1)}.svl b{display:block;font-weight:600}.svl span span{color:var(--sub);font-size:13.5px;line-height:1.4;display:block}.svl i{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--sub);flex:none}.svl [aria-pressed=true] i{border:5px solid var(--cyan)}
@@ -1068,7 +1069,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222d';
+const BUILD_ID='20261222e';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
