@@ -1016,10 +1016,25 @@ function tier(t){const td=today();if(t.due&&t.due<=td)return 0;if(t.due&&diffD(t
 function cmp(a,b){return tier(a)-tier(b)||(a.due||'9999').localeCompare(b.due||'9999')||(a.sort??a.created)-(b.sort??b.created)||a.created-b.created}
 function ranked(ex){return T().filter(t=>t.status!=='done'&&!ex.has(t.id)&&!hid(t)).sort(cmp)}
 const PLAN_N=5;
-const hid=t=>!!(t.rep&&t.due&&diffD(today(),t.due)>3);
+/* Wiederholungen tauchen erst kurz vor Fälligkeit auf: ab dem ersten Erinnerungstag, sonst 3 Tage vorher.
+   Täglich und mehrmals pro Woche erst am Tag selbst. Gleiche Regel in supabase/functions/todo-push. */
+const lead=t=>(t.rem||[]).length?Math.max(...t.rem):t.rep.t==='d'||(t.rep.t==='w'&&(t.rep.days||[]).length>1)?0:3;
+const hid=t=>!!(t.rep&&t.due&&diffD(today(),t.due)>lead(t));
+/* Monatlich: Tag 31 heißt immer "letzter Tag des Monats" (28/29/30/31) */
+const eom=s=>{const d=pd(s);return ds(new Date(d.getFullYear(),d.getMonth()+1,0))};
+const mday=(s,old)=>{const d=pd(s).getDate(),l=pd(eom(s)).getDate();return old&&Math.min(old,l)===d?old:d===l?31:d};
+/* rem = [Tage vor Fälligkeit], verschickt von der Edge Function todo-push zur Uhrzeit des Deadline-Alarms */
+function remTxt(st){const r=st.rem||[];if(!r.length)return'';
+ if(!PUSH.on)return'Mitteilungen sind auf diesem Gerät aus. Einschalten unter Mehr.';
+ if(!PUSH.dl_on)return'Der Deadline-Alarm ist auf diesem Gerät aus. Einschalten unter Mehr.';
+ if(!st.due)return`Mitteilung um ${PUSH.dl_t} Uhr.`;
+ const td=today(),l=r.map(n=>addD(st.due,-n)).filter(d=>d>td||(d===td&&nowMin()<tMin(PUSH.dl_t))).sort();
+ return l.length?`Mitteilung am ${l.map(d=>WS[(pd(d).getDay()+6)%7]+' '+short(d)).join(', ')} um ${PUSH.dl_t} Uhr.`:st.rep?'Für diesen Termin schon vorbei, gilt ab dem nächsten.':'Dieser Zeitpunkt ist schon vorbei.'}
 const repB=t=>t.rep?`<span class="repb" title="Wiederholt sich: ${esc(REPL(t.rep))}" aria-label="Wiederholt sich">${ic('refresh')}</span>`:'';
-const REPL=r=>!r?'':r.t==='d'?'täglich':r.t==='w'?'wöchentlich '+(r.days||[]).map(d=>WS[(d+6)%7]).join('/'):'monatlich am '+r.day+'.';
-function nextOn(r,ref,incl){let d=incl?ref:addD(ref,1);
+const REPL=r=>!r?'':r.t==='d'?'täglich':r.n===3?'vierteljährlich':r.n===12?'jährlich':r.t==='w'?'wöchentlich '+(r.days||[]).map(d=>WS[(d+6)%7]).join('/'):r.day>=31?'monatlich am letzten Tag':'monatlich am '+r.day+'.';
+/* due = bisheriger Termin. Monatlich (n=1), vierteljährlich (n=3), jährlich (n=12) springt von dort immer ganze Zeiträume weiter. */
+function nextOn(r,ref,incl,due){let d=incl?ref:addD(ref,1);
+ if(r.t==='m'&&due){const x=pd(due),n=r.n||1;for(let k=n;;k+=n){const l=eom(ds(new Date(x.getFullYear(),x.getMonth()+k,1))),c=l.slice(0,8)+pad(Math.min(r.day||1,+l.slice(8)));if(c>ref)return c}}
  for(let i=0;i<400;i++){const x=pd(d);
   if(r.t==='d')return d;
   if(r.t==='w'&&(r.days||[]).includes(x.getDay()))return d;
@@ -1043,7 +1058,8 @@ function ensurePlan(){
  S.ui.planMade=td;const b=buildPlan();
  put('meta','plan',{date:td,focus:b.focus,quick:b.quick,extra:[],skip:[]});
 }
-const planIds=p=>p?[...p.focus,...p.quick,...(p.extra||[])].filter(id=>S.tasks[id]):[];
+const inPlan=id=>{const t=S.tasks[id];return !!t&&(t.status==='done'||!hid(t))};
+const planIds=p=>p?[...p.focus,...p.quick,...(p.extra||[])].filter(inPlan):[];
 function areaStats(a){
  const ts=T().filter(t=>t.area===a),ws=wkStart(today());
  const open=ts.filter(t=>t.status!=='done'&&!hid(t)),done=ts.filter(t=>t.status==='done');
@@ -1066,7 +1082,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222h';
+const BUILD_ID='20261222i';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1197,10 +1213,10 @@ function vHeute(){
  if(!allReady())return h+loadingView();
  if(!T().length)return h+onboarding();
  if(!p)return h+loadingView();
- if(WIDE()){const F0=[...p.focus,...p.quick].filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X0=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));return dash(F0,X0,ids,pct)}
+ if(WIDE()){const F0=[...p.focus,...p.quick].filter(inPlan).map(id=>({...S.tasks[id],id})),X0=(p.extra||[]).filter(inPlan).map(id=>({...S.tasks[id],id}));return dash(F0,X0,ids,pct)}
  const tab=homeTab();
  if(tab!=='plan'&&AM[tab])return h+`<div id="homePanel" class="${slideCls()}">${areaList(tab)}</div>`;
- const F=[...p.focus,...p.quick].filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(id=>S.tasks[id]).map(id=>({...S.tasks[id],id}));
+ const F=[...p.focus,...p.quick].filter(inPlan).map(id=>({...S.tasks[id],id})),X=(p.extra||[]).filter(inPlan).map(id=>({...S.tasks[id],id}));
  let L=`<h2 class="sr">Fokus</h2><div class="focus" id="focusList">${F.map((t,i)=>focusCard(t,i,F.length)).join('')||'<p class="muted">Keine Fokus-Aufgabe offen.</p>'}</div>`;
  if(X.length)L+=`<h2>Nachgeholt</h2><div class="list">${X.map(t=>taskRow(t,{showArea:true})).join('')}</div>`;
  if(ts.length&&done===ts.length)L+=allDone();
@@ -1285,7 +1301,7 @@ function sList(){
 let bdgSig='';
 function badge(){
  if(!('setAppBadge' in navigator)||S.mode==='loading')return;
- const td=today(),due=S.mode==='login'?[]:T().filter(t=>t.status!=='done'&&t.due&&!hid(t)).map(t=>t.due).sort(),n=due.filter(d=>d<=td).length,sig=td+'|'+due;
+ const td=today(),due=S.mode==='login'?[]:T().filter(t=>t.status!=='done'&&t.due).map(t=>t.due).sort(),n=due.filter(d=>d<=td).length,sig=td+'|'+due;
  if(sig===bdgSig)return;bdgSig=sig;
  (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
  /* nur die Termine für sw.js ablegen: bei jeder Mitteilung zählt er neu, auch wenn die App zu ist */
@@ -1445,7 +1461,7 @@ function toggle(id){const t=S.tasks[id];if(!t)return;
   put('tasks',id,{...t,status:done?'done':'open',done:done?now:null,...(t.subs&&t.subs.length?{subs}:{})});
   let nid=null;
   if(!done&&t.nxt&&S.tasks[t.nxt]&&S.tasks[t.nxt].status!=='done')del('tasks',t.nxt);
-  if(done&&t.rep){const ref=(t.due&&t.due>today())?t.due:today();const nd=nextOn(t.rep,ref,false);nid=uid('t');
+  if(done&&t.rep){const ref=(t.due&&t.due>today())?t.due:today();const nd=nextOn(t.rep,ref,false,t.due);nid=uid('t');
    put('tasks',id,{...S.tasks[id],nxt:nid});
    put('tasks',nid,{...t,status:'open',done:null,defer:0,created:now,sort:now,due:nd,nxt:null,subs:(t.subs||[]).map(x=>({...x,done:false}))});fillPlan()}
   if(!done)toastHide();
@@ -1455,7 +1471,7 @@ function toggle(id){const t=S.tasks[id];if(!t)return;
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   setTimeout(go,650)}else go()}
 function savePlan(p){put('meta','plan',{...p})}
-function fillPlan(){const p=plan();if(!p){S.ui.planMade='';return}const f=[...p.focus];let ch=false;const ex=()=>new Set([...f,...p.quick,...(p.extra||[]),...(p.skip||[])]);
+function fillPlan(){const p=plan();if(!p){S.ui.planMade='';return}const f=p.focus.filter(inPlan);let ch=f.length!==p.focus.length;const ex=()=>new Set([...f,...p.quick,...(p.extra||[]),...(p.skip||[])]);
  for(const t of ranked(ex())){if(f.length>=PLAN_N)break;f.push(t.id);ch=true}
  if(ch)savePlan({...p,focus:f})}
 function nextCandidate(p){const ex=new Set([...planIds(p),...(p.skip||[])]);return ranked(ex)[0]||null}
@@ -1503,50 +1519,57 @@ function tap(el,fn){let sx=0,sy=0,ok=false,last=0;
  el.addEventListener('pointerup',e=>{if(ok&&Math.abs(e.clientX-sx)<10&&Math.abs(e.clientY-sy)<10){ok=false;last=Date.now();e.preventDefault();fn()}});
  el.addEventListener('pointercancel',()=>{ok=false});
  el.addEventListener('click',e=>{if(Date.now()-last<700)return;fn()})}
+const repK=r=>!r?'none':r.n===3?'q':r.n===12?'y':r.t;
 function openTask(id,def={}){
  const t=id?{...S.tasks[id],id}:{title:'',area:def.area||'it',prio:'P3',quick:false,due:null,project:def.project||null,notes:''};
- const st={...t,subs:(t.subs||[]).map(x=>({...x})),rep:t.rep?{...t.rep}:null};
+ const st={...t,subs:(t.subs||[]).map(x=>({...x})),rep:t.rep?{...t.rep}:null,rem:[...(t.rem||[])]};
  const draw=()=>{
   const projs=P().filter(p=>p.area===st.area),td=today(),tm=addD(td,1);
-  const dmode=!st.due?'none':st.due===td?'today':st.due===tm?'tomorrow':'date';
+  const dmode=!st.due?'none':st.due===td?'today':st.due===tm?'tomorrow':st.due===eom(td)?'eom':'date';
   return `<h3 id="sheetT">${id?'Aufgabe bearbeiten':'Neue Aufgabe'}</h3>
   <form id="tform" novalidate>
   <div class="fld"><label for="f-title">Aufgabe</label><input class="tin" id="f-title" value="${esc(st.title)}" placeholder="Was ist zu tun?" autocomplete="off" ${id?'':'autofocus'} aria-describedby="f-err"><div class="err" id="f-err"></div></div>
   <div class="fld"><span class="lbl" id="l-area">Bereich</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-area">${AREAS.map(a=>`<button type="button" class="chip" role="radio" style="--ac:${a.c}" aria-checked="${st.area===a.id}" data-set="area" data-v="${a.id}">${ic(a.icon)}${esc(a.name)}</button>`).join('')}</div></div>
   <div class="fld"><span class="lbl" id="l-prio">Priorität</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-prio">${['P1','P2'].map(k=>{const p=PRIOS[k];return `<button type="button" class="chip" role="radio" style="--ac:${p.c};--pc:${p.c}" aria-checked="${st.prio===k}" data-set="prio" data-v="${k}"><span class="dot"></span>${p.l}</button>`}).join('')}</div></div>
-  <div class="fld"><span class="lbl" id="l-due">Deadline</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-due">${[['today','Heute'],['tomorrow','Morgen'],['date','Datum'],['none','Ohne Termin']].map(([k,l])=>`<button type="button" class="chip" role="radio" aria-checked="${dmode===k}" data-set="due" data-v="${k}">${l}</button>`).join('')}</div>${dmode==='date'||dmode==='today'||dmode==='tomorrow'?`<label class="sr" for="f-date">Datum</label><input type="date" class="din" id="f-date" value="${st.due||''}" style="margin-top:10px">`:''}</div>
+  <div class="fld"><span class="lbl" id="l-due">Deadline</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-due">${[['today','Heute'],['tomorrow','Morgen'],['eom','Monatsende'],['date','Datum'],['none','Ohne Termin']].map(([k,l])=>`<button type="button" class="chip" role="radio" aria-checked="${dmode===k}" data-set="due" data-v="${k}">${l}</button>`).join('')}</div>${dmode!=='none'?`<label class="sr" for="f-date">Datum</label><input type="date" class="din" id="f-date" value="${st.due||''}" style="margin-top:10px">`:''}</div>
   <div class="fld"><span class="lbl">Unteraufgaben${st.subs.length?` <span class="num muted">${st.subs.filter(x=>x.done).length}/${st.subs.length}</span>`:''}</span><div class="subs">${st.subs.map((x,i)=>`<div class="sub ${x.done?'done':''}"><button type="button" class="ckb" role="checkbox" aria-checked="${!!x.done}" data-sub="${i}" aria-label="${esc(x.t)} erledigt">${ic('check')}</button><span>${esc(x.t)}</span><button type="button" class="tapper more" data-subdel="${i}" aria-label="Unteraufgabe löschen">${ic('x')}</button></div>`).join('')}<div class="subadd"><label class="sr" for="f-sub">Neue Unteraufgabe</label><input class="sel" id="f-sub" placeholder="Unteraufgabe hinzufügen" autocomplete="off" enterkeyhint="done"><button type="button" class="btn sm" data-set="subadd">${ic('plus')}</button></div></div></div>
-  <div class="fld"><span class="lbl" id="l-rep">Wiederholen</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-rep">${[['none','Nie'],['d','Täglich'],['w','Wöchentlich'],['m','Monatlich']].map(([k,l])=>`<button type="button" class="chip" role="radio" aria-checked="${(st.rep?st.rep.t:'none')===k}" data-set="rep" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="fld"><span class="lbl" id="l-rep">Wiederholen</span><div class="wrapchips" role="radiogroup" aria-labelledby="l-rep">${[['none','Nie'],['d','Täglich'],['w','Wöchentlich'],['m','Monatlich'],['q','Vierteljährlich'],['y','Jährlich']].map(([k,l])=>`<button type="button" class="chip" role="radio" aria-checked="${repK(st.rep)===k}" data-set="rep" data-v="${k}">${l}</button>`).join('')}</div>
    ${st.rep&&st.rep.t==='w'?`<div class="wrapchips" style="margin-top:10px" role="group" aria-label="Wochentage">${[1,2,3,4,5,6,0].map(d=>`<button type="button" class="chip" aria-pressed="${(st.rep.days||[]).includes(d)}" data-set="wday" data-v="${d}">${WS[(d+6)%7]}</button>`).join('')}</div>`:''}
-   ${st.rep&&st.rep.t==='m'?`<div class="wrapchips" style="margin-top:10px;align-items:center"><label for="f-mday" class="muted">Am Tag</label><select class="sel" id="f-mday" style="width:auto">${Array.from({length:31},(_,i)=>`<option ${st.rep.day===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>`:''}</div>
+   ${st.rep&&st.rep.n?`<p class="muted" style="font-size:13px;margin:8px 0 0">Gerechnet ab der Deadline oben.</p>`:''}
+   ${st.rep&&st.rep.t==='m'&&!st.rep.n?`<div class="wrapchips" style="margin-top:10px;align-items:center"><label for="f-mday" class="muted">Am Tag</label><select class="sel" id="f-mday" style="width:auto">${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${st.rep.day===i+1?'selected':''}>${i===30?'letzter Tag':i+1}</option>`).join('')}</select></div>`:''}</div>
+  ${(st.due||st.rep)&&!(st.rep&&st.rep.t==='d')?`<div class="fld"><span class="lbl" id="l-rem">Vorher erinnern</span><div class="wrapchips" role="group" aria-labelledby="l-rem">${[1,2,3,4].map(n=>`<button type="button" class="chip" aria-pressed="${st.rem.includes(n)}" data-set="rem" data-v="${n}">${n===1?'1 Tag':n+' Tage'}</button>`).join('')}</div><p class="muted" id="f-remh" role="status" style="font-size:13px;margin:8px 0 0">${remTxt(st)}</p></div>`:''}
   <div class="fld"><label for="f-proj">Projekt</label><select class="sel" id="f-proj"><option value="">Kein Projekt</option>${projs.map(p=>`<option value="${p.id}" ${st.project===p.id?'selected':''}>${esc(p.title)}</option>`).join('')}</select></div>
   <div class="fld"><label for="f-notes">Notiz</label><textarea class="notes" id="f-notes" style="min-height:90px" placeholder="Optional">${esc(st.notes||'')}</textarea></div>
   <div class="acts">${id?`<button type="button" class="btn danger" data-set="delete">Löschen</button>`:''}${id&&S.tasks[id]&&S.tasks[id].status==='done'?`<button type="button" class="btn" data-set="reopen">Wieder öffnen</button>`:''}<button type="button" class="btn" data-set="cancel">Abbrechen</button><button type="submit" class="btn" style="border-color:var(--cyan);color:var(--cyan)">Speichern</button></div>
 </form>`};
- const sync=()=>{const f=$('f-title');if(f)st.title=f.value;const n=$('f-notes');if(n)st.notes=n.value;const pj=$('f-proj');if(pj)st.project=pj.value||null;const d=$('f-date');if(d&&d.value){if(d.value!==st.due&&st.rep&&st.rep.t==='m')st.rep.day=pd(d.value).getDate();st.due=d.value};const md=$('f-mday');if(md&&st.rep)st.rep.day=+md.value};
+ const sync=()=>{const f=$('f-title');if(f)st.title=f.value;const n=$('f-notes');if(n)st.notes=n.value;const pj=$('f-proj');if(pj)st.project=pj.value||null;const md=$('f-mday');if(md&&st.rep)st.rep.day=+md.value;const d=$('f-date');if(d&&d.value){if(d.value!==st.due&&st.rep&&st.rep.t==='m'){st.rep.day=mday(d.value,st.rep.day);if(md)md.value=st.rep.day}st.due=d.value}};
  const addSub=(quiet)=>{const i=$('f-sub');if(!i)return;const v=i.value.trim();if(!v)return;st.subs.push({id:uid('s'),t:v,done:false});i.value='';if(!quiet)redraw()};
  const persistSubs=()=>{if(id&&S.tasks[id])put('tasks',id,{...S.tasks[id],subs:st.subs.map(x=>({...x}))})};
- const redraw=()=>{sync();const sh=$('scrim').querySelector('.sheet'),y=sh.scrollTop;sh.innerHTML=draw();sh.scrollTop=y;bind()};
+ const redraw=(keep)=>{if(!keep)sync();const sh=$('scrim').querySelector('.sheet'),y=sh.scrollTop;sh.innerHTML=draw();sh.scrollTop=y;bind()};
  const save=()=>{sync();addSub(true);const title=st.title.trim();if(!title){$('f-err').textContent='Bitte gib der Aufgabe einen Titel.';$('f-title').focus();return}
   if(st.project&&S.projects[st.project]?.area!==st.area)st.project=null;
   const now=Date.now(),base=id?S.tasks[id]:{status:'open',created:now,done:null,defer:0,sort:now};
   const obj={...base,title,area:st.area,prio:st.prio,quick:!!st.quick,due:st.due||null,project:st.project||null,notes:(st.notes||'').trim(),subs:st.subs.filter(x=>x.t),rep:st.rep&&(st.rep.t!=='w'||(st.rep.days||[]).length)?st.rep:null};
   if(obj.rep&&!obj.due)obj.due=nextOn(obj.rep,today(),true);
   if(!obj.rep)delete obj.rep;
+  if(st.rem.length&&obj.due&&!(obj.rep&&obj.rep.t==='d'))obj.rem=[...st.rem].sort();else delete obj.rem;
   const nid=id||uid('t');put('tasks',nid,obj);fillPlan();closeSheet();toast(id?'Gespeichert':'Aufgabe angelegt')};
  const bind=()=>{
   $('tform').addEventListener('submit',e=>{e.preventDefault();save()});
   $('tform').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();save()}});
   $('f-title').addEventListener('input',()=>{$('f-err').textContent=''});
+  const fd=$('f-date');if(fd)fd.addEventListener('change',()=>{sync();const h=$('f-remh');if(h)h.textContent=remTxt(st)});
+  const fm=$('f-mday');if(fm)fm.addEventListener('change',()=>{sync();st.due=nextOn(st.rep,today(),true);redraw(true)});
   const fs=$('f-sub');if(fs)fs.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addSub();const n=$('f-sub');if(n)n.focus()}});
   $('tform').querySelectorAll('[data-sub]').forEach(b=>tap(b,()=>{sync();const x=st.subs[+b.dataset.sub];x.done=!x.done;persistSubs();redraw()}));
   $('tform').querySelectorAll('[data-subdel]').forEach(b=>tap(b,()=>{sync();st.subs.splice(+b.dataset.subdel,1);persistSubs();redraw()}));
   $('tform').querySelectorAll('[data-set]').forEach(b=>tap(b,()=>{const k=b.dataset.set,v=b.dataset.v;
    if(k==='subadd'){sync();addSub();const n=$('f-sub');if(n)n.focus();return}
-   if(k==='rep'){sync();st.rep=v==='none'?null:v==='d'?{t:'d'}:v==='w'?{t:'w',days:[pd(st.due||today()).getDay()]}:{t:'m',day:pd(st.due||today()).getDate()};redraw();return}
+   if(k==='rep'){sync();st.rep=v==='none'?null:v==='d'?{t:'d'}:v==='w'?{t:'w',days:[pd(st.due||today()).getDay()]}:{t:'m',day:mday(st.due||today())};if(v==='q'||v==='y'){st.rep.n=v==='q'?3:12;st.due=st.due||today()}redraw();return}
+   if(k==='rem'){sync();const n=+v;st.rem=st.rem.includes(n)?st.rem.filter(x=>x!==n):[...st.rem,n];redraw();return}
    if(k==='wday'){sync();const dd=st.rep.days||[],n=+v;st.rep.days=dd.includes(n)?dd.filter(x=>x!==n):[...dd,n];redraw();return}
    if(k==='area'){st.area=v;redraw()}else if(k==='prio'){st.prio=st.prio===v?'P3':v;redraw()}else if(k==='quick'){sync();st.quick=!st.quick;b.setAttribute('aria-checked',st.quick)}
-   else if(k==='due'){sync();st.due=v==='none'?null:v==='today'?today():v==='tomorrow'?addD(today(),1):(st.due&&st.due!==today()&&st.due!==addD(today(),1)?st.due:addD(today(),7));if(st.due&&st.rep&&st.rep.t==='m')st.rep.day=pd(st.due).getDate();redraw()}
+   else if(k==='due'){sync();st.due=v==='none'?null:v==='today'?today():v==='tomorrow'?addD(today(),1):v==='eom'?eom(today()):(st.due&&st.due!==today()&&st.due!==addD(today(),1)&&st.due!==eom(today())?st.due:addD(today(),7));if(st.due&&st.rep&&st.rep.t==='m')st.rep.day=mday(st.due);redraw(true)}
    else if(k==='reopen'){closeSheet();toggle(id)}else if(k==='cancel')closeSheet();else if(k==='delete'){const was=S.tasks[id];del('tasks',id);closeSheet();toast('Aufgabe gelöscht','Rückgängig',()=>put('tasks',id,was))}}));
  };
  openSheet(draw(),bind,{focus:!id});

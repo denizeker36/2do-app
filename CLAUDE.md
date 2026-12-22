@@ -55,6 +55,11 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Social HQ "Was gerade zählt": `add(..., account)` gibt der Meldung Account-Farbe und Plattform-Zeichen, ohne Account bleibt sie blau.
 - Rückweg auf den Stand davor: Branch `backup-vor-stil-2026-12-22`.
 
+## Erinnerung und Wiederholung (22.12.2026)
+- `rem` in der Aufgabe = Liste der Tage vor Fälligkeit, z. B. [2]. Fehlt, wenn nichts gewählt ist. Verschickt von der Edge Function `todo-push` zur Uhrzeit des Deadline-Alarms. Quelle: `supabase/functions/todo-push/index.ts`, ausrollen nur nach "Ja".
+- `rep` {t:'m', day, n}: n fehlt = monatlich, 3 = vierteljährlich, 12 = jährlich. day 31 = letzter Tag des Monats.
+- Wiederholungen erscheinen erst ab dem ersten Erinnerungstag, sonst 3 Tage vorher (`lead`/`hid`). Täglich und mehrmals pro Woche erst am Tag selbst. Dieselbe Regel steht in `todo-push`, beide zusammen ändern.
+
 ## Suche und Zahl am App-Symbol (22.12.2026)
 - `#suche` (`vSuche`/`sList` in index.html): offene und erledigte Aufgaben samt Notizen und Unteraufgaben, dazu Projekte. Handy: Lupe oben rechts, PC: Seitenleiste. Zeigt auch Wiederholungen, die `hid()` sonst ausblendet.
-- Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig, ohne `hid()`. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.
+- Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.
