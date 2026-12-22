@@ -34,6 +34,12 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Nach Änderungen: Syntax prüfen (z. B. node --check auf das extrahierte Script) und Deniz sagen, dass er die App neu laden soll.
 
 ## Social HQ (Bereich #social)
-- Eigene Datei `social.js` (lazy geladen wie `wissen.js`), Bilder in `social/`. Liest nur die Tabelle `social_docs`, schreibt nie. Fasst Aufgaben und Sync nicht an.
+- Eigene Datei `social.js` (lazy geladen wie `wissen.js`). Liest nur die Tabelle `social_docs`, schreibt nie. Fasst Aufgaben und Sync nicht an.
 - `social_docs` (coll accounts|catalog|snaps|daily, id, data): geschrieben nur von der täglichen Abfrage (20:17, Claude-Aufgabe "Social-Media-Daten einsammeln").
 - Rückweg auf den Stand davor: Branch `backup-vor-socialhq-2026-12-22`.
+
+## Mindmap (Route bleibt #adhs) und Bildschirmschoner
+- Der Bereich heißt in der App "Mindmap", intern weiter `adhs`.
+- Ein Bildschirmschoner für die ganze App: `schoner.js`, Start nach 30 s ohne Eingabe (Block "Bildschirmschoner" in index.html), nutzt `mind3d.js` im Modus flug | uhr | gehirn. Auswahl unter Mehr, gespeichert je Gerät in localStorage `2do-schoner`. Nicht bei offenem Formular oder aktivem Eingabefeld.
+- `mind3d.js` nie direkt ändern, sondern `src/mind3d.src.js` und neu bündeln (README-3d.txt).
+- Rückweg auf den Stand davor: Branch `backup-vor-schoner-2026-12-22`.
