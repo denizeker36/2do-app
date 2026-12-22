@@ -61,5 +61,5 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Wiederholungen erscheinen erst ab dem ersten Erinnerungstag, sonst 3 Tage vorher (`lead`/`hid`). Täglich und mehrmals pro Woche erst am Tag selbst. Dieselbe Regel steht in `todo-push`, beide zusammen ändern.
 
 ## Suche und Zahl am App-Symbol (22.12.2026)
-- `#suche` (`vSuche`/`sList` in index.html): offene und erledigte Aufgaben samt Notizen und Unteraufgaben, dazu Projekte. Handy: Lupe oben rechts, PC: Seitenleiste. Zeigt auch Wiederholungen, die `hid()` sonst ausblendet.
+- `#suche` (`vSuche`/`sList` in index.html): offene und erledigte Aufgaben samt Notizen und Unteraufgaben, dazu Projekte. Handy: Lupe oben rechts, PC: Suchfeld ganz oben rechts (`sBtn`) oder ⌘K. Zeigt auch Wiederholungen, die `hid()` sonst ausblendet.
 - Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.

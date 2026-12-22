@@ -434,7 +434,11 @@ h2{margin:16px 0 8px;font-size:12px}
 .tplus svg{width:26px;height:26px}.tplus:active{transform:scale(.94)}
 .fab{display:none!important}
 .gear{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub);background:rgba(11,20,33,.6)}.gear svg{width:20px;height:20px}
-@media(min-width:900px){.gear{display:none}}
+@media(min-width:900px){.gear{display:none}.top{margin-bottom:12px}.logo+.topr{flex:1}
+ .gear.sbtn{display:flex;align-items:center;gap:10px;order:9;margin-left:auto;width:260px;height:42px;padding:0 10px 0 14px;border-radius:13px;font-size:15px;transition:border-color .15s,color .15s,box-shadow .15s}
+ .gear.sbtn span{flex:1;text-align:left}.gear.sbtn kbd{font:600 12px Inter,system-ui,sans-serif;color:var(--sub);border:1px solid var(--line);border-radius:7px;padding:3px 7px}
+ .gear.sbtn:hover{color:var(--ink);border-color:var(--cyan);box-shadow:0 0 14px rgba(39,220,231,.2)}}
+@media(max-width:899px){.sbtn span,.sbtn kbd{display:none}}
 .search input{color-scheme:dark}.search input:focus,.search input:focus-visible{outline:none!important;border:0!important;box-shadow:none!important}.search:focus-within{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,220,231,.25)}.shint{margin:14px 2px}.rowc .tt small.nt{color:var(--sub);opacity:.85;overflow-wrap:anywhere}a.rowc{text-decoration:none;color:inherit}a.rowc>.i{width:18px;height:18px;flex:none;color:var(--ac)}a.rowc>.i:last-child{color:var(--sub)}
 /* mindmap */
 .mindhost{position:relative;height:calc(100dvh - 160px - var(--safe-b) - var(--safe-t));min-height:380px;margin:4px -6px 0}
@@ -1082,7 +1086,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222i';
+const BUILD_ID='20261222j';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1154,8 +1158,10 @@ function miniArea(a){const s=areaStats(a.id);return `<a class="card mini" href="
 /* ---------- views ---------- */
 function statusPill(){if(S.mode==='cloud'){if(S.writeErr)return`<span class="pill warn"><i></i>Sync gestört</span>`;if(S.offline||outbox.length)return`<span class="pill warn" title="Änderungen werden gesendet, sobald du Netz hast"><i></i>${S.offline?'Offline':'Sendet …'}</span>`;if(!S.firstPull)return`<span class="pill"><i></i>Verbinde …</span>`;return`<span class="pill ok" title="Abgleich zwischen iPhone und MacBook"><i></i>Synchron</span>`}return`<span class="pill warn" title="Nur auf diesem Gerät gespeichert"><i></i>Nur dieses Gerät</span>`}
 const planDone=()=>{const p=plan();return p?planIds(p).filter(id=>S.tasks[id]&&S.tasks[id].status==='done').length:0};
+/* Suche: am Handy runde Lupe, am PC Suchfeld ganz oben rechts */
+const sBtn=()=>route()==='suche'?'':`<button class="gear sbtn" data-act="suche" aria-label="Suche" aria-keyshortcuts="Meta+K Control+K">${ic('search')}<span>Suchen</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Strg '}K</kbd></button>`;
 const topbar=()=>{const r=(location.hash||'#heute');const show=(r==='#heute'||r==='#')&&planDone();
- return `<div class="top"><span class="logo" aria-label="2DO">2DO</span><div class="topr">${r==='#suche'?'':`<button class="gear" data-act="suche" aria-label="Suche">${ic('search')}</button>`}<a class="gear" href="#mehr" aria-label="Mehr">${ic('gear')}</a>${show?`<button class="rfb" data-act="tidy" aria-label="Aktualisieren: Erledigtes aus dem Plan räumen">${ic('refresh')}<span class="rfn">${planDone()}</span></button>`:''}${statusPill()}</div></div>`};
+ return `<div class="top"><span class="logo" aria-label="2DO">2DO</span><div class="topr">${sBtn()}<a class="gear" href="#mehr" aria-label="Mehr">${ic('gear')}</a>${show?`<button class="rfb" data-act="tidy" aria-label="Aktualisieren: Erledigtes aus dem Plan räumen">${ic('refresh')}<span class="rfn">${planDone()}</span></button>`:''}${statusPill()}</div></div>`};
 function tidyPlan(){const p=plan();if(!p)return;const k=id=>S.tasks[id]&&S.tasks[id].status!=='done';
  const n=planDone();savePlan({...p,focus:p.focus.filter(k),quick:p.quick.filter(k),extra:(p.extra||[]).filter(k)});fillPlan();toast(n===1?'1 erledigte Aufgabe aufgeräumt':n+' erledigte Aufgaben aufgeräumt')}
 function banners(){let h='';
@@ -1242,7 +1248,7 @@ function spark(area){const ws=wkStart(today()),v=[];for(let i=7;i>=0;i--){const 
  const mx=Math.max(1,...v),W=300,H=46,pts=v.map((n,i)=>`${(i/(v.length-1)*(W-8)+4).toFixed(1)},${(H-6-(n/mx)*(H-14)).toFixed(1)}`).join(' ');
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Erledigt pro Woche, letzte 8 Wochen: ${v.join(', ')}"><polyline points="${pts}" fill="none" stroke="${AM[area].c}" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px ${AM[area].c})"/></svg><div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>vor 8 Wochen</span><span>diese Woche</span></div>`}
 function vArea(aid){const a=AM[aid];if(!a)return vHeute();const s=areaStats(aid),f=S.ui.areaFilter;
- let h=`<div class="top"><a class="back" href="#uebersicht">${ic('left')}Übersicht</a>${statusPill()}</div>`+banners();
+ let h=`<div class="top"><a class="back" href="#uebersicht">${ic('left')}Übersicht</a><div class="topr">${sBtn()}${statusPill()}</div></div>`+banners();
  h+=`<div class="card ahead" style="--ac:${a.c}"><div class="ibox">${ic(a.icon)}</div><div style="flex:1"><span class="alabel">Bereich</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(a.name)}</h1><div class="muted"><span class="num">${s.open}</span> offen · <span class="num">${s.wk}</span> diese Woche erledigt</div></div>${ring(s.pct,56,a.c,a.name+' erledigt',0,s.done+'/'+s.total)}</div>`;
  if(!allReady())return h+loadingView();
  h+=`<div class="card plain" style="padding:12px 14px;margin-top:12px">${spark(aid)}</div>`;
@@ -1259,7 +1265,7 @@ function vProject(pid){const p=S.projects[pid];
  if(!p){return topbar()+(allReady()?`<p class="muted">Dieses Projekt gibt es nicht mehr.</p><a class="btn" href="#uebersicht">Zur Übersicht</a>`:loadingView())}
  const a=AM[p.area],st=projStats(pid),ts=T().filter(t=>t.project===pid).sort((x,y)=>(x.status==='done')-(y.status==='done')||cmp(x,y));
  const od=p.deadline&&p.deadline<today()&&st.pct<100;
- let h=`<div class="top"><a class="back" href="#a-${a.id}">${ic('left')}${esc(a.name)}</a>${statusPill()}</div>`+banners();
+ let h=`<div class="top"><a class="back" href="#a-${a.id}">${ic('left')}${esc(a.name)}</a><div class="topr">${sBtn()}${statusPill()}</div></div>`+banners();
  h+=`<div class="card pbig" style="--ac:${a.c}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="alabel">${esc(a.name)} · Projekt</span><h1 style="font-size:clamp(26px,6vw,36px)">${esc(p.title)}</h1></div><button class="btn sm" data-act="editproj" data-id="${pid}">Bearbeiten</button></div>
  <p style="margin:8px 0 0;font-size:17px">${ic('flag')} ${esc(p.goal||'Noch kein Ziel formuliert.')}</p>
  <div class="bar" role="img" aria-label="${st.done} von ${st.total} erledigt, ${st.pct} Prozent"><i style="width:${st.pct}%"></i></div>
@@ -1379,7 +1385,7 @@ function navs(){const r=route(),cur=k=>r===k?'aria-current="page"':'';
  const tb=(k,l,i,on)=>`<a href="#${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`;
  const sig=r+'|'+isArea,TB=$('tabbar');if(TB.dataset.sig!==sig||!TB.firstChild){TB.dataset.sig=sig;tpReset();TB.innerHTML=tb('heute','Heute','cal',r==='heute')+tb('uebersicht','Übersicht','bars',r==='uebersicht'||isArea)+`<button class="tplus" data-act="plus" aria-label="${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}">${ic('plus')}<canvas width="312" height="312" aria-hidden="true"></canvas></button>`+tb('erledigt','Erledigt','checkc',r==='erledigt'||r==='rueckblick')+tb('adhs','Mindmap','brain',r==='adhs')}
  const pa=r.startsWith('p-')&&S.projects[r.slice(2)]?.area;
- $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#suche" data-act="suche" ${cur('suche')}>${ic('search')}Suche</a><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}Mindmap</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
+ $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}Mindmap</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
 }
 let rq=0,pendingRender=false;
 function render(force){
@@ -1689,6 +1695,7 @@ document.addEventListener('dragover',e=>{const c=e.target.closest?.('.fc');if(!c
 document.addEventListener('drop',e=>{const c=e.target.closest?.('.fc');if(!c||!dragId)return;e.preventDefault();const p=plan();if(p){const a=[...p.focus],i=a.indexOf(dragId),j=a.indexOf(c.dataset.fid);if(i>=0&&j>=0&&i!==j){a.splice(i,1);a.splice(j,0,dragId);savePlan({...p,focus:a})}}});
 document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.fc.drag,.fc.over').forEach(x=>x.classList.remove('drag','over'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('scrim'))closeSheet()});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='k'&&!$('scrim')&&S.mode!=='login'){e.preventDefault();if(document.body.classList.contains('mfs'))mfs(false);if(route()==='suche'){$('sq')?.focus();$('sq')?.select()}else openSearch()}});
 
 if(window.visualViewport){const fit=()=>{const sc=$('scrim');if(!sc)return;const v=visualViewport;sc.style.height=v.height+'px';sc.style.transform=`translateY(${v.offsetTop}px)`};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 /* day change while open */
