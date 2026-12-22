@@ -711,7 +711,6 @@ html:has(.sv){scrollbar-width:none}html:has(.sv)::-webkit-scrollbar,body:has(.sv
 /* Handy: Plustaste dreht sich zum Planeten (Social HQ) */
 .tplus{touch-action:none;-webkit-tap-highlight-color:transparent}.tplus canvas{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;pointer-events:none;display:none}
 .tplus.pl{background:radial-gradient(circle at 50% 45%,#12304a,#07101d 72%)!important;box-shadow:0 0 0 1.5px rgba(39,220,231,.55),0 0 30px rgba(39,220,231,.45)!important}.tplus.pl svg,.tplus.pl::after{display:none}.tplus.pl canvas{display:block}
-.tplus .tpl{position:absolute;left:50%;bottom:calc(100% + 20px);transform:translateX(-50%);padding:7px 14px;border-radius:99px;background:rgba(8,16,28,.94);border:1px solid rgba(39,220,231,.5);color:#fff;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .2s;pointer-events:none}.tplus.open .tpl{opacity:1;visibility:visible}
 /* iPhone-App: iOS lässt unten einen Streifen frei, dort liegt schon der Home-Balken */
 html.gap{--safe-b:0px;background:#0a0c18!important}
 /* Handy: Mindmap-Werkzeuge hinter einem Pfeil unten rechts, öffnen nach oben */
@@ -1069,7 +1068,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222e';
+const BUILD_ID='20261222f';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1332,7 +1331,7 @@ function route(){const h=(location.hash||'#heute').slice(1);return h||'heute'}
 function navs(){const r=route(),cur=k=>r===k?'aria-current="page"':'';
  const isArea=r.startsWith('a-')||r.startsWith('p-');
  const tb=(k,l,i,on)=>`<a href="#${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`;
- const sig=r+'|'+isArea,TB=$('tabbar');if(TB.dataset.sig!==sig||!TB.firstChild){TB.dataset.sig=sig;tpReset();TB.innerHTML=tb('heute','Heute','cal',r==='heute')+tb('uebersicht','Übersicht','bars',r==='uebersicht'||isArea)+`<button class="tplus" data-act="plus" aria-label="${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}">${ic('plus')}<canvas width="312" height="312" aria-hidden="true"></canvas><span class="tpl" aria-hidden="true">Social HQ</span></button>`+tb('erledigt','Erledigt','checkc',r==='erledigt'||r==='rueckblick')+tb('adhs','Mindmap','brain',r==='adhs')}
+ const sig=r+'|'+isArea,TB=$('tabbar');if(TB.dataset.sig!==sig||!TB.firstChild){TB.dataset.sig=sig;tpReset();TB.innerHTML=tb('heute','Heute','cal',r==='heute')+tb('uebersicht','Übersicht','bars',r==='uebersicht'||isArea)+`<button class="tplus" data-act="plus" aria-label="${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}">${ic('plus')}<canvas width="312" height="312" aria-hidden="true"></canvas></button>`+tb('erledigt','Erledigt','checkc',r==='erledigt'||r==='rueckblick')+tb('adhs','Mindmap','brain',r==='adhs')}
  const pa=r.startsWith('p-')&&S.projects[r.slice(2)]?.area;
  $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}Mindmap</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
 }
