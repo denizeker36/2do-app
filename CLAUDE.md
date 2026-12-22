@@ -47,3 +47,10 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Handy: Plustaste seitlich wischen dreht sie zum Planeten, Antippen öffnet `#social` (Block `TP` in index.html). Mindmap-Werkzeuge liegen hinter dem Pfeil unten rechts (`.mzt`, Klasse `mzo`).
 - iPhone-App: Klasse `gap` an `<html>`, wenn iOS unten einen Streifen freilässt.
 - Rückweg auf den Stand davor: Branch `backup-vor-plusplanet-2026-12-22`.
+
+## Stil der Mindmap (22.12.2026)
+- `blasen.js`: Farbblasen der 2D-Karte (Canvas `#mblasen` hinter dem SVG). Farben mischen sich wie echte Farbe (Kubelka-Munk), Ränder verschmelzen. Neu gerechnet nur, wenn sich Lage oder Farbe ändert, beim Ziehen grob und live (`mblasen(true)`).
+- Schrift von 3D, 2D, Deep Sea und Schoner-Namen steht an einer Stelle: CSS-Variable `--mf` (Oxanium). `--lz` vergrößert 2D-Namen beim Rauszoomen.
+- Deep Sea (`wissen.js`): nur die Zeichnung ist animiert, weiter nur lesend. Zeichnet nicht, wenn eine andere Seite offen ist.
+- Social HQ "Was gerade zählt": `add(..., account)` gibt der Meldung Account-Farbe und Plattform-Zeichen, ohne Account bleibt sie blau.
+- Rückweg auf den Stand davor: Branch `backup-vor-stil-2026-12-22`.
