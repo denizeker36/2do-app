@@ -305,7 +305,7 @@ textarea.notes{width:100%;min-height:200px;resize:vertical;border-radius:14px;bo
 
 /* desktop grids */
 .split{display:grid;gap:26px}
-.only-wide{display:none}
+.only-wide{display:none}.so-entry{margin:12px 0}.mlist .so-entry{margin:0}@media(min-width:900px){.so-entry{display:none}}
 @media(min-width:900px){
  .split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
  .only-wide{display:block}
@@ -809,6 +809,7 @@ const IC={
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
  alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ social:'<circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="19.6" cy="6.6" r="1.3"/>',
  brain:'<path d="M9.5 4.5A3 3 0 0 0 6.6 7 3.2 3.2 0 0 0 4.5 10a3 3 0 0 0 1.2 2.4A3.2 3.2 0 0 0 7 17.3a3 3 0 0 0 3 2.2c.7 0 1.4-.2 2-.6V5.2c-.6-.5-1.5-.7-2.5-.7z"/><path d="M14.5 4.5A3 3 0 0 1 17.4 7a3.2 3.2 0 0 1 2.1 3 3 3 0 0 1-1.2 2.4A3.2 3.2 0 0 1 17 17.3a3 3 0 0 1-3 2.2c-.7 0-1.4-.2-2-.6V5.2c.6-.5 1.5-.7 2.5-.7z"/><path d="M8.5 9.5H10M14 13.5h1.5M8.5 14H10"/>',
  gear:'<circle fill="currentColor" cx="5" cy="12" r="1.6"/><circle fill="currentColor" cx="12" cy="12" r="1.6"/><circle fill="currentColor" cx="19" cy="12" r="1.6"/>'};
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -1031,7 +1032,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261220z';
+const BUILD_ID='20261222a';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1181,7 +1182,7 @@ function vUebersicht(){
  for(let i=0;i<7;i++){const d=addD(ws,i),n=doneIn(d,addD(d,1)).length;days+=`<div class="day ${d===td?'today':''}" aria-label="${WS[i]}: ${n} erledigt"><span>${WS[i]}</span><span class="dots" aria-hidden="true">${Array.from({length:Math.min(5,Math.max(3,n))},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><b>${n}</b></div>`}
  let h=topbar()+banners()+`<h1>ÜBERSICHT</h1>`;
  if(!allReady())return h+loadingView();
- h+=`<div class="card plain week" style="margin-top:16px"><div class="eyebrow">Diese Woche erledigt</div><div class="days">${days}</div></div>`;
+ h+=`<div class="card plain week" style="margin-top:16px"><div class="eyebrow">Diese Woche erledigt</div><div class="days">${days}</div></div>`+soLink();
  h+=`<div class="areas wide4">${AREAS.map(areaCard).join('')}</div>`;
  const p=plan();if(p){const ts=planIds(p).map(id=>({...S.tasks[id],id}));h+=`<div class="only-wide"><h2>Tagesplan heute</h2><div class="list">${ts.map(t=>taskRow(t,{showArea:true})).join('')}</div></div>`}
  if(!T().length)h+=`<div style="margin-top:20px">${onboarding()}</div>`;
@@ -1250,13 +1251,20 @@ function appIcon(s){return `<svg width="${s}" height="${s}" viewBox="0 0 120 120
 function vMehr(){const wf=settings().weekFocus||'';
   const card=(inner)=>`<div class="card plain mcard">${inner}</div>`;
   let h=topbar()+banners()+`<h1>MEHR</h1>`;
-  {const u=impUnseen();h+=`<div class="mlist"><a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a><a class="card plain mlink" href="#importlog">${ic('gem')}<span class="grow">Aufgaben-Log (Obsidian)</span>${u?`<span class="ibadge" aria-label="${u} neu">${u}</span>`:''}${ic('right')}</a></div>`}
+  {const u=impUnseen();h+=`<div class="mlist">${soLink()}<a class="card plain mlink" href="#rueckblick">${ic('review')}<span class="grow">Wochenrückblick</span>${ic('right')}</a><a class="card plain mlink" href="#importlog">${ic('gem')}<span class="grow">Aufgaben-Log (Obsidian)</span>${u?`<span class="ibadge" aria-label="${u} neu">${u}</span>`:''}${ic('right')}</a></div>`}
   h+=card(pushSection());
   h+=card(`<h2>Wochenfokus</h2><div class="wrapchips"><button class="chip" aria-pressed="${!wf}" data-act="wfocus" data-a="">Keiner</button>${AREAS.map(a=>`<button class="chip" style="--ac:${a.c}" aria-pressed="${wf===a.id}" data-act="wfocus" data-a="${a.id}">${ic(a.icon)}${esc(a.short)}</button>`).join('')}</div><div class="menu" style="margin-top:12px"><button class="btn" data-act="replan">${ic('swap')} Plan neu erstellen</button></div>`);
   h+=card(`<h2>Konto &amp; Daten</h2><p class="muted" style="margin:0 0 10px">${S.mode==='cloud'?`Angemeldet${SESS&&SESS.email?' als '+esc(SESS.email):''}`:'Nur auf diesem Gerät'}</p><div class="menu">${S.mode==='cloud'?`<button class="btn" data-act="logout">Abmelden</button>`:`<button class="btn" data-act="gologin">Anmelden für Abgleich</button>`}<button class="btn" data-act="export">${ic('copy')} Daten als Text kopieren</button><button class="btn" data-act="import">${ic('plus')} Daten einfügen (Import)</button></div>`);
   if(T().length||P().length||(!T().length&&allReady()))h+=card(`<h2>Zurücksetzen</h2>${!T().length&&allReady()?`<div class="menu"><button class="btn" data-act="seed">${ic('plus')} Beispiel-Aufgaben laden</button></div>`:''}${T().length||P().length?`<div class="menu"><button class="btn danger" data-act="wipe">${ic('x')} Alles löschen</button></div>`:''}`);
   return h;
 }
+
+/* ---------- Social HQ (eigene Datei social.js, liest nur social_docs) ---------- */
+let SOEL=null;
+const soLink=()=>`<a class="card plain mlink so-entry" href="#social">${ic('social')}<span class="grow">Social HQ</span>${ic('right')}</a>`;
+function vSocial(){return `<div id="soTop">${topbar()+banners()}</div><div id="soHost"></div>`}
+function socialMount(){const h=$('soHost');if(!h)return;if(SOEL){h.replaceWith(SOEL);import('./social.js?v='+BUILD_ID).then(m=>m.resumeSocial()).catch(()=>{});return}
+ const el=SOEL=document.createElement('div');h.replaceWith(el);el.textContent='Social HQ wird geladen …';import('./social.js?v='+BUILD_ID).then(m=>m.mountSocial(el,api)).catch(()=>{SOEL=null;el.textContent='Social HQ konnte nicht geladen werden. Prüfe die Verbindung und öffne den Bereich noch mal.'})}
 
 /* ---------- nav ---------- */
 function route(){const h=(location.hash||'#heute').slice(1);return h||'heute'}
@@ -1265,19 +1273,20 @@ function navs(){const r=route(),cur=k=>r===k?'aria-current="page"':'';
  const tb=(k,l,i,on)=>`<a href="#${k}" ${on?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`;
  $('tabbar').innerHTML=tb('heute','Heute','cal',r==='heute')+tb('uebersicht','Übersicht','bars',r==='uebersicht'||isArea)+`<button class="tplus" data-act="plus" aria-label="${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}">${ic('plus')}</button>`+tb('erledigt','Erledigt','checkc',r==='erledigt'||r==='rueckblick')+tb('adhs','ADHS','brain',r==='adhs');
  const pa=r.startsWith('p-')&&S.projects[r.slice(2)]?.area;
- $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#adhs" ${cur('adhs')}>${ic('brain')}ADHS</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
+ $('side').innerHTML=`<span class="logo">2DO</span><a href="#heute" ${cur('heute')}>${ic('cal')}Heute</a><a href="#uebersicht" ${cur('uebersicht')}>${ic('grid')}Übersicht</a><div class="sep"></div>${AREAS.map(a=>`<a href="#a-${a.id}" style="--ac:${a.c}" ${r==='a-'+a.id||pa===a.id?'aria-current="page"':''}>${ic(a.icon)}${esc(a.name)}</a>`).join('')}<div class="sep"></div><a href="#erledigt" ${cur('erledigt')}>${ic('checkc')}Erledigt</a><a href="#rueckblick" ${cur('rueckblick')}>${ic('review')}Rückblick</a><div class="grow"></div><a href="#social" ${cur('social')}>${ic('social')}Social HQ</a><a href="#adhs" ${cur('adhs')}>${ic('brain')}ADHS</a><a href="#mehr" ${r==='mehr'||r==='importlog'?'aria-current="page"':''}>${ic('dots')}Mehr</a><button class="btn pri newbtn" data-act="plus" style="font-size:16px;min-height:50px">${ic('plus')} ${r==='adhs'?'Neuer Eintrag':'Neue Aufgabe'}</button><div style="margin-top:12px">${statusPill()}</div>`;
 }
 let rq=0,pendingRender=false;
 function render(force){
  if(!force){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render(true)});return}
  const ae=document.activeElement,m=$('main');
  if(ae&&m.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&force!==2){pendingRender=true;if(route()==='erledigt'){const l=$('logList');if(l)l.innerHTML=logList()}return}
- pendingRender=false;document.body.classList.toggle('login',S.mode==='login');if(S.mode==='login'){m.innerHTML=vLogin();return}ensurePlan();
+ pendingRender=false;document.body.classList.toggle('login',S.mode==='login');if(S.mode==='login'){SOEL=null;m.innerHTML=vLogin();return}ensurePlan();
  const r=route();let html;
- if(r==='uebersicht')html=vUebersicht();else if(r==='erledigt')html=vErledigt();else if(r==='rueckblick')html=vRueck();else if(r==='mehr')html=vMehr();else if(r==='importlog')html=vImpLog();else if(r==='adhs')html=vMind();
+ if(r==='social'&&SOEL&&m.contains(SOEL)){const t=$('soTop');if(t)t.innerHTML=topbar()+banners();navs();return}
+ if(r==='uebersicht')html=vUebersicht();else if(r==='erledigt')html=vErledigt();else if(r==='rueckblick')html=vRueck();else if(r==='mehr')html=vMehr();else if(r==='importlog')html=vImpLog();else if(r==='adhs')html=vMind();else if(r==='social')html=vSocial();
  else if(r.startsWith('a-'))html=vArea(r.slice(2));else if(r.startsWith('p-'))html=vProject(r.slice(2));else html=vHeute();
  {const rc=r!==render.lr;render.lr=r;if(rc){m.classList.add('anim');clearTimeout(render.at);render.at=setTimeout(()=>m.classList.remove('anim'),1700)}}
- m.innerHTML=html;navs();document.body.classList.toggle('adhs',r==='adhs');if(r==='adhs')mindMount();
+ m.innerHTML=html;navs();document.body.classList.toggle('adhs',r==='adhs');if(r==='adhs')mindMount();if(r==='social')socialMount();
  {const gv=$('gv');if(gv){if(r==='adhs'||matchMedia('(prefers-reduced-motion:reduce)').matches)gv.pause();else{const pr=gv.play();pr&&pr.catch&&pr.catch(()=>{})}}}
 }
 document.addEventListener('focusout',e=>{setTimeout(()=>{if(pendingRender){const ae=document.activeElement;if(!(ae&&$('main').contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))render(true)}},0)});

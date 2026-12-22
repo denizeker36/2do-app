@@ -32,3 +32,8 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Nicht anfassen: todo_cfg (Secrets, nie abfragen), docs, fin, push_*. todo_docs nur für das, was die App selbst tut.
 - Keine Passwörter, Tokens oder Keys in Code, Commits oder Chat. Secrets trägt Deniz selbst ein.
 - Nach Änderungen: Syntax prüfen (z. B. node --check auf das extrahierte Script) und Deniz sagen, dass er die App neu laden soll.
+
+## Social HQ (Bereich #social)
+- Eigene Datei `social.js` (lazy geladen wie `wissen.js`), Bilder in `social/`. Liest nur die Tabelle `social_docs`, schreibt nie. Fasst Aufgaben und Sync nicht an.
+- `social_docs` (coll accounts|catalog|snaps|daily, id, data): geschrieben nur von der täglichen Abfrage (20:17, Claude-Aufgabe "Social-Media-Daten einsammeln").
+- Rückweg auf den Stand davor: Branch `backup-vor-socialhq-2026-12-22`.
