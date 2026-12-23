@@ -15,7 +15,8 @@ export function createKarte(cv,small){
   const ctx=cv.getContext('2d'),spr={};
   const glow=c=>{if(spr[c])return spr[c];const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,c+'b0');g.addColorStop(.22,c+'58');g.addColorStop(.55,c+'18');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return spr[c]=s};
-  const motes=Array.from({length:small?34:76},(_,i)=>({x:(i*.6180339)%1,y:(i*.7548777+.13)%1,z:.12+((i*.37)%1)*.5,r:.5+((i*.71)%1)*1.5,p:i*1.9}));
+  /* Sterne in Ebenen: z = Tiefe, 0 steht still, 1 läge auf der Karte. Verschiebung und Zoom wirken je Ebene gleich, nur schwächer */
+  const stars=Array.from({length:small?150:300},(_,i)=>{const h=(i*.6180339)%1,q=((i*.4142135)%1);return{x:(i*.7548777+.21)%1,y:(i*.5698403+.13)%1,z:.05+h*h*.4,r:.45+q**5*1.5+h*.3,a:.3+q*q*.6,c:i%7===0?'#9fe9ff':i%11===0?'#e9b8ff':'#eaf4ff',p:i*1.9}});
   let L=[],by={},tops=[],I=null,lt=0;
 
   /* nodes: [{id,par,d,x,y,r,c,on}] – par null = Gehirn, on = nicht abgedunkelt, sel = Auswahl aktiv */
@@ -51,10 +52,10 @@ export function createKarte(cv,small){
     const T=now/1000,dt=Math.min(.05,Math.max(0,T-lt));lt=T;if(I){I.t+=dt*I.v;if(I.t>=I.end)I=null}
     const it=I?I.t:1e3,still=o.still,ez=still?1:1-Math.exp(-dt*8),K=cam.k,cx=W/2+cam.x,cy=H/2+cam.y,hb=still?.2:Math.max(0,Math.sin(T*OM))**6;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
-    /* Hintergrund: Schwebeteilchen in drei Tiefen, das Gehirn leuchtet in den Raum */
-    {const e=out((it-.55)/1.5),m=36;ctx.fillStyle='#bfe6ff';for(const p of motes){const wr=(v,s)=>((v%s)+s)%s,x=wr(p.x*(W+m*2)+cam.x*p.z+(still?0:Math.sin(T*.11+p.p)*16),W+m*2)-m,y=wr(p.y*(H+m*2)+cam.y*p.z-(still?0:T*(1.5+p.z*7)),H+m*2)-m;
-      ctx.globalAlpha=e*(.16+.3*p.z)*(still?1:.6+.4*Math.sin(T*.8+p.p));ctx.beginPath();ctx.arc(cx+(x-cx)*e,cy+(y-cy)*e,p.r*(.7+p.z),0,TAU);ctx.fill()}
-      const b=I?inout(it/.8):1,r=(330+30*hb)*K;dot('#4f9dff',cx,cy,r,b*(.36+.16*hb));dot('#b48cff',cx+40*K,cy+10*K,r*.7,b*.2)}
+    /* Hintergrund: Sterne vor dem Nebel, das Gehirn leuchtet in den Raum */
+    {const e=out((it-.35)/1.6),S=Math.max(W,H)*1.35;for(const p of stars){const k=1+(K-1)*p.z,L=S*k,wr=v=>v-L*Math.floor(v/L+.5),x=W/2+wr((p.x-.5)*L+cam.x*p.z),y=H/2+wr((p.y-.5)*L+cam.y*p.z);if(x<-4||x>W+4||y<-4||y>H+4)continue;
+        const r=p.r*(I?e:1);ctx.fillStyle=p.c;ctx.globalAlpha=e*p.a*(still?.8:.7+.3*Math.sin(T*(.5+p.z*2)+p.p));ctx.beginPath();ctx.arc(cx+(x-cx)*e,cy+(y-cy)*e,r,0,TAU);ctx.fill();if(p.r>1.5)dot(p.c,x,y,r*5,e*p.a*.35)}
+      const b=I?inout(it/.8):1,r=(330+30*hb)*K;dot('#4f9dff',cx,cy,r,b*(.26+.14*hb));dot('#b48cff',cx+40*K,cy+10*K,r*.7,b*.14)}
     ctx.setTransform(dpr*K,0,0,dpr*K,cx*dpr,cy*dpr);ctx.lineCap='round';ctx.lineJoin='round';
     /* Druckwelle, wenn das Gehirn fertig ist */
     if(I)for(const s of[.72,.92]){const u=(it-s)/1.15;if(u>0&&u<1){const e=out(u);ctx.strokeStyle=s<.8?'#8fe6ff':'#a99bff';ctx.beginPath();ctx.ellipse(0,0,50+e*460,40+e*395,0,0,TAU);for(const q of[1,.45,.12]){ctx.globalAlpha=(1-u)**2*Math.min(1,u*7)*.2/(q+.25);ctx.lineWidth=(46*(1-u)+4)*q;ctx.stroke()}}}
@@ -62,7 +63,7 @@ export function createKarte(cv,small){
     for(const n of L){const g=I?out((it-n.t0)/(n.t1-n.t0)):1;n.in=I?pop((it-n.t1+.1)/.5):1;n.a+=((n.on?1:.2)-n.a)*ez;if(g<=0)continue;
       const hot=n.id===o.drop,fl=o.flash&&o.flash[n.id]>now?(o.flash[n.id]-now)/1100:0,A=n.a;
       if(hot||fl){ctx.globalAlpha=hot?.9:fl;ctx.strokeStyle='#ffffff';ctx.lineWidth=n.w+(hot?5:6*fl);ctx.stroke(n.mid)}
-      ctx.globalAlpha=(L.sel&&n.on?.1:.055)*A*g;ctx.strokeStyle=n.g;if(g>=1)for(const q of[2.3,4,6.5]){ctx.lineWidth=n.w*q;ctx.stroke(n.mid)}
+      ctx.globalAlpha=(L.sel&&n.on?.1:.055)*(K>.85?.55:1)*A*g;ctx.strokeStyle=n.g;if(g>=1)for(const q of K>.85?[1.7,2.4,3.2,4.1,5.2,6.5]:[2.3,4,6.5]){ctx.lineWidth=n.w*q;ctx.stroke(n.mid)}
       ctx.globalAlpha=.88*A;ctx.fillStyle=n.g;ctx.fill(g>=1?n.body:shape(n,g));
       if(g<1){const p=pos(n,n.len*g);dot(n.c,p[0],p[1],30,.9);dot('#ffffff',p[0],p[1],11,1)}
       /* Impulse: rein aus der Uhrzeit berechnet, darum immer im Takt mit dem Gehirn */
