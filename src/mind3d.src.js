@@ -388,15 +388,6 @@ export function createMind3D(host,api){
   return ctrl;
 }
 
-// ---------- Nebel des 3D-Himmels als stehendes Bild für die 2D-Ansicht. Einmal rechnen, Grafikspeicher sofort wieder frei ----------
-export function drawSky2D(canvas,small){
-  let r=null;try{const w=small?720:1600,h=small?1280:1000;r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(w,h,false);
-    const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(small?88:64,w/h,.1,50);cam.rotation.set(SKY_VIEW[0],SKY_VIEW[1],0,'YXZ');
-    const g=new THREE.SphereGeometry(1,48,32),m=new THREE.ShaderMaterial({defines:{OCT:6},vertexShader:PLANET_V,side:THREE.BackSide,depthWrite:false,fragmentShader:SKY_F.replace('gl_FragColor=vec4(c,1.)','gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/170.,1.)')}),k=new THREE.Mesh(g,m);k.scale.setScalar(10);s.add(k);
-    r.render(s,cam);canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(r.domElement,0,0);g.dispose();m.dispose();return true}
-  catch(e){return false}finally{if(r){r.dispose();r.forceContextLoss()}}}
-const SKY_VIEW=[-.25,.6];
-
 // ---------- Plattgedrücktes Partikel-Gehirn für die 2D-Ansicht ----------
 export function createBrain2D(canvas,coarse){
   const ctx=canvas.getContext('2d'),Q=coarse?1.25:1.6,W=720,H=600,R=rng(5),n=coarse?2200:4200,P=[];let guard=0;
