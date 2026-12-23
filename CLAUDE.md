@@ -65,9 +65,9 @@ _u, due, area, done, prio, sort, subs, defer, notes, quick, title, status ('open
 - Zahl am App-Symbol: `badge()` in index.html, heute fällig plus überfällig. Legt nur die Termine im Cache `2do-badge` ab, `sw.js` zählt damit bei jeder Mitteilung neu. Auf dem iPhone nur als Home-Bildschirm-App mit erlaubten Mitteilungen.
 
 ## Start-Animation und Nervenbahnen (22.12.2026)
-- `karte.js`: Bahnen, Impulse, Schein und Lichtpunkte der 2D-Karte auf Canvas `#mbahn` hinter dem SVG. Das SVG enthält nur noch Punkte und Namen. Größe der Punkte: `mrad()` in index.html.
+- `karte.js`: Bahnen, Impulse, Schein der 2D-Karte auf Canvas `#mbahn` hinter dem SVG. Das SVG enthält nur noch Punkte und Namen. Größe der Punkte: `mrad()` in index.html.
 - Impulse laufen im Takt mit dem Herzschlag des Gehirns (`OM` in karte.js = 2.6 in `createBrain2D`, beide zusammen ändern).
 - Start-Animation bei jedem Öffnen und Wechsel der Ansicht: `mstart()` merkt sie vor, `mintro()` startet 2D, `c3.intro()` startet 3D. Antippen spult vor. Aus bei Ruhe-Modus und "Bewegung reduzieren". Der Bildschirmschoner bleibt ohne.
 - `blasen.js`: Form folgt den Ästen (`segs`) statt der äußeren Hülle, Farbmischung unverändert.
-- Hintergrund 2D: eigenes Nervengewebe, einmal gezeichnet in `#mfern` und `#mnah` (`drawGewebe` in karte.js), dazu Lichtpunkte in `draw`. Bewusst anders als das Weltall (3D) und das Meer (Deep Sea).
+- Hintergrund 2D: `gewebe.js`, lebendiges Nervengewebe per WebGL2 (Canvas `#mgewebe`): wiegende Zellen, Signale im Herzschlag (`OM` wie in karte.js), Reaktion auf die Maus, wächst beim Start vom Gehirn nach außen. Ohne WebGL2 bleibt der Farbverlauf. Bewusst anders als das Weltall (3D) und das Meer (Deep Sea). Keine großen, unscharfen Teile.
 - Zoom 2D: jedes Scrollen (Maus, Trackpad) zoomt zur Mausposition wie in 3D und Deep Sea, Verschieben durch Ziehen. Handy: zwei Finger zoomen und verschieben.
