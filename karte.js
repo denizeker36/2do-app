@@ -15,8 +15,8 @@ export function createKarte(cv,small){
   const ctx=cv.getContext('2d'),spr={};
   const glow=c=>{if(spr[c])return spr[c];const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,c+'b0');g.addColorStop(.22,c+'58');g.addColorStop(.55,c+'18');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return spr[c]=s};
-  /* Sterne in Ebenen: z = Tiefe, 0 steht still, 1 läge auf der Karte. Verschiebung und Zoom wirken je Ebene gleich, nur schwächer */
-  const stars=Array.from({length:small?150:300},(_,i)=>{const h=(i*.6180339)%1,q=((i*.4142135)%1);return{x:(i*.7548777+.21)%1,y:(i*.5698403+.13)%1,z:.05+h*h*.4,r:.45+q**5*1.5+h*.3,a:.3+q*q*.6,c:i%7===0?'#9fe9ff':i%11===0?'#e9b8ff':'#eaf4ff',p:i*1.9}});
+  /* Lichtpunkte im Gewebe: unscharf, glimmen langsam auf und ab. z = Tiefe, Verschiebung und Zoom wirken je Tiefe schwächer als auf der Karte */
+  const licht=Array.from({length:small?38:80},(_,i)=>{const h=(i*.6180339)%1,q=(i*.4142135)%1;return{x:(i*.7548777+.21)%1,y:(i*.5698403+.13)%1,z:.08+h*.4,r:3+q*q*13,a:.5-q*.3,c:['#a99bff','#7fe3d4','#ffc38a','#8fb4ff','#e59be0'][i%5],p:i*1.9}});
   let L=[],by={},tops=[],I=null,lt=0;
 
   /* nodes: [{id,par,d,x,y,r,c,on}] – par null = Gehirn, on = nicht abgedunkelt, sel = Auswahl aktiv */
@@ -52,9 +52,9 @@ export function createKarte(cv,small){
     const T=now/1000,dt=Math.min(.05,Math.max(0,T-lt));lt=T;if(I){I.t+=dt*I.v;if(I.t>=I.end)I=null}
     const it=I?I.t:1e3,still=o.still,ez=still?1:1-Math.exp(-dt*8),K=cam.k,cx=W/2+cam.x,cy=H/2+cam.y,hb=still?.2:Math.max(0,Math.sin(T*OM))**6;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
-    /* Hintergrund: Sterne vor dem Nebel, das Gehirn leuchtet in den Raum */
-    {const e=out((it-.35)/1.6),S=Math.max(W,H)*1.35;for(const p of stars){const k=1+(K-1)*p.z,L=S*k,wr=v=>v-L*Math.floor(v/L+.5),x=W/2+wr((p.x-.5)*L+cam.x*p.z),y=H/2+wr((p.y-.5)*L+cam.y*p.z);if(x<-4||x>W+4||y<-4||y>H+4)continue;
-        const r=p.r*(I?e:1);ctx.fillStyle=p.c;ctx.globalAlpha=e*p.a*(still?.8:.7+.3*Math.sin(T*(.5+p.z*2)+p.p));ctx.beginPath();ctx.arc(cx+(x-cx)*e,cy+(y-cy)*e,r,0,TAU);ctx.fill();if(p.r>1.5)dot(p.c,x,y,r*5,e*p.a*.35)}
+    /* Lichtpunkte im Nervengewebe, das Gehirn leuchtet in den Raum */
+    {const e=out((it-.35)/1.6),S=Math.max(W,H)*1.35;for(const p of licht){const k=1+(K-1)*p.z,Q=S*k,wr=v=>v-Q*Math.floor(v/Q+.5),x=W/2+wr((p.x-.5)*Q+cam.x*p.z),y=H/2+wr((p.y-.5)*Q+cam.y*p.z),g=still?.5:(.5+.5*Math.sin(T*(.22+p.z*.5)+p.p))**2;if(x<-20||x>W+20||y<-20||y>H+20)continue;
+        const X=cx+(x-cx)*e,Y=cy+(y-cy)*e;dot(p.c,X,Y,p.r,e*p.a*(.25+.75*g));dot('#ffffff',X,Y,p.r*.22,e*g*.6)}
       const b=I?inout(it/.8):1,r=(330+30*hb)*K;dot('#4f9dff',cx,cy,r,b*(.26+.14*hb));dot('#b48cff',cx+40*K,cy+10*K,r*.7,b*.14)}
     ctx.setTransform(dpr*K,0,0,dpr*K,cx*dpr,cy*dpr);ctx.lineCap='round';ctx.lineJoin='round';
     /* Druckwelle, wenn das Gehirn fertig ist */
@@ -85,3 +85,28 @@ export function createKarte(cv,small){
     size:id=>!I?1:by[id]?Math.max(0,by[id].in||0):0,
     /* Lichtkreise, in denen die Farbblasen schon sichtbar sind */
     bloom:()=>I?tops.map(t=>({x:t.x,y:t.y,r:t.R*out((I.t-t.t1+.12)/1.1)})):null}}
+
+/* Hintergrund der 2D-Karte, einmal gezeichnet: Nervenzellen mit verästelten Armen in dunklem Violett.
+   fern = Farbflächen und große unscharfe Zellen, nah = feine Zellen und lange Fasern. Bewusst schwach, damit die Karte vorne bleibt */
+export function drawGewebe(fern,nah,small){
+  let a=small?77:41;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const W=small?1000:2000,H=small?1700:1400,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+  const fleck=(x,X,Y,r,c)=>{const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,c);g.addColorStop(1,c.slice(0,7)+'00');x.fillStyle=g;x.fillRect(X-r,Y-r,r*2,r*2)};
+  /* Arm wächst als leicht gewundener Weg, wird dünner und teilt sich */
+  const arm=(x,X,Y,w,len,b,t)=>{let k=(R()-.5)*.05;const n=Math.ceil(len/9);for(let i=0;i<n;i++){const X0=X,Y0=Y;k+=(R()-.5)*.035;k*=.94;b+=k;X+=Math.cos(b)*9;Y+=Math.sin(b)*9;x.lineWidth=Math.max(.5,w*(1-i/n*.62));x.beginPath();x.moveTo(X0,Y0);x.lineTo(X,Y);x.stroke();if(t<2&&R()<.02)arm(x,X,Y,w*.45,len*.3,b+(R()<.5?-1:1)*(.6+R()*.5),t+1)}
+    if(t<4&&w>.7)for(const s of[-1,1])arm(x,X,Y,w*.5,len*(.5+R()*.28),b+s*(.28+R()*.42),t+1)};
+  const zelle=(x,X,Y,r,c)=>{x.strokeStyle=x.fillStyle=c;x.lineCap='round';const n=5+Math.floor(R()*3),o=R()*TAU;for(let i=0;i<n;i++)arm(x,X,Y,r*.62,r*(5+R()*4),o+i/n*TAU+(R()-.5)*.5,0);
+    x.beginPath();for(let i=0;i<=40;i++){const q=i/40*TAU,s=r*(1+.16*Math.sin(q*n+o)+.1*Math.sin(q*2+o*3));x.lineTo(X+Math.cos(q)*s,Y+Math.sin(q)*s)}x.fill()};
+  /* fern: klein gezeichnet und hochgezogen, das ergibt die Unschärfe */
+  {const s=10,[c,x]=mk(Math.ceil(W/s),Math.ceil(H/s));x.scale(1/s,1/s);let g=x.createRadialGradient(W/2,H*.46,0,W/2,H*.46,Math.hypot(W,H)*.56);g.addColorStop(0,'#1d1638');g.addColorStop(.5,'#110d25');g.addColorStop(1,'#080711');x.fillStyle=g;x.fillRect(0,0,W,H);
+    for(const[px,py,r,c]of[[.16,.24,.5,'#5a2f8c3c'],[.86,.2,.42,'#1f6b7a34'],[.78,.86,.52,'#7a2f6a32'],[.12,.88,.42,'#24508a34'],[.52,.5,.4,'#4636a02a']])fleck(x,W*px,H*py,Math.max(W,H)*r,c);
+    x.globalCompositeOperation='lighter';[[.1,.6,.9],[.9,.52,1.1],[.42,.06,.8],[.6,.98,1]].forEach(([px,py,q],i)=>{x.globalAlpha=.055;zelle(x,W*px,H*py,46*q,i%2?'#5fb8c4':'#8d74e0')});
+    fern.width=W/2;fern.height=H/2;const f=fern.getContext('2d');f.imageSmoothingQuality='high';f.drawImage(c,0,0,W/2,H/2);
+    /* feines Korn gegen Farbstufen im Dunkeln */
+    const im=f.getImageData(0,0,W/2,H/2),d=im.data;for(let i=0;i<d.length;i+=4){const n=R()*2.6-1.3;d[i]+=n;d[i+1]+=n;d[i+2]+=n}f.putImageData(im,0,0)}
+  /* nah */
+  {nah.width=W;nah.height=H;const x=nah.getContext('2d'),P=[],n=small?8:13;for(let g=0;P.length<n&&g<400;g++){const q=[W*(.04+R()*.92),H*(.04+R()*.92)];if(P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])>(small?330:390)))P.push(q)}
+    const C=['#a594f0','#6fcfd0','#c98fd8','#86a4f2'],[c,y]=mk(W,H);
+    P.forEach((p,i)=>zelle(y,p[0],p[1],8+R()*7,C[i%4]));
+    P.forEach((p,i)=>{const q=P[(i+3)%P.length],m=(R()-.5)*260;y.strokeStyle=C[(i+1)%4];y.lineWidth=1.3;y.beginPath();y.moveTo(p[0],p[1]);y.bezierCurveTo(p[0]+m,p[1]-m,q[0]+m,q[1]+m,q[0],q[1]);y.stroke()});
+    x.globalAlpha=.15;x.drawImage(c,0,0);x.globalAlpha=1;x.globalCompositeOperation='lighter';P.forEach((p,i)=>{fleck(x,p[0],p[1],64,C[i%4]+'30');fleck(x,p[0],p[1],9,i%3?'#ffffff40':'#ffd9a870')})}}
