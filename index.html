@@ -582,8 +582,9 @@ body.adhs #gv,body.adhs::after{display:none}
 .mbg .vg{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(2,5,10,.6) 100%)}
 @media (prefers-reduced-motion:reduce){.mbg i{animation:none!important}}
 
-.mbg .mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#030710}
-.mbg{background:#030710}
+/* Nebel wie im 3D-Schaubild, einmal gerechnet (drawSky2D). Bis er da ist, steht der Verlauf von Deep Sea */
+#msky{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;display:block;opacity:0;transition:opacity .9s;will-change:transform}#msky.on{opacity:1}
+.mbg{background:radial-gradient(ellipse at 50% 42%,#0c1d36 0%,#060d1a 55%,#03060d 100%)}
 .mbg .vg{background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(1,3,8,.45) 100%)}
 @media (prefers-reduced-motion:reduce){.comet,.waves,.rip{display:none}}
 @media (prefers-reduced-motion:reduce){.syn-g,.rbrain,.rh,.bob,.edge.hl,.mn .pulse,.mind.ss .edge{animation:none}}
@@ -1075,7 +1076,7 @@ const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notific
 const b64u=v=>{const p='='.repeat((4-v.length%4)%4),b=(v+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const tMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
-const BUILD_ID='20261222j';
+const BUILD_ID='20261223a';
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 {const BUILD=BUILD_ID;if(location.protocol!=='file:'&&navigator.onLine!==false)fetch('index.html?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD_ID='([^']+)'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('2do-upd-'+m[1])){sessionStorage.setItem('2do-upd-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 async function pushSave(){if(!PUSH.sub||S.mode!=='cloud'||!SESS)return;lsSet(PKEY,PUSH);
@@ -1729,7 +1730,7 @@ window.__MM=MM;function mfitCam(){const M=MM,w=M.svg.clientWidth||600,h=M.svg.cl
  const k=Math.max(.45,Math.min(1.25,Math.min(w/(b.x1-b.x0),(h-to-bo)/(b.y1-b.y0)))),c={x:-(b.x0+b.x1)/2*k,y:-(b.y0+b.y1)/2*k+(to-bo)/2,k};return c}
 function mfit(anim){const M=MM;if(!M.svg)return;const c=mfitCam();
  if(anim){M.tgt=c;M.tt=Date.now()}else if(M.ic)M.ic.to=c;else{M.cam=c;mcam()}}
-function mcam(){const M=MM;if(!M.svg)return;M.kd=true;const bc=M.el&&M.el.querySelector('#mbrain');if(bc){const k=M.cam.k,cx=(M.svg.clientWidth||0)/2+M.cam.x,cy=(M.svg.clientHeight||0)/2+M.cam.y;bc.style.transform=`translate(${cx-180*k}px,${cy-150*k}px) scale(${k})`}const bl=M.bpos&&M.el.querySelector('#mblasen');if(bl){const k=M.cam.k,b=M.bpos;bl.style.transform=`translate(${(M.svg.clientWidth||0)/2+M.cam.x+b.x*k}px,${(M.svg.clientHeight||0)/2+M.cam.y+b.y*k}px) scale(${k*b.s})`}const g=M.svg.querySelector('#mcam');const lz=Math.min(mphone()?1.1:1.5,Math.max(1,.78/M.cam.k)).toFixed(2);if(M.lz!==lz){M.lz=lz;M.svg.style.setProperty('--lz',lz)}if(g)g.setAttribute('transform',`translate(${(M.svg.clientWidth||0)/2+M.cam.x},${(M.svg.clientHeight||0)/2+M.cam.y}) scale(${M.cam.k})`)}
+function mcam(){const M=MM;if(!M.svg)return;M.kd=true;const bc=M.el&&M.el.querySelector('#mbrain');if(bc){const k=M.cam.k,cx=(M.svg.clientWidth||0)/2+M.cam.x,cy=(M.svg.clientHeight||0)/2+M.cam.y;bc.style.transform=`translate(${cx-180*k}px,${cy-150*k}px) scale(${k})`}const bl=M.bpos&&M.el.querySelector('#mblasen');if(bl){const k=M.cam.k,b=M.bpos;bl.style.transform=`translate(${(M.svg.clientWidth||0)/2+M.cam.x+b.x*k}px,${(M.svg.clientHeight||0)/2+M.cam.y+b.y*k}px) scale(${k*b.s})`}const g=M.svg.querySelector('#mcam');const sk=M.sky||(M.sky=M.el.querySelector('#msky'));if(sk){const q=(v,m)=>m*Math.tanh(v/1400);sk.style.transform=`translate(${q(M.cam.x,3.6).toFixed(3)}%,${q(M.cam.y,3.6).toFixed(3)}%)`}const lz=Math.min(mphone()?1.1:1.5,Math.max(1,.78/M.cam.k)).toFixed(2);if(M.lz!==lz){M.lz=lz;M.svg.style.setProperty('--lz',lz)}if(g)g.setAttribute('transform',`translate(${(M.svg.clientWidth||0)/2+M.cam.x},${(M.svg.clientHeight||0)/2+M.cam.y}) scale(${M.cam.k})`)}
 const mhx=c=>{c=c.replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16))};
 const mixc=(a,b,t)=>{const A=mhx(a),B=mhx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const mcurve=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return Math.abs(dx)>=Math.abs(dy)*.7?`M${a[0]},${a[1]}C${a[0]+dx*.55},${a[1]} ${b[0]-dx*.55},${b[1]} ${b[0]},${b[1]}`:`M${a[0]},${a[1]}C${a[0]},${a[1]+dy*.55} ${b[0]},${b[1]-dy*.55} ${b[0]},${b[1]}`};
@@ -1773,7 +1774,6 @@ function mcalm(on){const M=MM;M.calm=!!on;try{localStorage.setItem('2do-mm-calm'
  if(M.calm){M.want=false;if(M.ic){M.cam=M.ic.to;M.ic=null;mcam()}M.b2dirty=true;if(M.kt)M.kt.end();mintroApply();M.kd=true}
  if(M.c3)M.c3.calm(M.calm);
  if(M.svg){try{M.calm?M.svg.pauseAnimations():M.svg.unpauseAnimations()}catch(_){}}
- const v=M.el.querySelector('video.mv');if(v){M.calm?v.pause():v.play&&v.play().catch(()=>{})}
  if(M.calm)toast('Ruhe-Modus: alles steht still')}
 function mfilter(id){const M=MM,N=M.N||mnodes();id=id||null;M.sel=id;mbar(N);
  if(M.mode==='d3'&&M.c3){if(id)M.c3.focus(id);else M.c3.fit()}
@@ -1810,7 +1810,7 @@ function mblasen(fast){const M=MM;if(!M.el)return;if(!M.bm){M.bmp=M.bmp||import(
  const N=M.N,P=M.P,A=Object.keys(N).filter(k=>P[k]&&(N[k].par==='root'||!N[k].par||!P[N[k].par])).map(t=>{const segs=mdesc(N,t).filter(k=>P[k]&&k!==t&&P[N[k].par]).map(k=>[...P[N[k].par],...P[k]]);return{c:mcolor(N,t),top:P[t],segs}});
  const sig=(fast?'f':'')+JSON.stringify(A);if(M.bsig===sig)return;M.bsig=sig;M.bpos=M.bm.drawBlasen(cv,A,fast);mcam();mintroApply()}
 function m2Brain(){const M=MM;if(M.b2||M.b2p||!M.el)return;let cv=M.el.querySelector('#mbrain');if(!cv){cv=document.createElement('canvas');cv.id='mbrain';cv.width=720;cv.height=600;M.el.insertBefore(cv,M.svg)}
- M.b2p=m3mod().then(mod=>{M.b2=mod.createBrain2D(cv,matchMedia('(pointer:coarse)').matches);M.b2dirty=true;mcam()}).catch(()=>{M.b2p=null;M.wt=0})}
+ M.b2p=m3mod().then(mod=>{M.b2=mod.createBrain2D(cv,matchMedia('(pointer:coarse)').matches);M.b2dirty=true;mcam();const sk=M.el.querySelector('#msky');if(sk&&mod.drawSky2D(sk,mphone()))sk.classList.add('on')}).catch(()=>{M.b2p=null;M.wt=0})}
 function m3Enter(N){const M=MM;
  if(M.sel&&M.sel!=='root'&&!N[M.sel]){M.sel=null;if(M.c3)M.c3.focus(null)}
  if(M.c3){M.c3.sync(N,M.P);if(M.want){M.want=false;M.c3.intro()}M.c3.start();mbar(N);return}
@@ -1846,14 +1846,14 @@ function mzoom(cx,cy,f){const M=MM,r=M.svg.getBoundingClientRect(),k=Math.max(.2
 const mseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2;t=Math.max(.08,Math.min(.92,t));return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy))};
 function mactive(){const M=MM;M.last=Date.now();if(M.ss){M.ss=false;M.tgt=null;M.tr=null;M.steps=null;if(M.el){M.el.classList.remove('ss');M.svg&&M.svg.querySelectorAll('.mn.tf').forEach(x=>x.classList.remove('tf'))}}}
 function mdown(e){const M=MM;mactive();M.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{M.svg.setPointerCapture(e.pointerId)}catch(_){}
- if(M.ptrs.size===2){const [a,b]=[...M.ptrs.values()];M.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};M.drag=null;M.pan=null;return}
+ if(M.ptrs.size===2){const [a,b]=[...M.ptrs.values()];M.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};M.drag=null;M.pan=null;return}
  const g=e.target.closest&&e.target.closest('.mn');if(!M.skd)M.tgt=null;M.skd=false;
  if(g){const id=g.dataset.id;if(id==='root'){M.drag={id,moved:false,sx:e.clientX,sy:e.clientY,root:true};return}
   const N=M.N,ids=mdesc(N,id),orig={};ids.forEach(k=>orig[k]=[...(M.P[k]||[0,0])]);
   M.drag={id,ids,orig,sx:e.clientX,sy:e.clientY,w0:mpoint(e),moved:false}}
  else M.pan={sx:e.clientX,sy:e.clientY,cx:M.cam.x,cy:M.cam.y,moved:false}}
 function mmove(e){const M=MM;if(!M.ptrs.has(e.pointerId))return;M.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});M.last=Date.now();
- if(M.pinch&&M.ptrs.size===2){const [a,b]=[...M.ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(M.pinch.d>0){mzoom((a.x+b.x)/2,(a.y+b.y)/2,d/M.pinch.d)}M.pinch.d=d;return}
+ if(M.pinch&&M.ptrs.size===2){const [a,b]=[...M.ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const px=(a.x+b.x)/2,py=(a.y+b.y)/2;M.cam.x+=px-M.pinch.x;M.cam.y+=py-M.pinch.y;M.pinch.x=px;M.pinch.y=py;if(M.pinch.d>0)mzoom(px,py,d/M.pinch.d);M.pinch.d=d;return}
  const dr=M.drag;
  if(dr&&!dr.root){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;
   if(!dr.moved&&Math.hypot(dx,dy)>7){dr.moved=true;M.el.classList.add('dragging');mnodeEls(dr.id).forEach(x=>x.classList.add('drag'))}
@@ -1901,14 +1901,14 @@ function mdel(id){const N=mnodes(),n=N[id];if(!n)return;const kids=mkids(N,id);
    else{const all=mdesc(N,id),docs=undo(all);all.forEach(k=>del('meta',k));if(all.includes(MM.sel))MM.sel=null;finish(docs,'Zweig gelöscht')}})})}
 function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
  if(!M.el){M.el=document.createElement('div');M.el.className='mind';M.mode=(()=>{if(mphone())return 'orb';let v='';try{v=localStorage.getItem('2do-mm-style')||''}catch(_){}if(v==='orb'||v==='pill')return 'orb';try{const c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))return 'd3'}catch(_){}return 'orb'})();M.orb=M.mode==='orb';M.calm=(()=>{try{return !!localStorage.getItem('2do-mm-calm')}catch(_){return false}})();
-  M.el.innerHTML=`<div class="mtop"><div class="mseg" role="group" aria-label="Ansicht"><button data-mmode="d3">3D-Schaubild</button><button data-mmode="orb">2D-Arbeitsmodus</button><button data-mmode="wissen">Deep Sea</button></div><div class="mfil" id="mfil"></div></div><div class="mbg" aria-hidden="true"><video class="mv" src="bg-ambient.mp4" poster="bg-ambient.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mnav="-1" aria-label="Vorheriger Punkt"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="calm" id="mcalm" aria-pressed="false" aria-label="Ruhe-Modus: alle Bewegung stoppen"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-mnav="1" aria-label="Nächster Punkt"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="mzt" data-mzt aria-expanded="false" aria-label="Werkzeuge öffnen"><svg class="i" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><div id="mname" class="mname" aria-live="polite"></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${(matchMedia('(pointer:coarse)').matches?(M.mode==='d3'?'Ziehen: drehen · Zwei Finger: zoomen · Planet antippen':'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen'):(M.mode==='d3'?'Ziehen: drehen · Mausrad: zoomen · Planet anklicken':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'))}</div>`}`;
+  M.el.innerHTML=`<div class="mtop"><div class="mseg" role="group" aria-label="Ansicht"><button data-mmode="d3">3D-Schaubild</button><button data-mmode="orb">2D-Arbeitsmodus</button><button data-mmode="wissen">Deep Sea</button></div><div class="mfil" id="mfil"></div></div><div class="mbg" aria-hidden="true"><canvas id="msky"></canvas><i class="vg"></i></div><svg id="msvg" role="img" aria-label="Mindmap"><defs><radialGradient id="mrg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#9ff3c8" stop-opacity=".9"/><stop offset=".55" stop-color="#5CD6E0" stop-opacity=".35"/><stop offset="1" stop-color="#5CD6E0" stop-opacity="0"/></radialGradient></defs><g id="mcam"></g></svg><div class="mz"><button data-mnav="-1" aria-label="Vorheriger Punkt"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-mz="in" aria-label="Vergrößern">${ic('plus')}</button><button data-mz="out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-mz="fit" aria-label="Alles zeigen">${ic('grid')}</button><button data-mz="ss" aria-label="Bildschirmschoner"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button data-mz="calm" id="mcalm" aria-pressed="false" aria-label="Ruhe-Modus: alle Bewegung stoppen"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-mz="fs" aria-label="Vollbild"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-mnav="1" aria-label="Nächster Punkt"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="mzt" data-mzt aria-expanded="false" aria-label="Werkzeuge öffnen"><svg class="i" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><div id="mname" class="mname" aria-live="polite"></div><button class="mx" data-mz="xfs" aria-label="Vollbild beenden"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mbar" class="mbar"></div>${localStorage.getItem('2do-mm-hint')?'':`<div class="mhint" id="mhint">${(matchMedia('(pointer:coarse)').matches?(M.mode==='d3'?'Ziehen: drehen · Zwei Finger: zoomen · Planet antippen':'Mit zwei Fingern zoomen und verschieben · Punkt antippen für Optionen'):(M.mode==='d3'?'Ziehen: drehen · Mausrad: zoomen · Planet anklicken':'Mausrad: zoomen · Ziehen: verschieben · Punkt anklicken für Optionen'))}</div>`}`;
   {const hn=M.el.querySelector('#mhint');if(hn){const hide=()=>{try{localStorage.setItem('2do-mm-hint','1')}catch(e){}hn.classList.add('off');setTimeout(()=>hn.remove(),600)};setTimeout(hide,9000);M.el.addEventListener('pointerdown',hide,{once:true})}}
   M.svg=M.el.querySelector('#msvg');
   const mzo=on=>{if(M.el.classList.contains('mzo')===on)return;M.el.classList.toggle('mzo',on);const b=M.el.querySelector('.mzt');b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Werkzeuge schließen':'Werkzeuge öffnen')};
   M.el.addEventListener('pointerdown',e=>{mskip();if(!e.target.closest('.mz,.mzt'))mzo(false)},true);
   M.el.addEventListener('click',e=>{if(e.target.closest('.mzt'))mzo(!M.el.classList.contains('mzo'));else if(e.target.closest('[data-mz=fs],[data-mz=ss]'))mzo(false)});
   M.svg.addEventListener('pointerdown',mdown);M.svg.addEventListener('pointermove',mmove);M.svg.addEventListener('pointerup',mup);M.svg.addEventListener('pointercancel',e=>{M.ptrs.delete(e.pointerId);M.drag=null;M.pan=null;M.pinch=null;M.el.classList.remove('dragging');mdraw()});
-  M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();mskip();if(e.ctrlKey||e.metaKey||e.deltaMode===1||(Math.abs(e.deltaY)>=50&&e.deltaX===0&&Number.isInteger(e.deltaY)))mzoom(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0015)));else{M.cam.x-=e.deltaX;M.cam.y-=e.deltaY;M.tgt=null;mcam()}},{passive:false});
+  M.svg.addEventListener('wheel',e=>{e.preventDefault();mactive();mskip();const d=Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:1)));if(d)mzoom(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0015)))},{passive:false});
   M.el.addEventListener('click',e=>{const mn=e.target.closest('#mname');if(mn&&mphone()){mn.classList.toggle('open');return}const nv=e.target.closest('[data-mnav]');if(nv){e.stopPropagation();mstep(+nv.dataset.mnav)}},true);
   M.el.addEventListener('click',e=>{const z=e.target.closest('[data-mz]'),b=e.target.closest('[data-mb]'),mm=e.target.closest('[data-mmode]'),mf=e.target.closest('[data-mf]');mactive();
    if(mm){mmode(mm.dataset.mmode);return}
@@ -1918,7 +1918,7 @@ function mindMount(){const M=MM,host=$('mindHost');if(!host)return;
    else if(b){const v=b.dataset.mb;if(v==='add')mindForm(null,M.sel||'root');else if(v==='edit')mindForm(M.sel);else if(v==='del')mdel(M.sel)}});
   ['keydown','touchstart','mousemove'].forEach(t=>document.addEventListener(t,()=>{if(MM.ss||Date.now()-MM.last>1000)mactive();else MM.last=Date.now()},{passive:true}));
   addEventListener('resize',()=>{if(M.el&&M.el.isConnected)mcam()})}
- host.appendChild(M.el);{const v=M.el.querySelector('video.mv');if(v){v.muted=true;if(matchMedia('(prefers-reduced-motion:reduce)').matches)v.pause();else{const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}}}M.last=Date.now();if(!M.loop)mstart();mdraw();if(!M.loop){M.loop=1;requestAnimationFrame(mloop)}}
+ host.appendChild(M.el);M.last=Date.now();if(!M.loop)mstart();mdraw();if(!M.loop){M.loop=1;requestAnimationFrame(mloop)}}
 function mfs(on){const M=MM;if(!M.el)return;if(on)M.fsKeep=!!document.fullscreenElement;document.body.classList.toggle('mfs',on);M.el.classList.remove('idle');clearTimeout(M.fsT);
  if(on){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}M.fsT=setTimeout(()=>M.el.classList.add('idle'),2500)}
  else if(document.fullscreenElement&&!M.fsKeep){try{document.exitFullscreen()}catch(e){}}
@@ -1942,7 +1942,7 @@ function mtourStep(){const M=MM;if(!M.steps||!M.steps.length)M.steps=mtour();con
  M.tr={from:{...M.cam},to,t0:Date.now(),dur:3200,hold:s.h}}
 function mloop(){const M=MM;if(!M.el||!M.el.isConnected||route()!=='adhs'){if(M.c3)M.c3.stop();M.loop=0;document.body.classList.remove('mfs');return}
  const now=Date.now(),fs=document.body.classList.contains('mfs');
- if(M.mode!=='d3'&&M.mode!=='wissen'&&M.b2&&(!M.calm||M.b2dirty)){const run=M.kt&&M.kt.on;if(run||!M.want)M.b2.draw(now/1000,run?M.kt.t:undefined);M.b2dirty=false}
+ if(M.mode!=='d3'&&M.mode!=='wissen'&&M.b2&&(!M.calm||M.b2dirty)){const run=M.kt&&M.kt.on;if(run||!M.want)M.b2.draw(now/1000,run?M.kt.t:undefined,M.cam.k);M.b2dirty=false}
  if(M.want&&M.mode==='orb')mintro();
  if(M.kt&&M.mode==='orb'&&!M.want&&(!(M.calm||mreduce.matches)||M.kd||M.kt.on)){M.kd=false;
   if(M.kt.on&&M.ic){const u=Math.min(1,Math.max(0,(M.kt.t-.55)/1.7)),e=u*u*(3-2*u),t=M.ic.to,c=M.cam;c.k=M.ic.k+(t.k-M.ic.k)*e;c.x=t.x*e;c.y=t.y*e;mcam();if(u>=1)M.ic=null}

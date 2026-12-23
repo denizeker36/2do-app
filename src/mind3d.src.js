@@ -388,9 +388,18 @@ export function createMind3D(host,api){
   return ctrl;
 }
 
+// ---------- Nebel des 3D-Himmels als stehendes Bild für die 2D-Ansicht. Einmal rechnen, Grafikspeicher sofort wieder frei ----------
+export function drawSky2D(canvas,small){
+  let r=null;try{const w=small?720:1600,h=small?1280:1000;r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(w,h,false);
+    const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(small?88:64,w/h,.1,50);cam.rotation.set(SKY_VIEW[0],SKY_VIEW[1],0,'YXZ');
+    const g=new THREE.SphereGeometry(1,48,32),m=new THREE.ShaderMaterial({defines:{OCT:6},vertexShader:PLANET_V,side:THREE.BackSide,depthWrite:false,fragmentShader:SKY_F.replace('gl_FragColor=vec4(c,1.)','gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/170.,1.)')}),k=new THREE.Mesh(g,m);k.scale.setScalar(10);s.add(k);
+    r.render(s,cam);canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(r.domElement,0,0);g.dispose();m.dispose();return true}
+  catch(e){return false}finally{if(r){r.dispose();r.forceContextLoss()}}}
+const SKY_VIEW=[-.25,.6];
+
 // ---------- Plattgedrücktes Partikel-Gehirn für die 2D-Ansicht ----------
 export function createBrain2D(canvas,coarse){
-  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,R=rng(5),n=coarse?2200:4200,P=[];let guard=0;
+  const ctx=canvas.getContext('2d'),Q=coarse?1.25:1.6,W=720,H=600,R=rng(5),n=coarse?2200:4200,P=[];let guard=0;
   const rd=()=>{const u=R()*2-1,a=R()*6.283,r=Math.sqrt(1-u*u);return[Math.cos(a)*r,u,Math.sin(a)*r]};
   while(P.length<n&&guard++<n*8){const side=R()<.5?-1:1,d=rd(),w=withFolds(side,d[0],d[1],d[2],1.6);if(w.f<.16&&R()<.85)continue;P.push({p:w.p,f:w.f,part:'h'})}
   for(let i=0;i<n*.17;i++){const c=cereb(R);if(c.f<.35&&R()<.7)continue;P.push({p:c.p,f:c.f,part:'c'})}
@@ -401,7 +410,11 @@ export function createBrain2D(canvas,coarse){
   P.forEach((q,i)=>{PX[i]=q.p[0];PY[i]=q.p[1];PZ[i]=q.p[2];X[i]=cx-q.p[2]*K;Y[i]=cy-q.p[1]*K;SZ[i]=.9+R()*R()*2.2+(q.f>.6?.3:0);PH[i]=R();BK[i]=q.part==='c'?NB:q.part==='s'?NB+1:Math.max(0,Math.min(NB-1,Math.floor((q.p[2]+60)/120*NB)))});
   const order=[];for(let b=0;b<NB+2;b++){const a=[];for(let i=0;i<N;i++)if(BK[i]===b)a.push(i);order.push(a)}
   /* it = Sekunden seit Start der Animation, ohne Angabe steht das Gehirn fertig da */
-  return {draw(T,it){const on=it!==undefined&&it<1.3;
+  canvas.width=W*Q;canvas.height=H*Q;ctx.setTransform(Q,0,0,Q,0,0);
+  /* runde Punkte, damit beim Reinzoomen keine Kästchen zu sehen sind (k = Zoom); kleine bleiben Rechtecke (schneller) */
+  const pt=(x,y,s)=>{if(!rund||s<1.7)ctx.fillRect(x-s/2,y-s/2,s,s);else{ctx.beginPath();ctx.arc(x,y,s*.56,0,6.2832);ctx.fill()}};
+  let rund=true;
+  return {draw(T,it,k=1){rund=k>.85;const on=it!==undefined&&it<1.3;
     ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
     const hb=Math.pow(Math.max(0,Math.sin(T*2.6)),6),g=ctx.createRadialGradient(cx,cy,0,cx,cy,170);
     g.addColorStop(0,`rgba(255,255,255,${.5+.3*hb})`);g.addColorStop(.12,'rgba(140,235,255,.32)');g.addColorStop(.5,'rgba(120,150,255,.09)');g.addColorStop(1,'rgba(120,150,255,0)');ctx.globalAlpha=on?Math.min(1,it/.25):1;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -411,6 +424,6 @@ export function createBrain2D(canvas,coarse){
         const d=Math.hypot(PX[i],PY[i]*1.15,PZ[i]*.8),ring=Math.exp(-Math.pow((d-ringR)/5,2)),wave=Math.exp(-Math.pow((PZ[i]-zw)/8,2)),w2=Math.exp(-Math.pow((PY[i]-yw)/5,2))*.8,ph=(T*.33+PH[i]*7)%1,spark=ph<.035?1-ph/.035:0;
         const bst=ring*1.5+wave*1.1+w2+spark*2.4,a=Math.min(1,.4+.4*tw+bst*.7),s=(SZ[i]*(1+.4*tw+bst*.8))*1.05;
         if(on){const u=Math.max(0,Math.min(1,(it-.08-PH[i]*.34)/.72)),e=1-Math.pow(1-u,3),w=(1-e)*(2.6+PH[i]*1.6),c=Math.cos(w),z=Math.sin(w),dx=(X[i]-cx)*e,dy=(Y[i]-cy)*e,s2=s*(1+(1-e)*.9);
-          ctx.globalAlpha=Math.min(1,a+(1-e)*.5)*Math.min(1,u*5);ctx.fillRect(cx+dx*c-dy*z-s2/2,cy+dx*z+dy*c-s2/2,s2,s2);continue}
-        ctx.globalAlpha=a;ctx.fillRect(X[i]-s/2,Y[i]-s/2,s,s)}}
+          ctx.globalAlpha=Math.min(1,a+(1-e)*.5)*Math.min(1,u*5);pt(cx+dx*c-dy*z,cy+dx*z+dy*c,s2);continue}
+        ctx.globalAlpha=a;pt(X[i],Y[i],s)}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}}}
